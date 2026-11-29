@@ -200,9 +200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todoTaskNameHint => 'Task name';
 
   @override
-  String get todoTimeHint => 'Time';
-
-  @override
   String get todoClearTime => 'No time';
 
   @override
@@ -237,4 +234,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todoCurrentWeek => 'Current week';
+
+  @override
+  String get todoStartTimeHint => 'From';
+
+  @override
+  String get todoEndTimeHint => 'To';
+
+  @override
+  String get todoEndTimePickerTitle => 'End time';
+
+  @override
+  String todoTimeRange(String from, String to) {
+    return '$from – $to';
+  }
 }

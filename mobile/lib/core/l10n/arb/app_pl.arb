@@ -52,7 +52,6 @@
   "todoAddTask": "Dodaj zadanie: {day}",
   "todoAddTaskTitle": "Nowe zadanie",
   "todoTaskNameHint": "Nazwa zadania",
-  "todoTimeHint": "Godzina",
   "todoClearTime": "Bez godziny",
   "todoTimePickerTitle": "Godzina zadania",
   "todoAdd": "Dodaj",
@@ -62,5 +61,9 @@
   "confirmDeleteRecurring": "Czy na pewno usunąć zadanie powtarzalne „{name}”?",
   "todoRecurringTitle": "Zadania powtarzalne",
   "todoRecurringEmpty": "Brak zadań powtarzalnych",
-  "todoCurrentWeek": "Bieżący tydzień"
+  "todoCurrentWeek": "Bieżący tydzień",
+  "todoStartTimeHint": "Od",
+  "todoEndTimeHint": "Do",
+  "todoEndTimePickerTitle": "Godzina końca",
+  "todoTimeRange": "{from} – {to}"
 }

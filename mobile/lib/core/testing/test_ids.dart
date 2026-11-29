@@ -103,6 +103,8 @@ abstract final class TestIds {
   static const todoAddDialogName = 'todo.add_dialog.name';
   static const todoAddDialogTime = 'todo.add_dialog.time';
   static const todoAddDialogTimeClear = 'todo.add_dialog.time_clear';
+  static const todoAddDialogEndTime = 'todo.add_dialog.end_time';
+  static const todoAddDialogEndTimeClear = 'todo.add_dialog.end_time_clear';
   static const todoAddDialogSave = 'todo.add_dialog.save';
   static const todoAddDialogCancel = 'todo.add_dialog.cancel';
   static const todoRecurringPage = 'todo_recurring.page';
@@ -132,6 +134,8 @@ abstract final class TestIds {
   static String todoRecurringInput(int weekday) => 'todo_recurring.section.$weekday.input';
   static String todoRecurringTimeInput(int weekday) => 'todo_recurring.section.$weekday.time_input';
   static String todoRecurringTimeInputClear(int weekday) => 'todo_recurring.section.$weekday.time_input_clear';
+  static String todoRecurringEndTimeInput(int weekday) => 'todo_recurring.section.$weekday.end_time_input';
+  static String todoRecurringEndTimeInputClear(int weekday) => 'todo_recurring.section.$weekday.end_time_input_clear';
   static String todoRecurringAdd(int weekday) => 'todo_recurring.section.$weekday.add';
   static String todoRecurringAddIcon(int weekday) => 'todo_recurring.section.$weekday.add_icon';
   static String todoRecurringRow(int id) => 'todo_recurring.row.$id';
@@ -217,6 +221,8 @@ abstract final class TestIds {
     todoAddDialogName,
     todoAddDialogTime,
     todoAddDialogTimeClear,
+    todoAddDialogEndTime,
+    todoAddDialogEndTimeClear,
     todoAddDialogSave,
     todoAddDialogCancel,
     todoRecurringPage,

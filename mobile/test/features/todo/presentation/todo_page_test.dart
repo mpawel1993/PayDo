@@ -70,14 +70,21 @@ void main() {
     tester,
   ) async {
     final coffee = TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).at(8, 0).build();
-    final gym = RecurringTaskBuilder().withId(2).withTitle('Siłownia').onWeekday(DateTime.monday).startingOn(_mon).at(7, 0).build();
+    final gym = RecurringTaskBuilder()
+        .withId(2)
+        .withTitle('Siłownia')
+        .onWeekday(DateTime.monday)
+        .startingOn(_mon)
+        .at(7, 0)
+        .until(8, 30)
+        .build();
     await _pump(
       tester,
       todo: InMemoryTodoRepository(tasks: [coffee], recurring: [gym]),
     );
 
     expect(textOf(tester, TestIds.todoItemName(_mon.key, 'r2')), 'Siłownia');
-    expect(textOf(tester, TestIds.todoItemTime(_mon.key, 'r2')), '07:00');
+    expect(textOf(tester, TestIds.todoItemTime(_mon.key, 'r2')), '07:00 – 08:30');
     expect(textOf(tester, TestIds.todoItemWeeklyTag(_mon.key, 'r2')), 'co tydzień');
     expect(byId(TestIds.todoItemDelete(_mon.key, 'r2')), findsNothing);
     expect(textOf(tester, TestIds.todoItemName(_mon.key, 't1')), 'Kawa');
@@ -108,7 +115,7 @@ void main() {
     await _tap(tester, TestIds.todoDayAdd(_wed.key));
     expect(textOf(tester, TestIds.todoAddDialogTitle), 'Nowe zadanie');
     expect(textOf(tester, TestIds.todoAddDialogDate), 'Środa 04.11.2026');
-    expect(textOf(tester, TestIds.todoAddDialogTime), 'Godzina');
+    expect(textOf(tester, TestIds.todoAddDialogTime), 'Od');
     expect(
       tester.widget<FilledButton>(find.descendant(of: byId(TestIds.todoAddDialogSave), matching: find.byType(FilledButton))).onPressed,
       isNull,
@@ -128,6 +135,51 @@ void main() {
     expect(textOf(tester, TestIds.todoItemTime(_wed.key, 't${task.id}')), '10:00');
   });
 
+  testWidgets('the dialog takes an optional from–to time; "to" appears once "from" is set and starts an hour later', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoDayAdd(_mon.key));
+    expect(textOf(tester, TestIds.todoAddDialogTime), 'Od');
+    expect(byId(TestIds.todoAddDialogEndTime), findsNothing);
+
+    await tester.enterText(byId(TestIds.todoAddDialogName), 'Spotkanie');
+    await _tap(tester, TestIds.todoAddDialogTime);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.todoAddDialogEndTime), 'Do');
+    await _tap(tester, TestIds.todoAddDialogEndTime);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.todoAddDialogEndTime), '11:00');
+    await _tap(tester, TestIds.todoAddDialogSave);
+
+    final task = repository.storedTasks.single;
+    expect((task.time, task.endTime), (TaskTime(10, 0), TaskTime(11, 0)));
+    expect(textOf(tester, TestIds.todoItemTime(_mon.key, 't${task.id}')), '10:00 – 11:00');
+  });
+
+  testWidgets('clearing "from" also clears and hides "to"', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoDayAdd(_mon.key));
+    await tester.enterText(byId(TestIds.todoAddDialogName), 'Spotkanie');
+    await _tap(tester, TestIds.todoAddDialogTime);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await _tap(tester, TestIds.todoAddDialogEndTime);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(byId(TestIds.todoAddDialogEndTimeClear), findsOneWidget);
+
+    await _tap(tester, TestIds.todoAddDialogTimeClear);
+    expect(byId(TestIds.todoAddDialogEndTime), findsNothing);
+    await _tap(tester, TestIds.todoAddDialogSave);
+
+    expect((repository.storedTasks.single.time, repository.storedTasks.single.endTime), (null, null));
+  });
+
   testWidgets('the time can be cleared; a task without a time has no time line', (tester) async {
     final repository = InMemoryTodoRepository();
     await _pump(tester, todo: repository);
@@ -138,7 +190,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     await _tap(tester, TestIds.todoAddDialogTimeClear);
-    expect(textOf(tester, TestIds.todoAddDialogTime), 'Godzina');
+    expect(textOf(tester, TestIds.todoAddDialogTime), 'Od');
     expect(byId(TestIds.todoAddDialogTimeClear), findsNothing);
     await _tap(tester, TestIds.todoAddDialogSave);
 

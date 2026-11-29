@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/domain/recurring_task.dart';
+import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_error.dart';
+import 'package:paydo/features/todo/domain/todo_item.dart';
 
 import '../../../support/builders/recurring_task_builder.dart';
 
@@ -25,5 +27,11 @@ void main() {
     expect(gym.isActiveOn(CalendarDate(2026, 1, 19)), isFalse, reason: 'end is exclusive');
     expect(gym.isArchived, isTrue);
     expect(RecurringTaskBuilder().build().isArchived, isFalse);
+  });
+
+  test('the end time is part of equality and shown by its occurrences', () {
+    final gym = RecurringTaskBuilder().at(18, 0).until(19, 30).build();
+    expect(gym, isNot(RecurringTaskBuilder().at(18, 0).build()));
+    expect(RecurringItem(gym, start).endTime, TaskTime(19, 30));
   });
 }

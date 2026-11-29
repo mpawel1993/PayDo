@@ -4,12 +4,25 @@ import 'todo_error.dart';
 
 /// A task repeated every week on [weekday] (1 = Monday .. 7 = Sunday).
 final class RecurringTask {
-  const RecurringTask({required this.id, required this.title, required this.weekday, this.time, required this.startDate, this.endDate});
+  const RecurringTask({
+    required this.id,
+    required this.title,
+    required this.weekday,
+    this.time,
+    this.endTime,
+    required this.startDate,
+    this.endDate,
+  });
 
   final int id;
   final String title;
   final int weekday;
+
+  /// Start time.
   final TaskTime? time;
+
+  /// Only with a [time], and after it.
+  final TaskTime? endTime;
   final CalendarDate startDate;
 
   /// Exclusive: no occurrence on [endDate] and later.
@@ -30,12 +43,13 @@ final class RecurringTask {
       other.title == title &&
       other.weekday == weekday &&
       other.time == time &&
+      other.endTime == endTime &&
       other.startDate == startDate &&
       other.endDate == endDate;
 
   @override
-  int get hashCode => Object.hash(id, title, weekday, time, startDate, endDate);
+  int get hashCode => Object.hash(id, title, weekday, time, endTime, startDate, endDate);
 
   @override
-  String toString() => 'RecurringTask($id, $title, weekday: $weekday, $time, $startDate, $endDate)';
+  String toString() => 'RecurringTask($id, $title, weekday: $weekday, $time-$endTime, $startDate, $endDate)';
 }

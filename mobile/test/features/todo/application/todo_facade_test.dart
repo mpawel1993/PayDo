@@ -41,6 +41,17 @@ void main() {
       expect((await facade.weekPlan(week.addWeeks(1), [])).days.values.every((i) => i.isEmpty), isTrue, reason: 'next week starts empty');
     });
 
+    test('addTask() stores an optional end time after the start', () async {
+      final task = await facade.addTask('Meeting', mon, time: TaskTime(10, 0), endTime: TaskTime(11, 30));
+      expect((task.time, task.endTime), (TaskTime(10, 0), TaskTime(11, 30)));
+    });
+
+    test('addTask() rejects an end time without a start or not after it, without writing', () async {
+      await expectLater(facade.addTask('Meeting', mon, endTime: TaskTime(11, 0)), throwsA(isA<InvalidTimeRange>()));
+      await expectLater(facade.addTask('Meeting', mon, time: TaskTime(11, 0), endTime: TaskTime(10, 0)), throwsA(isA<InvalidTimeRange>()));
+      expect(await repository.tasksBetween(mon, mon), isEmpty);
+    });
+
     test('addTask() rejects an invalid title without writing', () async {
       await expectLater(facade.addTask('  ', mon), throwsA(isA<EmptyTodoTitle>()));
       expect(await repository.tasksBetween(mon, mon), isEmpty);
@@ -67,6 +78,18 @@ void main() {
       expect((await facade.weekPlan(week, recurring)).itemsOn(mon), [RecurringItem(gym, mon)]);
       expect((await facade.weekPlan(week.addWeeks(10), recurring)).itemsOn(mon.addDays(70)), [RecurringItem(gym, mon.addDays(70))]);
       expect((await facade.weekPlan(week.addWeeks(-1), recurring)).itemsOn(mon.addDays(-7)), isEmpty);
+    });
+
+    test('addRecurring() stores an optional end time after the start and rejects an invalid range', () async {
+      final gym = await facade.addRecurring('Gym', DateTime.monday, time: TaskTime(18, 0), endTime: TaskTime(19, 30));
+      expect((gym.time, gym.endTime), (TaskTime(18, 0), TaskTime(19, 30)));
+
+      await expectLater(facade.addRecurring('Run', DateTime.monday, endTime: TaskTime(7, 0)), throwsA(isA<InvalidTimeRange>()));
+      await expectLater(
+        facade.addRecurring('Run', DateTime.monday, time: TaskTime(7, 0), endTime: TaskTime(6, 0)),
+        throwsA(isA<InvalidTimeRange>()),
+      );
+      expect(await facade.recurringTasks(), [gym]);
     });
 
     test('addRecurring() validates the title and the weekday', () async {

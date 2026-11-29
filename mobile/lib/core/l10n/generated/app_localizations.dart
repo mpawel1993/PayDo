@@ -404,12 +404,6 @@ abstract class AppLocalizations {
   /// **'Task name'**
   String get todoTaskNameHint;
 
-  /// Todo: optional time button placeholder
-  ///
-  /// In en, this message translates to:
-  /// **'Time'**
-  String get todoTimeHint;
-
   /// Todo: button clearing the optional time (accessibility label)
   ///
   /// In en, this message translates to:
@@ -469,6 +463,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current week'**
   String get todoCurrentWeek;
+
+  /// Todo add dialog: optional start time placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get todoStartTimeHint;
+
+  /// Todo add dialog: optional end time placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get todoEndTimeHint;
+
+  /// Todo: end time picker title
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get todoEndTimePickerTitle;
+
+  /// Todo page: start – end time of a task
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String todoTimeRange(String from, String to);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,19 +12,41 @@ import 'todo_l10n.dart';
 
 /// Field-styled button showing the optional time; opens the time picker (starting at the current time). A clear button follows a set time.
 class TaskTimeButton extends ConsumerWidget {
-  const TaskTimeButton({super.key, required this.time, required this.onChanged, required this.id, required this.clearId});
+  const TaskTimeButton({
+    super.key,
+    required this.time,
+    required this.onChanged,
+    required this.id,
+    required this.clearId,
+    required this.hint,
+    this.pickerTitle,
+    this.initialTime,
+  });
 
   final TaskTime? time;
   final ValueChanged<TaskTime?> onChanged;
   final String id;
   final String clearId;
 
+  /// Placeholder without a time.
+  final String hint;
+
+  /// Defaults to "Task time".
+  final String? pickerTitle;
+
+  /// Where the picker starts without a time; defaults to now.
+  final TaskTime? initialTime;
+
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
-    final initial = switch (time) {
+    final initial = switch (time ?? initialTime) {
       final t? => TimeOfDay(hour: t.hour, minute: t.minute),
       null => TimeOfDay.fromDateTime(ref.read(clockState)()),
     };
-    final picked = await showTimePicker(context: context, initialTime: initial, helpText: AppLocalizations.of(context).todoTimePickerTitle);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      helpText: pickerTitle ?? AppLocalizations.of(context).todoTimePickerTitle,
+    );
     if (picked != null) onChanged(TaskTime(picked.hour, picked.minute));
   }
 
@@ -38,7 +60,7 @@ class TaskTimeButton extends ConsumerWidget {
       children: [
         Semantics(
           button: true,
-          label: l10n.todoTimePickerTitle,
+          label: pickerTitle ?? l10n.todoTimePickerTitle,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => _pick(context, ref),
@@ -55,7 +77,7 @@ class TaskTimeButton extends ConsumerWidget {
                 children: [
                   AppIcon(PrimeIcon.clock, color: time == null ? AppColors.placeholder : AppColors.primary),
                   Text(
-                    time == null ? l10n.todoTimeHint : taskTimeLabel(context, time),
+                    time == null ? hint : taskTimeLabel(context, time),
                     style: TextStyle(color: time == null ? AppColors.placeholder : AppColors.text, fontSize: AppFontSize.base),
                   ),
                 ],

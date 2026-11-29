@@ -30,6 +30,11 @@ String weekLabel(BuildContext context, Week week) {
   return AppLocalizations.of(context).todoWeekRange(format.format(_day(week.monday)), format.format(_day(week.sunday)));
 }
 
+/// "10:00", or "10:00 – 11:30" with an end.
+String taskTimeRangeLabel(BuildContext context, TaskTime time, TaskTime? endTime) => endTime == null
+    ? taskTimeLabel(context, time)
+    : AppLocalizations.of(context).todoTimeRange(taskTimeLabel(context, time), taskTimeLabel(context, endTime));
+
 String taskTimeLabel(BuildContext context, TaskTime time) => MaterialLocalizations.of(context).formatTimeOfDay(
   TimeOfDay(hour: time.hour, minute: time.minute),
   alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),

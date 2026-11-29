@@ -32,8 +32,8 @@ final class InMemoryTodoRepository implements TodoRepository {
   ];
 
   @override
-  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time}) async {
-    final task = TodoTask(id: _nextId++, title: title, date: date, time: time);
+  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time, TaskTime? endTime}) async {
+    final task = TodoTask(id: _nextId++, title: title, date: date, time: time, endTime: endTime);
     _tasks.add(task);
     return task;
   }
@@ -55,9 +55,10 @@ final class InMemoryTodoRepository implements TodoRepository {
     required String title,
     required int weekday,
     TaskTime? time,
+    TaskTime? endTime,
     required CalendarDate startDate,
   }) async {
-    final task = RecurringTask(id: _nextId++, title: title, weekday: weekday, time: time, startDate: startDate);
+    final task = RecurringTask(id: _nextId++, title: title, weekday: weekday, time: time, endTime: endTime, startDate: startDate);
     _recurring.add(task);
     return task;
   }
@@ -66,7 +67,15 @@ final class InMemoryTodoRepository implements TodoRepository {
   Future<void> archiveRecurring(int id, CalendarDate endDate) async {
     final i = _recurring.indexWhere((r) => r.id == id);
     final r = _recurring[i];
-    _recurring[i] = RecurringTask(id: r.id, title: r.title, weekday: r.weekday, time: r.time, startDate: r.startDate, endDate: endDate);
+    _recurring[i] = RecurringTask(
+      id: r.id,
+      title: r.title,
+      weekday: r.weekday,
+      time: r.time,
+      endTime: r.endTime,
+      startDate: r.startDate,
+      endDate: endDate,
+    );
   }
 
   @override

@@ -18,6 +18,11 @@ final class InvalidWeekday extends TodoError {
   final int weekday;
 }
 
+/// An end time without a start time, or not after it.
+final class InvalidTimeRange extends TodoError {
+  const InvalidTimeRange();
+}
+
 final class InvalidTaskTime extends TodoError {
   const InvalidTaskTime(this.hour, this.minute);
 

@@ -22,8 +22,12 @@ final class TodoFacade {
     await _repository.doneOccurrencesBetween(week.monday, week.sunday),
   );
 
-  Future<TodoTask> addTask(String title, CalendarDate date, {TaskTime? time}) async =>
-      _repository.insertTask(title: TodoTask.validateTitle(title), date: date, time: time);
+  Future<TodoTask> addTask(String title, CalendarDate date, {TaskTime? time, TaskTime? endTime}) async => _repository.insertTask(
+    title: TodoTask.validateTitle(title),
+    date: date,
+    time: time,
+    endTime: TodoTask.validateEndTime(time, endTime),
+  );
 
   Future<void> setDone(TodoItem item, {required bool done}) => switch (item) {
     OneOffItem(:final task) => _repository.setTaskDone(task.id, done: done),
@@ -35,10 +39,11 @@ final class TodoFacade {
   Future<List<RecurringTask>> recurringTasks() => _repository.recurringTasks();
 
   /// Starts on Monday of the current week, so this week's occurrence shows even if its day has passed.
-  Future<RecurringTask> addRecurring(String title, int weekday, {TaskTime? time}) async => _repository.insertRecurring(
+  Future<RecurringTask> addRecurring(String title, int weekday, {TaskTime? time, TaskTime? endTime}) async => _repository.insertRecurring(
     title: TodoTask.validateTitle(title),
     weekday: RecurringTask.validateWeekday(weekday),
     time: time,
+    endTime: TodoTask.validateEndTime(time, endTime),
     startDate: Week.of(today).monday,
   );
 

@@ -40,9 +40,9 @@ class RecurringTasksNotifier extends AsyncNotifier<List<RecurringTask>> {
   @override
   Future<List<RecurringTask>> build() async => (await ref.watch(todoFacadeProvider.future)).recurringTasks();
 
-  Future<void> add(String title, int weekday, {TaskTime? time}) async {
+  Future<void> add(String title, int weekday, {TaskTime? time, TaskTime? endTime}) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.addRecurring(title, weekday, time: time);
+    await facade.addRecurring(title, weekday, time: time, endTime: endTime);
     state = AsyncData(await facade.recurringTasks());
   }
 
@@ -70,9 +70,9 @@ class WeekPlanNotifier extends AsyncNotifier<WeekPlan> {
     return (await ref.watch(todoFacadeProvider.future)).weekPlan(week, recurring);
   }
 
-  Future<void> addTask(CalendarDate date, String title, {TaskTime? time}) async {
+  Future<void> addTask(CalendarDate date, String title, {TaskTime? time, TaskTime? endTime}) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.addTask(title, date, time: time);
+    await facade.addTask(title, date, time: time, endTime: endTime);
     state = AsyncData(await facade.weekPlan(week, await ref.read(recurringTasksState.future)));
   }
 

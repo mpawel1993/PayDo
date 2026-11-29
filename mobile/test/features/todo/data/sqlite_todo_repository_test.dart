@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:paydo/core/db/app_database.dart';
+import 'package:paydo/core/db/migrations.dart';
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/data/sqlite_todo_repository.dart';
 import 'package:paydo/features/todo/domain/recurring_task.dart';
@@ -32,6 +36,13 @@ void main() {
       expect((await db.db.query(SqliteTodoRepository.tasksTable)).first['created_at'], now.millisecondsSinceEpoch);
     });
 
+    test('insertTask() stores an optional end time', () async {
+      final meeting = await repository.insertTask(title: 'Meeting', date: mon, time: TaskTime(10, 0), endTime: TaskTime(11, 30));
+
+      expect(meeting.endTime, TaskTime(11, 30));
+      expect(await repository.tasksBetween(mon, mon), [meeting]);
+    });
+
     test('setTaskDone() flips only that task; deleteTask() removes it', () async {
       final coffee = await repository.insertTask(title: 'Coffee', date: mon);
       final car = await repository.insertTask(title: 'Car', date: mon);
@@ -55,6 +66,19 @@ void main() {
 
       await repository.archiveRecurring(gym.id, sun);
       expect((await repository.recurringTasks()).single.endDate, sun);
+    });
+
+    test('insertRecurring() stores an optional end time', () async {
+      final gym = await repository.insertRecurring(
+        title: 'Gym',
+        weekday: 1,
+        time: TaskTime(18, 0),
+        endTime: TaskTime(19, 30),
+        startDate: mon,
+      );
+
+      expect(gym.endTime, TaskTime(19, 30));
+      expect(await repository.recurringTasks(), [gym]);
     });
 
     test('occurrences: set done / undone, query by range, hasDoneOccurrences()', () async {
@@ -82,5 +106,44 @@ void main() {
       expect(await repository.recurringTasks(), isEmpty);
       expect(await db.db.query(SqliteTodoRepository.doneTable), isEmpty);
     });
+  });
+
+  test('migration 8 gives existing tasks no end time', () async {
+    final dir = await Directory.systemTemp.createTemp('paydo_todo_migration8');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = p.join(dir.path, 'todo.db');
+
+    final v7 = await openTestDatabase(path: path, migrations: appMigrations.sublist(0, 7));
+    await v7.db.insert('todo_tasks', {'id': 1, 'title': 'Coffee', 'date': mon.toUtcMillis(), 'time': 480, 'created_at': 0});
+    await v7.close();
+
+    final v8 = await openTestDatabase(path: path);
+    addTearDown(v8.close);
+
+    final task = (await SqliteTodoRepository(v8, now: () => now).tasksBetween(mon, mon)).single;
+    expect((task.time, task.endTime), (TaskTime(8, 0), null));
+  });
+
+  test('migration 9 gives existing recurring tasks no end time', () async {
+    final dir = await Directory.systemTemp.createTemp('paydo_todo_migration9');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = p.join(dir.path, 'todo.db');
+
+    final v8 = await openTestDatabase(path: path, migrations: appMigrations.sublist(0, 8));
+    await v8.db.insert('todo_recurring', {
+      'id': 1,
+      'title': 'Gym',
+      'weekday': 1,
+      'time': 1080,
+      'start_date': mon.toUtcMillis(),
+      'created_at': 0,
+    });
+    await v8.close();
+
+    final v9 = await openTestDatabase(path: path);
+    addTearDown(v9.close);
+
+    final gym = (await SqliteTodoRepository(v9, now: () => now).recurringTasks()).single;
+    expect((gym.time, gym.endTime), (TaskTime(18, 0), null));
   });
 }

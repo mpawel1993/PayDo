@@ -32,12 +32,10 @@ final class SqliteTodoRepository implements TodoRepository {
   ];
 
   @override
-  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time}) async {
-    final row = TodoTaskRow.toRow(
-      TodoTask(id: 0, title: title, date: date, time: time),
-      createdAt: _now(),
-    )..remove('id');
-    return TodoTask(id: await _db.insert(tasksTable, row), title: title, date: date, time: time);
+  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time, TaskTime? endTime}) async {
+    final task = TodoTask(id: 0, title: title, date: date, time: time, endTime: endTime);
+    final row = TodoTaskRow.toRow(task, createdAt: _now())..remove('id');
+    return TodoTask(id: await _db.insert(tasksTable, row), title: title, date: date, time: time, endTime: endTime);
   }
 
   @override
@@ -57,11 +55,12 @@ final class SqliteTodoRepository implements TodoRepository {
     required String title,
     required int weekday,
     TaskTime? time,
+    TaskTime? endTime,
     required CalendarDate startDate,
   }) async {
-    final task = RecurringTask(id: 0, title: title, weekday: weekday, time: time, startDate: startDate);
+    final task = RecurringTask(id: 0, title: title, weekday: weekday, time: time, endTime: endTime, startDate: startDate);
     final id = await _db.insert(recurringTable, RecurringTaskRow.toRow(task, createdAt: _now())..remove('id'));
-    return RecurringTask(id: id, title: title, weekday: weekday, time: time, startDate: startDate);
+    return RecurringTask(id: id, title: title, weekday: weekday, time: time, endTime: endTime, startDate: startDate);
   }
 
   @override

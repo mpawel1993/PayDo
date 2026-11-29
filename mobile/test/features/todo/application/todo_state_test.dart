@@ -104,10 +104,10 @@ void main() {
       final c = _container(repository);
       await c.read(weekPlanState(_week).future);
 
-      await c.read(weekPlanState(_week).notifier).addTask(_mon, 'Clean car', time: TaskTime(9, 30));
+      await c.read(weekPlanState(_week).notifier).addTask(_mon, 'Clean car', time: TaskTime(9, 30), endTime: TaskTime(10, 15));
 
       final item = (await c.read(weekPlanState(_week).future)).itemsOn(_mon).single;
-      expect((item.title, item.time), ('Clean car', TaskTime(9, 30)));
+      expect((item.title, item.time, item.endTime), ('Clean car', TaskTime(9, 30), TaskTime(10, 15)));
       expect(repository.storedTasks.single.title, 'Clean car');
     });
 
@@ -150,8 +150,9 @@ void main() {
       await c.read(recurringTasksState.future);
       await c.read(weekPlanState(_week).future);
 
-      await c.read(recurringTasksState.notifier).add('Gym', DateTime.monday, time: TaskTime(7, 0));
+      await c.read(recurringTasksState.notifier).add('Gym', DateTime.monday, time: TaskTime(7, 0), endTime: TaskTime(8, 0));
       final gym = repository.storedRecurring.single;
+      expect(gym.endTime, TaskTime(8, 0));
       expect(c.read(activeRecurringTasksState).value, [gym]);
       expect((await c.read(weekPlanState(_week).future)).itemsOn(_mon), [RecurringItem(gym, _mon)]);
 

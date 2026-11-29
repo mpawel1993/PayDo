@@ -104,8 +104,6 @@
   "@todoAddTaskTitle": {"description": "Todo page: title of the dialog adding a task"},
   "todoTaskNameHint": "Task name",
   "@todoTaskNameHint": {"description": "Todo: task name placeholder"},
-  "todoTimeHint": "Time",
-  "@todoTimeHint": {"description": "Todo: optional time button placeholder"},
   "todoClearTime": "No time",
   "@todoClearTime": {"description": "Todo: button clearing the optional time (accessibility label)"},
   "todoTimePickerTitle": "Task time",
@@ -125,5 +123,13 @@
   "todoRecurringEmpty": "No recurring tasks",
   "@todoRecurringEmpty": {"description": "Recurring tasks page: empty weekday section"},
   "todoCurrentWeek": "Current week",
-  "@todoCurrentWeek": {"description": "Todo page: button going back to the current week (accessibility label)"}
+  "@todoCurrentWeek": {"description": "Todo page: button going back to the current week (accessibility label)"},
+  "todoStartTimeHint": "From",
+  "@todoStartTimeHint": {"description": "Todo add dialog: optional start time placeholder"},
+  "todoEndTimeHint": "To",
+  "@todoEndTimeHint": {"description": "Todo add dialog: optional end time placeholder"},
+  "todoEndTimePickerTitle": "End time",
+  "@todoEndTimePickerTitle": {"description": "Todo: end time picker title"},
+  "todoTimeRange": "{from} – {to}",
+  "@todoTimeRange": {"description": "Todo page: start – end time of a task", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}}
 }

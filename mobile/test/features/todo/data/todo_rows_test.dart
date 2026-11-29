@@ -9,7 +9,7 @@ void main() {
   final createdAt = DateTime.utc(2026, 11, 6);
 
   test('maps a task to a row and back', () {
-    final task = TodoTaskBuilder().withId(3).withTitle('Gym').on(CalendarDate(2026, 11, 2)).at(7, 30).done().build();
+    final task = TodoTaskBuilder().withId(3).withTitle('Gym').on(CalendarDate(2026, 11, 2)).at(7, 30).until(8, 45).done().build();
 
     final row = TodoTaskRow.toRow(task, createdAt: createdAt);
 
@@ -18,6 +18,7 @@ void main() {
       'title': 'Gym',
       'date': CalendarDate(2026, 11, 2).toUtcMillis(),
       'time': 7 * 60 + 30,
+      'end_time': 8 * 60 + 45,
       'done': 1,
       'created_at': createdAt.millisecondsSinceEpoch,
     });
@@ -27,7 +28,7 @@ void main() {
   test('a task without a time and not done', () {
     final task = TodoTaskBuilder().build();
     final row = TodoTaskRow.toRow(task, createdAt: createdAt);
-    expect((row['time'], row['done']), (null, 0));
+    expect((row['time'], row['end_time'], row['done']), (null, null, 0));
     expect(TodoTaskRow.fromRow(row), task);
   });
 
@@ -36,6 +37,7 @@ void main() {
         .withId(2)
         .onWeekday(DateTime.friday)
         .at(18, 0)
+        .until(19, 30)
         .startingOn(CalendarDate(2026, 1, 5))
         .endingOn(CalendarDate(2026, 3, 2))
         .build();
@@ -47,11 +49,15 @@ void main() {
       'title': 'Gym',
       'weekday': 5,
       'time': 18 * 60,
+      'end_time': 19 * 60 + 30,
       'start_date': CalendarDate(2026, 1, 5).toUtcMillis(),
       'end_date': CalendarDate(2026, 3, 2).toUtcMillis(),
       'created_at': createdAt.millisecondsSinceEpoch,
     });
     expect(RecurringTaskRow.fromRow(row), gym);
-    expect(RecurringTaskRow.fromRow({...row, 'time': null, 'end_date': null}), RecurringTaskBuilder().withId(2).onWeekday(5).build());
+    expect(
+      RecurringTaskRow.fromRow({...row, 'time': null, 'end_time': null, 'end_date': null}),
+      RecurringTaskBuilder().withId(2).onWeekday(5).build(),
+    );
   });
 }

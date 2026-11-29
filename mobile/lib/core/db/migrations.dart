@@ -63,4 +63,6 @@ final List<Migration> appMigrations = [
         PRIMARY KEY (recurring_id, date)
       )''');
   }),
+  Migration(8, (db) => db.execute('ALTER TABLE todo_tasks ADD COLUMN end_time INTEGER')),
+  Migration(9, (db) => db.execute('ALTER TABLE todo_recurring ADD COLUMN end_time INTEGER')),
 ];

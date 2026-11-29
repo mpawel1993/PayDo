@@ -13,7 +13,7 @@ import '../../../core/widgets/app_page.dart';
 import '../application/todo_state.dart';
 import '../domain/recurring_task.dart';
 import '../domain/task_time.dart';
-import 'task_time_button.dart';
+import 'task_time_range_fields.dart';
 import 'todo_l10n.dart';
 import 'todo_title_field.dart';
 
@@ -115,7 +115,7 @@ class _RecurringRow extends ConsumerWidget {
                 ).testId(TestIds.todoRecurringRowName(task.id)),
                 if (task.time case final time?)
                   Text(
-                    taskTimeLabel(context, time),
+                    taskTimeRangeLabel(context, time, task.endTime),
                     style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.xs),
                   ).testId(TestIds.todoRecurringRowDetails(task.id)),
               ],
@@ -148,6 +148,7 @@ class _AddRecurringField extends ConsumerStatefulWidget {
 class _AddRecurringFieldState extends ConsumerState<_AddRecurringField> {
   final _title = TextEditingController();
   TaskTime? _time;
+  TaskTime? _endTime;
 
   @override
   void dispose() {
@@ -157,38 +158,57 @@ class _AddRecurringFieldState extends ConsumerState<_AddRecurringField> {
 
   Future<void> _submit() async {
     if (!isValidTodoTitle(_title.text)) return;
-    await ref.read(recurringTasksState.notifier).add(_title.text, widget.weekday, time: _time);
+    await ref.read(recurringTasksState.notifier).add(_title.text, widget.weekday, time: _time, endTime: _endTime);
     _title.clear();
-    if (mounted) setState(() => _time = null);
+    if (mounted) {
+      setState(() {
+        _time = null;
+        _endTime = null;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final weekday = widget.weekday;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Expanded(
-          child: TodoTitleField(controller: _title, id: TestIds.todoRecurringInput(weekday), onSubmitted: _submit),
-        ),
-        TaskTimeButton(
-          time: _time,
-          onChanged: (time) => setState(() => _time = time),
-          id: TestIds.todoRecurringTimeInput(weekday),
-          clearId: TestIds.todoRecurringTimeInputClear(weekday),
-        ),
-        Semantics(
-          label: AppLocalizations.of(context).todoAdd,
-          button: true,
-          child: ListenableBuilder(
-            listenable: _title,
-            builder: (_, _) => FilledButton(
-              onPressed: isValidTodoTitle(_title.text) ? _submit : null,
-              child: const AppIcon(PrimeIcon.plus, color: AppColors.primaryContrast).testId(TestIds.todoRecurringAddIcon(weekday)),
+        Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: TodoTitleField(controller: _title, id: TestIds.todoRecurringInput(weekday), onSubmitted: _submit),
             ),
-          ),
-        ).testId(TestIds.todoRecurringAdd(weekday)),
+            _addButton(context, weekday),
+          ],
+        ),
+        TaskTimeRangeFields(
+          start: _time,
+          end: _endTime,
+          onChanged: (start, end) => setState(() {
+            _time = start;
+            _endTime = end;
+          }),
+          startId: TestIds.todoRecurringTimeInput(weekday),
+          startClearId: TestIds.todoRecurringTimeInputClear(weekday),
+          endId: TestIds.todoRecurringEndTimeInput(weekday),
+          endClearId: TestIds.todoRecurringEndTimeInputClear(weekday),
+        ),
       ],
     );
   }
+
+  Widget _addButton(BuildContext context, int weekday) => Semantics(
+    label: AppLocalizations.of(context).todoAdd,
+    button: true,
+    child: ListenableBuilder(
+      listenable: _title,
+      builder: (_, _) => FilledButton(
+        onPressed: isValidTodoTitle(_title.text) ? _submit : null,
+        child: const AppIcon(PrimeIcon.plus, color: AppColors.primaryContrast).testId(TestIds.todoRecurringAddIcon(weekday)),
+      ),
+    ),
+  ).testId(TestIds.todoRecurringAdd(weekday));
 }

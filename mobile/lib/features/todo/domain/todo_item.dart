@@ -11,6 +11,8 @@ sealed class TodoItem {
 
   TaskTime? get time;
 
+  TaskTime? get endTime;
+
   CalendarDate get date;
 
   bool get done;
@@ -31,6 +33,9 @@ final class OneOffItem extends TodoItem {
 
   @override
   TaskTime? get time => task.time;
+
+  @override
+  TaskTime? get endTime => task.endTime;
 
   @override
   CalendarDate get date => task.date;
@@ -70,6 +75,9 @@ final class RecurringItem extends TodoItem {
 
   @override
   TaskTime? get time => task.time;
+
+  @override
+  TaskTime? get endTime => task.endTime;
 
   @override
   String get key => 'r${task.id}';

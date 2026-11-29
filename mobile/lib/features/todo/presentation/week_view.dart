@@ -17,7 +17,7 @@ import '../application/todo_state.dart';
 import '../domain/task_time.dart';
 import '../domain/todo_item.dart';
 import '../domain/week.dart';
-import 'task_time_button.dart';
+import 'task_time_range_fields.dart';
 import 'todo_l10n.dart';
 import 'todo_title_field.dart';
 
@@ -58,11 +58,11 @@ class _DayCard extends ConsumerWidget {
   final List<TodoItem> items;
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final task = await showDialog<({String title, TaskTime? time})>(
+    final task = await showDialog<({String title, TaskTime? time, TaskTime? endTime})>(
       context: context,
       builder: (_) => _AddTaskDialog(date: date),
     );
-    if (task != null) await ref.read(weekPlanState(week).notifier).addTask(date, task.title, time: task.time);
+    if (task != null) await ref.read(weekPlanState(week).notifier).addTask(date, task.title, time: task.time, endTime: task.endTime);
   }
 
   @override
@@ -159,7 +159,7 @@ class _TodoRow extends ConsumerWidget {
                   ),
                   if (item.time case final time?)
                     Text(
-                      taskTimeLabel(context, time),
+                      taskTimeRangeLabel(context, time, item.endTime),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.xs),
                     ).testId(TestIds.todoItemTime(day, key)),
                 ],
@@ -183,7 +183,7 @@ class _TodoRow extends ConsumerWidget {
   }
 }
 
-/// Asks for the title and optional time of a task on [date]; pops them, or null when cancelled.
+/// Asks for the title and optional from–to time of a task on [date]; pops them, or null when cancelled.
 class _AddTaskDialog extends StatefulWidget {
   const _AddTaskDialog({required this.date});
 
@@ -196,6 +196,7 @@ class _AddTaskDialog extends StatefulWidget {
 class _AddTaskDialogState extends State<_AddTaskDialog> {
   final _title = TextEditingController();
   TaskTime? _time;
+  TaskTime? _endTime;
 
   @override
   void dispose() {
@@ -204,7 +205,7 @@ class _AddTaskDialogState extends State<_AddTaskDialog> {
   }
 
   void _save() {
-    if (isValidTodoTitle(_title.text)) Navigator.of(context).pop((title: _title.text, time: _time));
+    if (isValidTodoTitle(_title.text)) Navigator.of(context).pop((title: _title.text, time: _time, endTime: _endTime));
   }
 
   @override
@@ -232,14 +233,17 @@ class _AddTaskDialogState extends State<_AddTaskDialog> {
               ],
             ),
             TodoTitleField(controller: _title, id: TestIds.todoAddDialogName, onSubmitted: _save),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TaskTimeButton(
-                time: _time,
-                onChanged: (time) => setState(() => _time = time),
-                id: TestIds.todoAddDialogTime,
-                clearId: TestIds.todoAddDialogTimeClear,
-              ),
+            TaskTimeRangeFields(
+              start: _time,
+              end: _endTime,
+              onChanged: (start, end) => setState(() {
+                _time = start;
+                _endTime = end;
+              }),
+              startId: TestIds.todoAddDialogTime,
+              startClearId: TestIds.todoAddDialogTimeClear,
+              endId: TestIds.todoAddDialogEndTime,
+              endClearId: TestIds.todoAddDialogEndTimeClear,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,

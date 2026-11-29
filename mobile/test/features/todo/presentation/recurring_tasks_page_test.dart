@@ -37,7 +37,7 @@ void main() {
     final repository = InMemoryTodoRepository();
     await _pump(tester, todo: repository);
     final monday = DateTime.monday;
-    expect(textOf(tester, TestIds.todoRecurringTimeInput(monday)), 'Godzina');
+    expect(textOf(tester, TestIds.todoRecurringTimeInput(monday)), 'Od');
 
     await tester.enterText(byId(TestIds.todoRecurringInput(monday)), 'Siłownia');
     await _tap(tester, TestIds.todoRecurringTimeInput(monday));
@@ -49,8 +49,30 @@ void main() {
     expect((gym.title, gym.weekday, gym.time, gym.startDate), ('Siłownia', monday, TaskTime(10, 0), CalendarDate(2026, 11, 2)));
     expect(textOf(tester, TestIds.todoRecurringRowName(gym.id)), 'Siłownia');
     expect(textOf(tester, TestIds.todoRecurringRowDetails(gym.id)), '10:00');
-    expect(textOf(tester, TestIds.todoRecurringTimeInput(monday)), 'Godzina', reason: 'the field resets');
+    expect(textOf(tester, TestIds.todoRecurringTimeInput(monday)), 'Od', reason: 'the field resets');
     expect(byId(TestIds.todoRecurringEmpty(monday)), findsNothing);
+  });
+
+  testWidgets('adds a recurring task with a from–to time; "to" appears once "from" is set', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+    final monday = DateTime.monday;
+    expect(byId(TestIds.todoRecurringEndTimeInput(monday)), findsNothing);
+
+    await tester.enterText(byId(TestIds.todoRecurringInput(monday)), 'Siłownia');
+    await _tap(tester, TestIds.todoRecurringTimeInput(monday));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.todoRecurringEndTimeInput(monday)), 'Do');
+    await _tap(tester, TestIds.todoRecurringEndTimeInput(monday));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await _tap(tester, TestIds.todoRecurringAdd(monday));
+
+    final gym = repository.storedRecurring.single;
+    expect((gym.time, gym.endTime), (TaskTime(10, 0), TaskTime(11, 0)));
+    expect(textOf(tester, TestIds.todoRecurringRowDetails(gym.id)), '10:00 – 11:00');
+    expect(byId(TestIds.todoRecurringEndTimeInput(monday)), findsNothing, reason: 'the fields reset');
   });
 
   testWidgets('the add button is disabled without a name', (tester) async {

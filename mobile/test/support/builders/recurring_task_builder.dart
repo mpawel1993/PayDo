@@ -7,6 +7,7 @@ final class RecurringTaskBuilder {
   String _title = 'Gym';
   int _weekday = DateTime.monday;
   TaskTime? _time;
+  TaskTime? _endTime;
   CalendarDate _startDate = CalendarDate(2026, 1, 5);
   CalendarDate? _endDate;
 
@@ -18,9 +19,12 @@ final class RecurringTaskBuilder {
 
   RecurringTaskBuilder at(int hour, int minute) => this.._time = TaskTime(hour, minute);
 
+  RecurringTaskBuilder until(int hour, int minute) => this.._endTime = TaskTime(hour, minute);
+
   RecurringTaskBuilder startingOn(CalendarDate date) => this.._startDate = date;
 
   RecurringTaskBuilder endingOn(CalendarDate date) => this.._endDate = date;
 
-  RecurringTask build() => RecurringTask(id: _id, title: _title, weekday: _weekday, time: _time, startDate: _startDate, endDate: _endDate);
+  RecurringTask build() =>
+      RecurringTask(id: _id, title: _title, weekday: _weekday, time: _time, endTime: _endTime, startDate: _startDate, endDate: _endDate);
 }
