@@ -116,7 +116,7 @@ THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme()`, `textButtonSeverity(C
 - `Color.withValues(alpha:)`, never `withOpacity`.
 
 COMPONENTS (`lib/core/widgets/`, created on demand; reuse before adding)
-- Existing: `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`.
+- Existing: `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`, `AppTag`.
 - PrimeReact mapping: `<Button>` -> `FilledButton(.icon)`; danger text button -> `TextButton(style: textButtonSeverity(danger))` + `Semantics(label:, button: true)` if icon-only; `<InputText>` -> `TextField`; `<Checkbox>` -> `AppCheckbox` (20x20, r4, checked primary + check 14 in primaryContrast, 150ms); `<Card>` -> `AppCard(title, subtitle, aside?, child)` surface r12, padding 20, no border/shadow; list row -> border 1, r6, padding h6 v2, done text muted + lineThrough; `<Dialog>` -> themed `Dialog`; `<Toast>` -> `SnackBar`; `<Select>` -> `DropdownMenu`; `<Tag>` -> r6 highlight bg, primary 12 w500.
 - No third-party UI kits.
 

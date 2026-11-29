@@ -177,7 +177,7 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(2), reason: 'only the two name fields are text fields');
 
     await tester.enterText(byId(TestIds.billTemplatesInput(_personal)), 'Czynsz');
-    await _pickDay(tester, TestIds.billTemplatesDueDayInput(_personal), 10);
+    await pickDay(tester, TestIds.billTemplatesDueDayInput(_personal), 10);
     expect(textOf(tester, TestIds.billTemplatesDueDayInput(_personal)), '10');
     await tester.tap(byId(TestIds.billTemplatesAdd(_personal)));
     await tester.pumpAndSettle();
@@ -192,7 +192,7 @@ void main() {
     final repository = InMemoryBillsRepository();
     await _pump(tester, bills: repository);
     await tester.enterText(byId(TestIds.billTemplatesInput(_personal)), 'Czynsz');
-    await _pickDay(tester, TestIds.billTemplatesDueDayInput(_personal), 10);
+    await pickDay(tester, TestIds.billTemplatesDueDayInput(_personal), 10);
 
     await tester.tap(byId(TestIds.billTemplatesDueDayInput(_personal)));
     await tester.pumpAndSettle();
@@ -270,7 +270,7 @@ void main() {
     testWidgets('No in the confirmation keeps the template unchanged', (tester) async {
       final repository = await openEditor(tester);
 
-      await _pickDay(tester, TestIds.billTemplatesEditDueDay, 15);
+      await pickDay(tester, TestIds.billTemplatesEditDueDay, 15);
       expect(textOf(tester, TestIds.billTemplatesEditDueDay), '15');
       await tester.tap(byId(TestIds.billTemplatesEditSave));
       await tester.pumpAndSettle();
@@ -318,13 +318,6 @@ void main() {
 
 String _fieldText(WidgetTester tester, String id) =>
     tester.widget<TextField>(find.descendant(of: byId(id), matching: find.byType(TextField))).controller!.text;
-
-Future<void> _pickDay(WidgetTester tester, String buttonId, int day) async {
-  await tester.tap(byId(buttonId));
-  await tester.pumpAndSettle();
-  await tester.tap(byId(TestIds.dayPickerDay(day)));
-  await tester.pumpAndSettle();
-}
 
 Color? _yesColor(WidgetTester tester) {
   final finder = find.descendant(of: byId(TestIds.confirmDialogYes), matching: find.byType(FilledButton));

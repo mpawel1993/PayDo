@@ -182,6 +182,30 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get billTemplateAdd;
 
+  /// Bills page: section button adding a bill for this month only (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Add a one-time {category} bill'**
+  String billAddOneOff(String category);
+
+  /// Bills page: title of the dialog adding a bill for one month only
+  ///
+  /// In en, this message translates to:
+  /// **'One-time bill'**
+  String get billAddOneOffTitle;
+
+  /// Bills page: tag next to the name of a bill added for one month only
+  ///
+  /// In en, this message translates to:
+  /// **'one-time'**
+  String get billOneOffTag;
+
+  /// Bills page: confirmation before deleting a one-time bill
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the bill “{name}”?'**
+  String confirmDeleteBill(String name);
+
   /// Bill templates page: delete template button (accessibility label)
   ///
   /// In en, this message translates to:

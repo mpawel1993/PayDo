@@ -34,4 +34,5 @@ final List<Migration> appMigrations = [
     await db.execute('DROP TABLE bill_payments');
   }),
   Migration(5, (db) => db.execute('ALTER TABLE bill_templates ADD COLUMN due_day INTEGER')),
+  Migration(6, (db) => db.execute('ALTER TABLE bill_templates ADD COLUMN one_off INTEGER NOT NULL DEFAULT 0')),
 ];

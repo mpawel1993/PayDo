@@ -30,20 +30,40 @@ final class SqliteBillsRepository implements BillsRepository {
     required String name,
     required BillCategory category,
     required YearMonth startMonth,
+    YearMonth? endMonth,
     int? dueDay,
+    bool isOneOff = false,
   }) async {
     final row = BillTemplateRow(
       id: null,
       name: name,
       category: category.name,
       startMonth: startMonth.key,
-      endMonth: null,
+      endMonth: endMonth?.key,
       dueDay: dueDay,
+      isOneOff: isOneOff,
       createdAt: _now().millisecondsSinceEpoch,
     );
     final id = await _db.insert(templatesTable, row.toRow());
-    return BillTemplate(id: id, name: name, category: category, startMonth: startMonth, dueDay: dueDay);
+    return BillTemplate(
+      id: id,
+      name: name,
+      category: category,
+      startMonth: startMonth,
+      endMonth: endMonth,
+      dueDay: dueDay,
+      isOneOff: isOneOff,
+    );
   }
+
+  @override
+  Future<bool> hasPayments(int templateId) async => (await _db.query(
+    entriesTable,
+    columns: ['1'],
+    where: 'template_id = ? AND paid_at IS NOT NULL',
+    whereArgs: [templateId],
+    limit: 1,
+  )).isNotEmpty;
 
   @override
   Future<void> deleteTemplate(int id) => _db.delete(templatesTable, where: 'id = ?', whereArgs: [id]);

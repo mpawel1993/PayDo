@@ -9,6 +9,7 @@ final class BillTemplateBuilder {
   YearMonth _startMonth = YearMonth(2026, 1);
   YearMonth? _endMonth;
   int? _dueDay;
+  bool _isOneOff = false;
 
   BillTemplateBuilder withId(int id) => this.._id = id;
 
@@ -22,6 +23,19 @@ final class BillTemplateBuilder {
 
   BillTemplateBuilder withDueDay(int? day) => this.._dueDay = day;
 
-  BillTemplate build() =>
-      BillTemplate(id: _id, name: _name, category: _category, startMonth: _startMonth, endMonth: _endMonth, dueDay: _dueDay);
+  /// Billed in [month] only.
+  BillTemplateBuilder oneOffIn(YearMonth month) => this
+    .._startMonth = month
+    .._endMonth = month.addMonths(1)
+    .._isOneOff = true;
+
+  BillTemplate build() => BillTemplate(
+    id: _id,
+    name: _name,
+    category: _category,
+    startMonth: _startMonth,
+    endMonth: _endMonth,
+    dueDay: _dueDay,
+    isOneOff: _isOneOff,
+  );
 }

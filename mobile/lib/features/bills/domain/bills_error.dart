@@ -18,6 +18,12 @@ final class BillTemplateNotFound extends BillsError {
   final int id;
 }
 
+final class NotAOneOffBill extends BillsError {
+  const NotAOneOffBill(this.id);
+
+  final int id;
+}
+
 final class InvalidDueDay extends BillsError {
   const InvalidDueDay(this.day);
 

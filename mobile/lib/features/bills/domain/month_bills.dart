@@ -8,8 +8,9 @@ import 'year_month.dart';
 final class MonthBills {
   const MonthBills(this.month, this.bills);
 
+  /// Bills of templates active in [month], plus paid bills of templates that no longer are (removed templates keep their paid history).
   factory MonthBills.build(YearMonth month, Iterable<BillTemplate> templates, Map<int, BillEntry> entries) => MonthBills(month, [
-    for (final t in templates.where((t) => t.isActiveIn(month)).sorted(_byName))
+    for (final t in templates.where((t) => t.isActiveIn(month) || entries[t.id]?.paidAt != null).sorted(_byName))
       Bill(template: t, month: month, entry: entries[t.id] ?? BillEntry.empty),
   ]);
 

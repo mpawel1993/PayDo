@@ -27,8 +27,17 @@ void main() {
       'start_month': 202603,
       'end_month': 202611,
       'due_day': 10,
+      'one_off': 0,
       'created_at': createdAt.millisecondsSinceEpoch,
     });
+    expect(BillTemplateRow.fromRow(row).toDomain(), template);
+  });
+
+  test('stores a one-time bill flag as 1', () {
+    final template = BillTemplateBuilder().withId(1).oneOffIn(YearMonth(2026, 11)).build();
+    final row = BillTemplateRow.fromDomain(template, createdAt: createdAt).toRow();
+
+    expect(row['one_off'], 1);
     expect(BillTemplateRow.fromRow(row).toDomain(), template);
   });
 

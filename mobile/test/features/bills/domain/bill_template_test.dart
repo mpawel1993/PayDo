@@ -74,4 +74,14 @@ void main() {
       expect(t, isNot(t.withDueDay(11)));
     });
   });
+
+  test('isOneOff is false by default and part of equality, kept by copyWith and withDueDay', () {
+    final once = BillTemplateBuilder().oneOffIn(YearMonth(2026, 11)).build();
+
+    expect(BillTemplateBuilder().build().isOneOff, isFalse);
+    expect(once.isOneOff, isTrue);
+    expect(once, isNot(BillTemplateBuilder().startingAt(YearMonth(2026, 11)).endingAt(YearMonth(2026, 12)).build()));
+    expect(once.copyWith(name: 'X').isOneOff, isTrue);
+    expect(once.withDueDay(5).isOneOff, isTrue);
+  });
 }

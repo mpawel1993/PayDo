@@ -35,6 +35,11 @@ Future<void> _pump(WidgetTester tester, {InMemoryBillsRepository? bills, Locale 
 bool _checked(WidgetTester tester, YearMonth month, int id) =>
     tester.widget<AppCheckbox>(find.ancestor(of: byId(TestIds.billsRowCheckbox(month.key, id)), matching: find.byType(AppCheckbox))).value;
 
+Color? _borderColor(WidgetTester tester, YearMonth month, int id) {
+  final row = tester.widget<Container>(find.descendant(of: byId(TestIds.billsRow(month.key, id)), matching: find.byType(Container)).first);
+  return ((row.decoration! as BoxDecoration).border! as Border).top.color;
+}
+
 void main() {
   testWidgets('shows the header with the current month and the templates button', (tester) async {
     await _pump(tester);
@@ -102,6 +107,118 @@ void main() {
     await tester.pumpAndSettle();
     expect(_checked(tester, _nov, 1), isFalse);
     expect(repository.paidIn(_nov), isEmpty);
+  });
+
+  testWidgets('the section plus button adds a one-time bill to that month and section only', (tester) async {
+    final repository = InMemoryBillsRepository();
+    await _pump(tester, bills: repository);
+    expect(byId(TestIds.billsSectionAddIcon(_nov.key, _personal)), findsOneWidget);
+
+    await tester.tap(byId(TestIds.billsSectionAdd(_nov.key, _company)));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.billsAddDialogTitle), 'Rachunek jednorazowy');
+    expect(textOf(tester, TestIds.billsAddDialogMonth), 'Listopad 2026');
+    expect(
+      tester.widget<FilledButton>(find.descendant(of: byId(TestIds.billsAddDialogSave), matching: find.byType(FilledButton))).onPressed,
+      isNull,
+    );
+
+    await tester.enterText(byId(TestIds.billsAddDialogName), 'Naprawa');
+    await tester.pump();
+    await tester.tap(byId(TestIds.billsAddDialogSave));
+    await tester.pumpAndSettle();
+
+    expect(byId(TestIds.billsAddDialog), findsNothing);
+    final id = repository.storedTemplates.single.id;
+    expect(textOf(tester, TestIds.billsRowName(_nov.key, id)), 'Naprawa');
+    expect(
+      find.descendant(of: byId(TestIds.billsSection(_nov.key, _company)), matching: byId(TestIds.billsRow(_nov.key, id))),
+      findsOneWidget,
+    );
+
+    await tester.tap(byId(TestIds.billsNextMonth));
+    await tester.pumpAndSettle();
+    expect(byId(TestIds.billsRow(YearMonth(2026, 12).key, id)), findsNothing);
+  });
+
+  testWidgets('the one-time bill dialog takes an optional due day shown under the name', (tester) async {
+    final repository = InMemoryBillsRepository();
+    await _pump(tester, bills: repository);
+
+    await tester.tap(byId(TestIds.billsSectionAdd(_nov.key, _personal)));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.billsAddDialogDueDay), 'Dzień');
+    await tester.enterText(byId(TestIds.billsAddDialogName), 'Naprawa');
+    await pickDay(tester, TestIds.billsAddDialogDueDay, 20);
+    expect(textOf(tester, TestIds.billsAddDialogDueDay), '20');
+    await tester.tap(byId(TestIds.billsAddDialogSave));
+    await tester.pumpAndSettle();
+
+    final stored = repository.storedTemplates.single;
+    expect(stored.dueDay, 20);
+    expect(textOf(tester, TestIds.billsRowDetails(_nov.key, stored.id)), 'Termin: 20.11.2026');
+  });
+
+  testWidgets('a one-time bill can be deleted after confirming', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).build();
+    final repository = InMemoryBillsRepository(templates: [once]);
+    await _pump(tester, bills: repository);
+    expect(byId(TestIds.billsRowDeleteIcon(_nov.key, 3)), findsOneWidget);
+
+    await tester.tap(byId(TestIds.billsRowDelete(_nov.key, 3)));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno usunąć rachunek „Naprawa”?');
+    await tester.tap(byId(TestIds.confirmDialogNo));
+    await tester.pumpAndSettle();
+    expect(repository.storedTemplates, [once]);
+
+    await tester.tap(byId(TestIds.billsRowDelete(_nov.key, 3)));
+    await tester.pumpAndSettle();
+    await tester.tap(byId(TestIds.confirmDialogYes));
+    await tester.pumpAndSettle();
+
+    expect(repository.storedTemplates, isEmpty);
+    expect(byId(TestIds.billsRow(_nov.key, 3)), findsNothing);
+  });
+
+  testWidgets('one-time bills have an info border; overdue still wins with danger', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).build();
+    final late = BillTemplateBuilder().withId(4).withName('Kurier').oneOffIn(_oct).build();
+    await _pump(tester, bills: InMemoryBillsRepository(templates: [..._repository().storedTemplates, once, late]));
+
+    expect(_borderColor(tester, _nov, 1), AppColors.border);
+    expect(_borderColor(tester, _nov, 3), AppColors.info);
+
+    await tester.tap(byId(TestIds.billsPreviousMonth));
+    await tester.pumpAndSettle();
+    expect(_borderColor(tester, _oct, 4), AppColors.danger);
+  });
+
+  testWidgets('one-time bills show a "jednorazowy" tag, template bills do not', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).build();
+    await _pump(tester, bills: InMemoryBillsRepository(templates: [..._repository().storedTemplates, once]));
+
+    expect(textOf(tester, TestIds.billsRowOneOffTag(_nov.key, 3)), 'jednorazowy');
+    expect(byId(TestIds.billsRowOneOffTag(_nov.key, 1)), findsNothing);
+  });
+
+  testWidgets('template bills have no delete button', (tester) async {
+    await _pump(tester);
+    expect(byId(TestIds.billsRowDelete(_nov.key, 1)), findsNothing);
+  });
+
+  testWidgets('cancelling the one-time bill dialog adds nothing', (tester) async {
+    final repository = InMemoryBillsRepository();
+    await _pump(tester, bills: repository);
+
+    await tester.tap(byId(TestIds.billsSectionAdd(_nov.key, _personal)));
+    await tester.pumpAndSettle();
+    await tester.enterText(byId(TestIds.billsAddDialogName), 'Naprawa');
+    await tester.tap(byId(TestIds.billsAddDialogCancel));
+    await tester.pumpAndSettle();
+
+    expect(byId(TestIds.billsAddDialog), findsNothing);
+    expect(repository.storedTemplates, isEmpty);
   });
 
   testWidgets('the previous / next buttons change the month', (tester) async {

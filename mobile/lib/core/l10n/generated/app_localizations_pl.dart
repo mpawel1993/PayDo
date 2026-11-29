@@ -54,6 +54,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get billTemplateAdd => 'Dodaj';
 
   @override
+  String billAddOneOff(String category) {
+    return 'Dodaj jednorazowy rachunek: $category';
+  }
+
+  @override
+  String get billAddOneOffTitle => 'Rachunek jednorazowy';
+
+  @override
+  String get billOneOffTag => 'jednorazowy';
+
+  @override
+  String confirmDeleteBill(String name) {
+    return 'Czy na pewno usunąć rachunek „$name”?';
+  }
+
+  @override
   String billTemplateDelete(String name) {
     return 'Usuń $name';
   }

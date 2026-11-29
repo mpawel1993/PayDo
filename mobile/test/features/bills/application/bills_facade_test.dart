@@ -56,6 +56,31 @@ void main() {
       expect(await facade.templates(), isEmpty);
     });
 
+    test('archives a template of the current month that has a paid bill, keeping that bill', () async {
+      final t = await facade.addTemplate('Rent', BillCategory.personal);
+      await facade.setPaid(t.id, nov, paid: true);
+
+      await facade.removeTemplate(t);
+
+      final templates = await facade.templates();
+      expect(templates.single.isArchived, isTrue);
+      expect((await facade.monthBills(nov, templates)).bills.single.paid, isTrue);
+      expect((await facade.monthBills(dec, templates)).bills, isEmpty);
+    });
+
+    test('keeps paid bills of later months when archiving', () async {
+      now = DateTime(2026, 10, 1);
+      final t = await facade.addTemplate('Rent', BillCategory.personal);
+      now = DateTime(2026, 11, 6);
+      await facade.setPaid(t.id, dec, paid: true);
+
+      await facade.removeTemplate(t);
+
+      final templates = await facade.templates();
+      expect((await facade.monthBills(nov, templates)).bills, isEmpty);
+      expect((await facade.monthBills(dec, templates)).bills.single.paid, isTrue);
+    });
+
     test('archives a template that started earlier, keeping its history', () async {
       now = DateTime(2026, 10, 1);
       final t = await facade.addTemplate('Rent', BillCategory.personal);
@@ -68,6 +93,51 @@ void main() {
       expect(templates.single.endMonth, nov);
       expect((await facade.monthBills(oct, templates)).bills.single.paid, isTrue);
       expect((await facade.monthBills(nov, templates)).bills, isEmpty);
+    });
+  });
+
+  group('addOneOffBill()', () {
+    test('adds a trimmed bill billed only in the given month', () async {
+      final t = await facade.addOneOffBill('  Repair ', BillCategory.company, oct);
+
+      expect((t.name, t.category, t.startMonth, t.endMonth, t.isOneOff), ('Repair', BillCategory.company, oct, nov, true));
+      final templates = await facade.templates();
+      expect((await facade.monthBills(oct, templates)).bills.single.template, t);
+      expect((await facade.monthBills(nov, templates)).bills, isEmpty);
+      expect((await facade.monthBills(YearMonth(2026, 9), templates)).bills, isEmpty);
+    });
+
+    test('rejects an invalid name without writing', () async {
+      await expectLater(facade.addOneOffBill(' ', BillCategory.personal, nov), throwsA(isA<EmptyBillName>()));
+      expect(await facade.templates(), isEmpty);
+    });
+
+    test('stores an optional due day as the due date in its month', () async {
+      final t = await facade.addOneOffBill('Repair', BillCategory.personal, nov, dueDay: 20);
+
+      expect(t.dueDay, 20);
+      expect((await facade.monthBills(nov, await facade.templates())).bills.single.dueDate, CalendarDate(2026, 11, 20));
+      await expectLater(facade.addOneOffBill('Repair', BillCategory.personal, nov, dueDay: 0), throwsA(isA<InvalidDueDay>()));
+      expect(await facade.templates(), hasLength(1));
+    });
+  });
+
+  group('deleteOneOffBill()', () {
+    test('deletes the bill with its payment, even in a past month', () async {
+      final t = await facade.addOneOffBill('Repair', BillCategory.personal, oct);
+      await facade.setPaid(t.id, oct, paid: true);
+
+      await facade.deleteOneOffBill(t);
+
+      expect(await facade.templates(), isEmpty);
+      expect(await repository.hasPayments(t.id), isFalse);
+    });
+
+    test('refuses a template, so its history cannot be wiped from the bills page', () async {
+      final t = await facade.addTemplate('Rent', BillCategory.personal);
+
+      await expectLater(facade.deleteOneOffBill(t), throwsA(isA<NotAOneOffBill>()));
+      expect(await facade.templates(), [t]);
     });
   });
 

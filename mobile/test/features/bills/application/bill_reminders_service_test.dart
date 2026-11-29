@@ -106,6 +106,17 @@ void main() {
     expect(scheduler.scheduled.map((n) => n.at), [DateTime(2026, 9, 21, 9), DateTime(2026, 9, 22, 12)]);
   });
 
+  test('reminds about an unpaid one-time bill once its due day passed', () async {
+    final repository = InMemoryBillsRepository(
+      templates: [BillTemplateBuilder().withId(1).withName('Repair').oneOffIn(sep).withDueDay(20).build()],
+    );
+    final scheduler = RecordingNotificationScheduler();
+
+    await service(repository, scheduler, DateTime(2026, 9, 20, 8)).reschedule();
+
+    expect(scheduler.scheduled.map((n) => n.body), ['Repair $due', 'Repair $due']);
+  });
+
   test('ignores bills older than 12 months', () async {
     final repository = InMemoryBillsRepository(
       templates: [BillTemplateBuilder().withId(1).withDueDay(20).startingAt(YearMonth(2024, 1)).build()],

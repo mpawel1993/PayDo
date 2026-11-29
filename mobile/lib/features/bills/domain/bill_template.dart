@@ -4,7 +4,15 @@ import 'calendar_date.dart';
 import 'year_month.dart';
 
 final class BillTemplate {
-  const BillTemplate({required this.id, required this.name, required this.category, required this.startMonth, this.endMonth, this.dueDay});
+  const BillTemplate({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.startMonth,
+    this.endMonth,
+    this.dueDay,
+    this.isOneOff = false,
+  });
 
   static const maxNameLength = 60;
 
@@ -18,6 +26,9 @@ final class BillTemplate {
 
   /// Optional default day of the month the bill is due (1..31, clamped to the month length).
   final int? dueDay;
+
+  /// A bill added for one month only, not from the templates page; the user may delete it.
+  final bool isOneOff;
 
   static String validateName(String name) {
     final trimmed = name.trim();
@@ -50,10 +61,11 @@ final class BillTemplate {
     startMonth: startMonth ?? this.startMonth,
     endMonth: endMonth ?? this.endMonth,
     dueDay: dueDay,
+    isOneOff: isOneOff,
   );
 
   BillTemplate withDueDay(int? dueDay) =>
-      BillTemplate(id: id, name: name, category: category, startMonth: startMonth, endMonth: endMonth, dueDay: dueDay);
+      BillTemplate(id: id, name: name, category: category, startMonth: startMonth, endMonth: endMonth, dueDay: dueDay, isOneOff: isOneOff);
 
   @override
   bool operator ==(Object other) =>
@@ -63,11 +75,12 @@ final class BillTemplate {
       other.category == category &&
       other.startMonth == startMonth &&
       other.endMonth == endMonth &&
-      other.dueDay == dueDay;
+      other.dueDay == dueDay &&
+      other.isOneOff == isOneOff;
 
   @override
-  int get hashCode => Object.hash(id, name, category, startMonth, endMonth, dueDay);
+  int get hashCode => Object.hash(id, name, category, startMonth, endMonth, dueDay, isOneOff);
 
   @override
-  String toString() => 'BillTemplate($id, $name, ${category.name}, $startMonth, $endMonth, day: $dueDay)';
+  String toString() => 'BillTemplate($id, $name, ${category.name}, $startMonth, $endMonth, day: $dueDay${isOneOff ? ', one-off' : ''})';
 }

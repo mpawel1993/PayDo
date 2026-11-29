@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
@@ -9,12 +8,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
-import '../../../core/widgets/app_day_picker.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../application/bills_state.dart';
 import '../domain/bill_category.dart';
 import '../domain/bill_template.dart';
+import 'bill_due_day_button.dart';
+import 'bill_name_field.dart';
 import 'bills_l10n.dart';
 
 class BillTemplatesPage extends ConsumerWidget {
@@ -77,79 +77,6 @@ class _TemplateSection extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-bool _isValid(String name) => name.trim().isNotEmpty;
-
-class _NameField extends StatelessWidget {
-  const _NameField({required this.controller, required this.id, this.onSubmitted});
-
-  final TextEditingController controller;
-  final String id;
-  final VoidCallback? onSubmitted;
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    style: const TextStyle(fontSize: AppFontSize.base, color: AppColors.text),
-    decoration: InputDecoration(hintText: AppLocalizations.of(context).billTemplateNameHint),
-    inputFormatters: [LengthLimitingTextInputFormatter(BillTemplate.maxNameLength)],
-    textInputAction: TextInputAction.done,
-    onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
-  ).testId(id);
-}
-
-/// Field-styled button showing the optional due day; opens the day-of-month calendar.
-class _DueDayButton extends StatelessWidget {
-  const _DueDayButton({required this.day, required this.onChanged, required this.id});
-
-  final int? day;
-  final ValueChanged<int?> onChanged;
-  final String id;
-
-  Future<void> _pick(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final picked = await showAppDayOfMonthPicker(
-      context,
-      title: l10n.billTemplateDueDayPickerTitle,
-      clearLabel: l10n.billTemplateNoDueDay,
-      cancelLabel: l10n.cancel,
-      initialDay: day,
-    );
-    if (picked != null) onChanged(picked.day);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      label: l10n.billTemplateDueDayPickerTitle,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _pick(context),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.fieldBackground,
-            border: Border.all(color: AppColors.fieldBorder),
-            borderRadius: BorderRadius.circular(AppRadius.field),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              AppIcon(PrimeIcon.calendar, color: day == null ? AppColors.placeholder : AppColors.primary),
-              Text(
-                day?.toString() ?? l10n.billTemplateDueDayHint,
-                style: TextStyle(color: day == null ? AppColors.placeholder : AppColors.text, fontSize: AppFontSize.base),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ).testId(id);
   }
 }
 
@@ -258,7 +185,7 @@ class _EditTemplateDialogState extends State<_EditTemplateDialog> {
   }
 
   void _save() {
-    if (!_isValid(_name.text)) return;
+    if (!isValidBillName(_name.text)) return;
     Navigator.of(context).pop((name: _name.text, dueDay: _dueDay));
   }
 
@@ -281,9 +208,9 @@ class _EditTemplateDialogState extends State<_EditTemplateDialog> {
               spacing: AppSpacing.sm,
               children: [
                 Expanded(
-                  child: _NameField(controller: _name, id: TestIds.billTemplatesEditName, onSubmitted: _save),
+                  child: BillNameField(controller: _name, id: TestIds.billTemplatesEditName, onSubmitted: _save),
                 ),
-                _DueDayButton(day: _dueDay, onChanged: (day) => setState(() => _dueDay = day), id: TestIds.billTemplatesEditDueDay),
+                BillDueDayButton(day: _dueDay, onChanged: (day) => setState(() => _dueDay = day), id: TestIds.billTemplatesEditDueDay),
               ],
             ),
             Row(
@@ -297,7 +224,7 @@ class _EditTemplateDialogState extends State<_EditTemplateDialog> {
                 ).testId(TestIds.billTemplatesEditCancel),
                 ListenableBuilder(
                   listenable: _name,
-                  builder: (_, _) => FilledButton(onPressed: _isValid(_name.text) ? _save : null, child: Text(l10n.save)),
+                  builder: (_, _) => FilledButton(onPressed: isValidBillName(_name.text) ? _save : null, child: Text(l10n.save)),
                 ).testId(TestIds.billTemplatesEditSave),
               ],
             ),
@@ -328,7 +255,7 @@ class _AddTemplateFieldState extends ConsumerState<_AddTemplateField> {
   }
 
   Future<void> _submit() async {
-    if (!_isValid(_name.text)) return;
+    if (!isValidBillName(_name.text)) return;
     await ref.read(billTemplatesState.notifier).add(_name.text, widget.category, dueDay: _dueDay);
     _name.clear();
     if (mounted) setState(() => _dueDay = null);
@@ -342,16 +269,16 @@ class _AddTemplateFieldState extends ConsumerState<_AddTemplateField> {
       spacing: AppSpacing.sm,
       children: [
         Expanded(
-          child: _NameField(controller: _name, id: TestIds.billTemplatesInput(category), onSubmitted: _submit),
+          child: BillNameField(controller: _name, id: TestIds.billTemplatesInput(category), onSubmitted: _submit),
         ),
-        _DueDayButton(day: _dueDay, onChanged: (day) => setState(() => _dueDay = day), id: TestIds.billTemplatesDueDayInput(category)),
+        BillDueDayButton(day: _dueDay, onChanged: (day) => setState(() => _dueDay = day), id: TestIds.billTemplatesDueDayInput(category)),
         Semantics(
           label: l10n.billTemplateAdd,
           button: true,
           child: ListenableBuilder(
             listenable: _name,
             builder: (_, _) => FilledButton(
-              onPressed: _isValid(_name.text) ? _submit : null,
+              onPressed: isValidBillName(_name.text) ? _submit : null,
               child: const AppIcon(PrimeIcon.plus, color: AppColors.primaryContrast).testId(TestIds.billTemplatesAddIcon(category)),
             ),
           ),

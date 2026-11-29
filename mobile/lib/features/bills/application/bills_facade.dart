@@ -1,5 +1,6 @@
 import '../domain/bill_category.dart';
 import '../domain/bill_template.dart';
+import '../domain/bills_error.dart';
 import '../domain/bills_repository.dart';
 import '../domain/calendar_date.dart';
 import '../domain/month_bills.dart';
@@ -24,13 +25,31 @@ final class BillsFacade {
     dueDay: BillTemplate.validateDueDay(dueDay),
   );
 
+  /// A one-time bill is a template billed in [month] only, so it never shows among the templates.
+  Future<BillTemplate> addOneOffBill(String name, BillCategory category, YearMonth month, {int? dueDay}) async =>
+      _repository.insertTemplate(
+        name: BillTemplate.validateName(name),
+        category: category,
+        startMonth: month,
+        endMonth: month.addMonths(1),
+        dueDay: BillTemplate.validateDueDay(dueDay),
+        isOneOff: true,
+      );
+
+  /// Only one-time bills; templates are removed through [removeTemplate], which keeps their history.
+  Future<void> deleteOneOffBill(BillTemplate template) async {
+    if (!template.isOneOff) throw NotAOneOffBill(template.id);
+    await _repository.deleteTemplate(template.id);
+  }
+
   Future<void> updateTemplate(BillTemplate template, {required String name, required int? dueDay}) async =>
       _repository.updateTemplate(template.id, name: BillTemplate.validateName(name), dueDay: BillTemplate.validateDueDay(dueDay));
 
-  /// Templates billed before the current month are archived (history kept); others are deleted.
-  Future<void> removeTemplate(BillTemplate template) {
+  /// Templates with history (billed before the current month, or with any paid bill) are archived; others are deleted.
+  /// Paid bills of archived templates stay visible in their months.
+  Future<void> removeTemplate(BillTemplate template) async {
     final current = currentMonth;
-    return template.startMonth.isBefore(current)
+    return template.startMonth.isBefore(current) || await _repository.hasPayments(template.id)
         ? _repository.archiveTemplate(template.id, current)
         : _repository.deleteTemplate(template.id);
   }

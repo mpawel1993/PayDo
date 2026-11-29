@@ -222,6 +222,35 @@ void main() {
     });
   });
 
+  group('one-time bills', () {
+    test('addOneOff() shows the bill in that month only and not among the templates', () async {
+      final container = _container();
+      await container.read(billTemplatesState.future);
+      final oct = YearMonth(2026, 10);
+
+      await container.read(billTemplatesState.notifier).addOneOff('Naprawa', BillCategory.personal, oct);
+
+      expect((await container.read(monthBillsState(oct).future)).bills.single.template.name, 'Naprawa');
+      expect((await container.read(monthBillsState(_nov).future)).bills, isEmpty);
+      expect(container.read(activeBillTemplatesState).value, isEmpty);
+    });
+
+    test('addOneOff() passes the due day; deleteOneOff() removes the bill', () async {
+      final repository = InMemoryBillsRepository();
+      final container = _container(repository);
+      await container.read(billTemplatesState.future);
+
+      await container.read(billTemplatesState.notifier).addOneOff('Naprawa', BillCategory.personal, _nov, dueDay: 10);
+      final bill = (await container.read(monthBillsState(_nov).future)).bills.single;
+      expect(bill.dueDate, CalendarDate(2026, 11, 10));
+
+      await container.read(billTemplatesState.notifier).deleteOneOff(bill.template);
+
+      expect(repository.storedTemplates, isEmpty);
+      expect((await container.read(monthBillsState(_nov).future)).bills, isEmpty);
+    });
+  });
+
   group('reminderSyncState', () {
     ProviderContainer container(InMemoryBillsRepository repository, RecordingNotificationScheduler scheduler) {
       final c = ProviderContainer.test(

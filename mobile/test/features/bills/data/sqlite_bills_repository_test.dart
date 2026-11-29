@@ -55,6 +55,38 @@ void main() {
       expect(row['created_at'], now.millisecondsSinceEpoch);
     });
 
+    test('insertTemplate() stores an optional end month', () async {
+      final once = await repository.insertTemplate(name: 'Repair', category: BillCategory.personal, startMonth: nov, endMonth: dec);
+
+      expect(once.endMonth, dec);
+      expect(await repository.templates(), [once]);
+    });
+
+    test('insertTemplate() stores the one-time bill flag', () async {
+      final once = await repository.insertTemplate(
+        name: 'Repair',
+        category: BillCategory.personal,
+        startMonth: nov,
+        endMonth: dec,
+        dueDay: 15,
+        isOneOff: true,
+      );
+
+      expect(once.isOneOff, isTrue);
+      expect(await repository.templates(), [once]);
+      expect((await db.db.query(SqliteBillsRepository.templatesTable)).single['one_off'], 1);
+    });
+
+    test('hasPayments() is true only when some month of the template is paid', () async {
+      final rent = await insert('Rent');
+      final gas = await insert('Gas');
+      await repository.setDueDate(gas.id, nov, due);
+      await repository.setPaidAt(rent.id, dec, paidAt);
+
+      expect(await repository.hasPayments(rent.id), isTrue);
+      expect(await repository.hasPayments(gas.id), isFalse);
+    });
+
     test('archiveTemplate() sets the end month', () async {
       final rent = await insert('Rent');
       await repository.archiveTemplate(rent.id, dec);
@@ -187,5 +219,20 @@ void main() {
     addTearDown(v5.close);
 
     expect((await SqliteBillsRepository(v5).templates()).single.dueDay, isNull);
+  });
+
+  test('migration 6 marks existing templates as not one-time bills', () async {
+    final dir = await Directory.systemTemp.createTemp('paydo_bills_migration6');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = p.join(dir.path, 'bills.db');
+
+    final v5 = await openTestDatabase(path: path, migrations: appMigrations.sublist(0, 5));
+    await v5.db.insert('bill_templates', {'id': 1, 'name': 'Rent', 'category': 'personal', 'start_month': 202611, 'created_at': 0});
+    await v5.close();
+
+    final v6 = await openTestDatabase(path: path);
+    addTearDown(v6.close);
+
+    expect((await SqliteBillsRepository(v6).templates()).single.isOneOff, isFalse);
   });
 }

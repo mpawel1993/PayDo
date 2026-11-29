@@ -32,12 +32,25 @@ final class InMemoryBillsRepository implements BillsRepository {
     required String name,
     required BillCategory category,
     required YearMonth startMonth,
+    YearMonth? endMonth,
     int? dueDay,
+    bool isOneOff = false,
   }) async {
-    final template = BillTemplate(id: _nextId++, name: name, category: category, startMonth: startMonth, dueDay: dueDay);
+    final template = BillTemplate(
+      id: _nextId++,
+      name: name,
+      category: category,
+      startMonth: startMonth,
+      endMonth: endMonth,
+      dueDay: dueDay,
+      isOneOff: isOneOff,
+    );
     _templates.add(template);
     return template;
   }
+
+  @override
+  Future<bool> hasPayments(int templateId) async => _entries.entries.any((e) => e.key.$1 == templateId && e.value.paidAt != null);
 
   @override
   Future<void> deleteTemplate(int id) async {

@@ -33,6 +33,18 @@ abstract final class TestIds {
   static String billsRowDetails(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.details';
   static String billsRowDueDate(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.due_date';
   static String billsRowDueDateIcon(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.due_date_icon';
+  static String billsSectionAdd(int monthKey, String category) => 'bills.month.$monthKey.section.$category.add';
+  static String billsSectionAddIcon(int monthKey, String category) => 'bills.month.$monthKey.section.$category.add_icon';
+  static const billsAddDialog = 'bills.add_dialog';
+  static const billsAddDialogTitle = 'bills.add_dialog.title';
+  static const billsAddDialogMonth = 'bills.add_dialog.month';
+  static const billsAddDialogName = 'bills.add_dialog.name';
+  static const billsAddDialogDueDay = 'bills.add_dialog.due_day';
+  static String billsRowOneOffTag(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.one_off_tag';
+  static String billsRowDelete(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.delete';
+  static String billsRowDeleteIcon(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.delete_icon';
+  static const billsAddDialogSave = 'bills.add_dialog.save';
+  static const billsAddDialogCancel = 'bills.add_dialog.cancel';
 
   static const billTemplatesPage = 'bill_templates.page';
   static const billTemplatesTitle = 'bill_templates.title';
@@ -106,6 +118,13 @@ abstract final class TestIds {
     billsNextMonth,
     billsNextMonthIcon,
     billsPager,
+    billsAddDialog,
+    billsAddDialogTitle,
+    billsAddDialogMonth,
+    billsAddDialogName,
+    billsAddDialogDueDay,
+    billsAddDialogSave,
+    billsAddDialogCancel,
     billTemplatesPage,
     billTemplatesTitle,
     billTemplatesBack,

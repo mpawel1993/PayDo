@@ -59,6 +59,20 @@ class BillTemplatesNotifier extends AsyncNotifier<List<BillTemplate>> {
     ref.invalidate(reminderSyncState);
   }
 
+  Future<void> addOneOff(String name, BillCategory category, YearMonth month, {int? dueDay}) async {
+    final facade = await ref.read(billsFacadeProvider.future);
+    await facade.addOneOffBill(name, category, month, dueDay: dueDay);
+    state = AsyncData(await facade.templates());
+    ref.invalidate(reminderSyncState);
+  }
+
+  Future<void> deleteOneOff(BillTemplate template) async {
+    final facade = await ref.read(billsFacadeProvider.future);
+    await facade.deleteOneOffBill(template);
+    state = AsyncData(await facade.templates());
+    ref.invalidate(reminderSyncState);
+  }
+
   Future<void> remove(BillTemplate template) async {
     final facade = await ref.read(billsFacadeProvider.future);
     await facade.removeTemplate(template);

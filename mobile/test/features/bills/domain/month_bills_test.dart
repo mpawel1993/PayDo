@@ -17,7 +17,11 @@ void main() {
   final archived = BillTemplateBuilder().withId(5).endingAt(month).build();
 
   test('build() keeps only templates active in the month, sorted by name, with their entries', () {
-    final bills = MonthBills.build(month, [rent, zus, internet, future, archived], {1: paid, 5: paid});
+    final bills = MonthBills.build(
+      month,
+      [rent, zus, internet, future, archived],
+      {1: paid, 5: BillEntry(dueDate: CalendarDate(2026, 11, 3))},
+    );
 
     expect(bills.month, month);
     expect(bills.bills, [
@@ -25,6 +29,16 @@ void main() {
       Bill(template: rent, month: month, entry: paid),
       Bill(template: zus, month: month),
     ]);
+  });
+
+  test('build() keeps paid bills of templates no longer active in the month, so removing a template keeps the paid history', () {
+    final removed = BillTemplateBuilder().withId(6).withName('Gas').startingAt(month).endingAt(month).build();
+
+    expect(MonthBills.build(month, [archived, removed], {5: paid, 6: paid}).bills, [
+      Bill(template: archived, month: month, entry: paid),
+      Bill(template: removed, month: month, entry: paid),
+    ]);
+    expect(MonthBills.build(month, [removed], {6: BillEntry(dueDate: CalendarDate(2026, 11, 3))}).bills, isEmpty);
   });
 
   test('build() sorts names case-insensitively', () {
