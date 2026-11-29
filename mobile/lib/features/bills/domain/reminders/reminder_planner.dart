@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 
+import '../../../../core/time/calendar_date.dart';
 import '../bill.dart';
-import '../calendar_date.dart';
 
 /// STRATEGY: picks the minute of the day at which a repeated reminder is sent.
 abstract interface class ReminderTimeStrategy {

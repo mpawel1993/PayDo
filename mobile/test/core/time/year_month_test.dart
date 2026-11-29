@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paydo/features/bills/domain/year_month.dart';
+import 'package:paydo/core/time/year_month.dart';
 
 void main() {
   test('rejects months outside 1..12', () {

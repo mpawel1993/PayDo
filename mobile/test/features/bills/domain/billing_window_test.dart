@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paydo/core/time/year_month.dart';
 import 'package:paydo/features/bills/domain/billing_window.dart';
-import 'package:paydo/features/bills/domain/year_month.dart';
 
 void main() {
   final window = BillingWindow(YearMonth(2026, 9));

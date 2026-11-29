@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/core/time/year_month.dart';
 import 'package:paydo/features/bills/domain/bill_template.dart';
 import 'package:paydo/features/bills/domain/bills_error.dart';
-import 'package:paydo/features/bills/domain/calendar_date.dart';
-import 'package:paydo/features/bills/domain/year_month.dart';
 
 import '../../../support/builders/bill_template_builder.dart';
 

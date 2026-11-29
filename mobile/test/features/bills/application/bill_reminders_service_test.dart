@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/core/time/year_month.dart';
 import 'package:paydo/features/bills/application/bill_reminders_service.dart';
 import 'package:paydo/features/bills/domain/bill.dart';
-import 'package:paydo/features/bills/domain/calendar_date.dart';
 import 'package:paydo/features/bills/domain/reminders/notification_scheduler.dart';
 import 'package:paydo/features/bills/domain/reminders/reminder_planner.dart';
-import 'package:paydo/features/bills/domain/year_month.dart';
 
 import '../../../support/builders/bill_template_builder.dart';
 import '../../../support/fakes/in_memory_bills_repository.dart';

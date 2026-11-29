@@ -1,7 +1,7 @@
+import '../../../core/time/calendar_date.dart';
+import '../../../core/time/year_month.dart';
 import 'bill_category.dart';
 import 'bills_error.dart';
-import 'calendar_date.dart';
-import 'year_month.dart';
 
 final class BillTemplate {
   const BillTemplate({

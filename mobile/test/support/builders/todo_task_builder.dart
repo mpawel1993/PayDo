@@ -1,0 +1,23 @@
+import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/features/todo/domain/task_time.dart';
+import 'package:paydo/features/todo/domain/todo_task.dart';
+
+final class TodoTaskBuilder {
+  int _id = 1;
+  String _title = 'Buy coffee';
+  CalendarDate _date = CalendarDate(2026, 11, 2);
+  TaskTime? _time;
+  bool _done = false;
+
+  TodoTaskBuilder withId(int id) => this.._id = id;
+
+  TodoTaskBuilder withTitle(String title) => this.._title = title;
+
+  TodoTaskBuilder on(CalendarDate date) => this.._date = date;
+
+  TodoTaskBuilder at(int hour, int minute) => this.._time = TaskTime(hour, minute);
+
+  TodoTaskBuilder done() => this.._done = true;
+
+  TodoTask build() => TodoTask(id: _id, title: _title, date: _date, time: _time, done: _done);
+}

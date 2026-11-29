@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:paydo/core/state/clock_state.dart';
 import 'package:paydo/features/bills/application/bills_providers.dart';
 import 'package:paydo/features/settings/application/settings_providers.dart';
+import 'package:paydo/features/todo/application/todo_providers.dart';
 
 import 'fakes/in_memory_bills_repository.dart';
 import 'fakes/in_memory_settings_repository.dart';
+import 'fakes/in_memory_todo_repository.dart';
 import 'fakes/recording_notification_scheduler.dart';
 
 List<Override> settingsOverrides(InMemorySettingsRepository repository) => [settingsRepositoryProvider.overrideWith((ref) => repository)];
@@ -13,5 +15,7 @@ List<Override> billsOverrides(InMemoryBillsRepository repository, {RecordingNoti
   billsRepositoryProvider.overrideWith((ref) => repository),
   notificationSchedulerProvider.overrideWithValue(scheduler ?? RecordingNotificationScheduler()),
 ];
+
+List<Override> todoOverrides(InMemoryTodoRepository repository) => [todoRepositoryProvider.overrideWith((ref) => repository)];
 
 Override clockOverride(DateTime now) => clockState.overrideWithValue(() => now);

@@ -1,24 +1,14 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/state/clock_state.dart';
+import '../../../core/state/today_state.dart';
+import '../../../core/time/calendar_date.dart';
+import '../../../core/time/year_month.dart';
 import '../domain/bill_category.dart';
 import '../domain/bill_template.dart';
 import '../domain/billing_window.dart';
-import '../domain/calendar_date.dart';
 import '../domain/month_bills.dart';
 import '../domain/reminders/notification_scheduler.dart';
-import '../domain/year_month.dart';
 import 'bills_providers.dart';
-
-/// Re-reads the clock at the next local midnight; the app shell also invalidates it on resume (timers stall while suspended).
-final todayState = Provider<CalendarDate>((ref) {
-  final now = ref.watch(clockState)();
-  final timer = Timer(DateTime(now.year, now.month, now.day + 1).difference(now), ref.invalidateSelf);
-  ref.onDispose(timer.cancel);
-  return CalendarDate.fromDateTime(now);
-});
 
 final currentMonthState = Provider<YearMonth>((ref) => ref.watch(todayState).yearMonth);
 

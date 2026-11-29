@@ -35,4 +35,32 @@ final List<Migration> appMigrations = [
   }),
   Migration(5, (db) => db.execute('ALTER TABLE bill_templates ADD COLUMN due_day INTEGER')),
   Migration(6, (db) => db.execute('ALTER TABLE bill_templates ADD COLUMN one_off INTEGER NOT NULL DEFAULT 0')),
+  Migration(7, (db) async {
+    await db.execute('''
+      CREATE TABLE todo_tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        date INTEGER NOT NULL,
+        time INTEGER,
+        done INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      )''');
+    await db.execute('CREATE INDEX todo_tasks_date ON todo_tasks (date)');
+    await db.execute('''
+      CREATE TABLE todo_recurring (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        weekday INTEGER NOT NULL,
+        time INTEGER,
+        start_date INTEGER NOT NULL,
+        end_date INTEGER,
+        created_at INTEGER NOT NULL
+      )''');
+    await db.execute('''
+      CREATE TABLE todo_recurring_done (
+        recurring_id INTEGER NOT NULL REFERENCES todo_recurring (id) ON DELETE CASCADE,
+        date INTEGER NOT NULL,
+        PRIMARY KEY (recurring_id, date)
+      )''');
+  }),
 ];

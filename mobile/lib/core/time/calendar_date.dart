@@ -23,6 +23,12 @@ final class CalendarDate implements Comparable<CalendarDate> {
 
   YearMonth get yearMonth => YearMonth(year, month);
 
+  /// 1 = Monday .. 7 = Sunday.
+  int get weekday => DateTime.utc(year, month, day).weekday;
+
+  /// yyyymmdd, ordered like the dates.
+  int get key => year * 10000 + month * 100 + day;
+
   int toUtcMillis() => DateTime.utc(year, month, day).millisecondsSinceEpoch;
 
   CalendarDate addDays(int days) => CalendarDate._fromUtc(DateTime.utc(year, month, day + days));
@@ -35,9 +41,7 @@ final class CalendarDate implements Comparable<CalendarDate> {
   bool isAfter(CalendarDate other) => compareTo(other) > 0;
 
   @override
-  int compareTo(CalendarDate other) => _key.compareTo(other._key);
-
-  int get _key => year * 10000 + month * 100 + day;
+  int compareTo(CalendarDate other) => key.compareTo(other.key);
 
   @override
   bool operator ==(Object other) => other is CalendarDate && other.year == year && other.month == month && other.day == day;

@@ -1,6 +1,6 @@
+import '../../../core/time/year_month.dart';
 import 'bill.dart';
 import 'bill_template.dart';
-import 'year_month.dart';
 
 /// Unpaid bills with a due date (own or the template default) of every month in [from]..[to] where the template is active.
 List<Bill> unpaidBillsWithDueDate({

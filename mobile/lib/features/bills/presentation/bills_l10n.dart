@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/time/year_month.dart';
 import '../domain/bill_category.dart';
-import '../domain/year_month.dart';
 
 extension BillCategoryL10n on BillCategory {
   String label(AppLocalizations l10n) => switch (this) {

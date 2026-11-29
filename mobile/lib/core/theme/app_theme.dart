@@ -134,6 +134,34 @@ ThemeData buildAppTheme() {
       cancelButtonStyle: textButtonSeverity(AppColors.textMuted),
       confirmButtonStyle: textButtonSeverity(AppColors.primary),
     ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: AppColors.surface,
+      shape: _cardShape,
+      helpTextStyle: const TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: AppColors.textMuted),
+      hourMinuteShape: _fieldShape,
+      hourMinuteColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.highlight : AppColors.surfaceHover,
+      ),
+      hourMinuteTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.text,
+      ),
+      dayPeriodShape: _fieldShape,
+      dayPeriodBorderSide: const BorderSide(color: AppColors.border),
+      dayPeriodColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.highlight : Colors.transparent,
+      ),
+      dayPeriodTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textMuted,
+      ),
+      dialBackgroundColor: AppColors.surfaceHover,
+      dialHandColor: AppColors.primary,
+      dialTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.primaryContrast : AppColors.text,
+      ),
+      entryModeIconColor: AppColors.textMuted,
+      cancelButtonStyle: textButtonSeverity(AppColors.textMuted),
+      confirmButtonStyle: textButtonSeverity(AppColors.primary),
+    ),
     dialogTheme: DialogThemeData(backgroundColor: AppColors.surface, surfaceTintColor: Colors.transparent, shape: _cardShape),
     menuTheme: MenuThemeData(
       style: MenuStyle(

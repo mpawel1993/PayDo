@@ -1,0 +1,106 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paydo/core/db/app_database.dart';
+import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/features/todo/application/todo_facade.dart';
+import 'package:paydo/features/todo/data/sqlite_todo_repository.dart';
+import 'package:paydo/features/todo/domain/task_time.dart';
+import 'package:paydo/features/todo/domain/todo_error.dart';
+import 'package:paydo/features/todo/domain/todo_item.dart';
+import 'package:paydo/features/todo/domain/week.dart';
+
+import '../../../support/open_test_database.dart';
+
+void main() {
+  late AppDatabase db;
+  late SqliteTodoRepository repository;
+  late DateTime now;
+  late TodoFacade facade;
+  // Friday 6 Nov 2026; its week starts Monday 2 Nov.
+  final fri = CalendarDate(2026, 11, 6);
+  final mon = CalendarDate(2026, 11, 2);
+  final week = Week.of(fri);
+
+  setUp(() async {
+    db = await openTestDatabase();
+    now = DateTime(2026, 11, 6, 10);
+    repository = SqliteTodoRepository(db, now: () => now);
+    facade = TodoFacade(repository, () => now);
+  });
+  tearDown(() async => db.close());
+
+  test('today follows the clock', () {
+    expect(facade.today, fri);
+  });
+
+  group('tasks', () {
+    test('addTask() stores a trimmed task with an optional time; weekPlan() shows it on its day', () async {
+      final task = await facade.addTask('  Buy coffee ', mon, time: TaskTime(8, 0));
+
+      expect((task.title, task.date, task.time), ('Buy coffee', mon, TaskTime(8, 0)));
+      expect((await facade.weekPlan(week, [])).itemsOn(mon), [OneOffItem(task)]);
+      expect((await facade.weekPlan(week.addWeeks(1), [])).days.values.every((i) => i.isEmpty), isTrue, reason: 'next week starts empty');
+    });
+
+    test('addTask() rejects an invalid title without writing', () async {
+      await expectLater(facade.addTask('  ', mon), throwsA(isA<EmptyTodoTitle>()));
+      expect(await repository.tasksBetween(mon, mon), isEmpty);
+    });
+
+    test('setDone() and deleteTask() on a one-time task', () async {
+      final task = await facade.addTask('Car', mon);
+
+      await facade.setDone(OneOffItem(task), done: true);
+      expect((await facade.weekPlan(week, [])).itemsOn(mon).single.done, isTrue);
+
+      await facade.deleteTask(task);
+      expect((await facade.weekPlan(week, [])).itemsOn(mon), isEmpty);
+    });
+  });
+
+  group('recurring tasks', () {
+    test('addRecurring() starts on Monday of the current week and shows every matching weekday', () async {
+      final gym = await facade.addRecurring(' Gym ', DateTime.monday, time: TaskTime(7, 0));
+
+      expect((gym.title, gym.weekday, gym.time, gym.startDate), ('Gym', 1, TaskTime(7, 0), mon));
+      final recurring = await facade.recurringTasks();
+      expect(recurring, [gym]);
+      expect((await facade.weekPlan(week, recurring)).itemsOn(mon), [RecurringItem(gym, mon)]);
+      expect((await facade.weekPlan(week.addWeeks(10), recurring)).itemsOn(mon.addDays(70)), [RecurringItem(gym, mon.addDays(70))]);
+      expect((await facade.weekPlan(week.addWeeks(-1), recurring)).itemsOn(mon.addDays(-7)), isEmpty);
+    });
+
+    test('addRecurring() validates the title and the weekday', () async {
+      await expectLater(facade.addRecurring(' ', 1), throwsA(isA<EmptyTodoTitle>()));
+      await expectLater(facade.addRecurring('Gym', 8), throwsA(isA<InvalidWeekday>()));
+      expect(await facade.recurringTasks(), isEmpty);
+    });
+
+    test('setDone() on an occurrence marks only that date', () async {
+      final gym = await facade.addRecurring('Gym', DateTime.monday);
+
+      await facade.setDone(RecurringItem(gym, mon), done: true);
+
+      final recurring = await facade.recurringTasks();
+      expect((await facade.weekPlan(week, recurring)).itemsOn(mon).single.done, isTrue);
+      expect((await facade.weekPlan(week.addWeeks(1), recurring)).itemsOn(mon.addDays(7)).single.done, isFalse);
+    });
+
+    test('removeRecurring() deletes a task with nothing done', () async {
+      final gym = await facade.addRecurring('Gym', DateTime.monday);
+      await facade.removeRecurring(gym);
+      expect(await facade.recurringTasks(), isEmpty);
+    });
+
+    test('removeRecurring() archives a task with done occurrences, keeping them and dropping future ones', () async {
+      final gym = await facade.addRecurring('Gym', DateTime.monday);
+      await facade.setDone(RecurringItem(gym, mon), done: true);
+
+      await facade.removeRecurring(gym);
+
+      final recurring = await facade.recurringTasks();
+      expect(recurring.single.endDate, fri);
+      expect((await facade.weekPlan(week, recurring)).itemsOn(mon).single.done, isTrue);
+      expect((await facade.weekPlan(week.addWeeks(1), recurring)).itemsOn(mon.addDays(7)), isEmpty);
+    });
+  });
+}

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paydo/core/state/today_state.dart';
 import 'package:paydo/core/testing/test_ids.dart';
-import 'package:paydo/features/bills/application/bills_state.dart';
-import 'package:paydo/features/bills/domain/calendar_date.dart';
+import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/navigation/presentation/app_shell.dart';
 
 import '../../../support/fakes/recording_notification_scheduler.dart';

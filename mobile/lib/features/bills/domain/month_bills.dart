@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
 
+import '../../../core/time/year_month.dart';
 import 'bill.dart';
 import 'bill_category.dart';
 import 'bill_template.dart';
-import 'year_month.dart';
 
 final class MonthBills {
   const MonthBills(this.month, this.bills);

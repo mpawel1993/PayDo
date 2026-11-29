@@ -167,4 +167,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmEditTemplate(String name) {
     return 'Are you sure you want to save changes to the template “$name”?';
   }
+
+  @override
+  String get todoRecurringButton => 'Recurring';
+
+  @override
+  String get todoJumpToDate => 'Go to date';
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String todoWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get todoDayEmpty => 'No tasks';
+
+  @override
+  String todoAddTask(String day) {
+    return 'Add a task on $day';
+  }
+
+  @override
+  String get todoAddTaskTitle => 'New task';
+
+  @override
+  String get todoTaskNameHint => 'Task name';
+
+  @override
+  String get todoTimeHint => 'Time';
+
+  @override
+  String get todoClearTime => 'No time';
+
+  @override
+  String get todoTimePickerTitle => 'Task time';
+
+  @override
+  String get todoAdd => 'Add';
+
+  @override
+  String get todoWeeklyTag => 'weekly';
+
+  @override
+  String todoDelete(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String confirmDeleteTask(String name) {
+    return 'Are you sure you want to delete the task “$name”?';
+  }
+
+  @override
+  String confirmDeleteRecurring(String name) {
+    return 'Are you sure you want to delete the recurring task “$name”?';
+  }
+
+  @override
+  String get todoRecurringTitle => 'Recurring tasks';
+
+  @override
+  String get todoRecurringEmpty => 'No recurring tasks';
+
+  @override
+  String get todoCurrentWeek => 'Current week';
 }

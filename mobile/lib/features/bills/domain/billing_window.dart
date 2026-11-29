@@ -1,4 +1,4 @@
-import 'year_month.dart';
+import '../../../core/time/year_month.dart';
 
 /// Months reachable from [current]: [monthsBack] before it and [monthsAhead] after it.
 final class BillingWindow {

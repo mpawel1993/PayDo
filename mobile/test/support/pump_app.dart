@@ -8,6 +8,7 @@ import 'package:paydo/core/theme/app_theme.dart';
 
 import 'fakes/in_memory_bills_repository.dart';
 import 'fakes/in_memory_settings_repository.dart';
+import 'fakes/in_memory_todo_repository.dart';
 import 'fakes/recording_notification_scheduler.dart';
 import 'overrides.dart';
 
@@ -19,6 +20,7 @@ Future<void> pumpApp(
   Locale locale = const Locale('pl'),
   InMemorySettingsRepository? settings,
   InMemoryBillsRepository? bills,
+  InMemoryTodoRepository? todo,
   RecordingNotificationScheduler? scheduler,
   DateTime? now,
   Clock? clock,
@@ -28,6 +30,7 @@ Future<void> pumpApp(
     overrides: [
       ...settingsOverrides(settings ?? InMemorySettingsRepository()),
       ...billsOverrides(bills ?? InMemoryBillsRepository(), scheduler: scheduler),
+      ...todoOverrides(todo ?? InMemoryTodoRepository()),
       if (clock != null) clockState.overrideWithValue(clock) else clockOverride(now ?? testNow),
       ...overrides,
     ],

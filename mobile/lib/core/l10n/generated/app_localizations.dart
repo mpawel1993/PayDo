@@ -349,6 +349,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to save changes to the template “{name}”?'**
   String confirmEditTemplate(String name);
+
+  /// Todo page: button opening the recurring tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get todoRecurringButton;
+
+  /// Todo page: calendar button jumping to the week of a date (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Go to date'**
+  String get todoJumpToDate;
+
+  /// Todo page: previous week button (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// Todo page: next week button (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// Todo page: the shown week, Monday – Sunday
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String todoWeekRange(String from, String to);
+
+  /// Todo page: day without tasks
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks'**
+  String get todoDayEmpty;
+
+  /// Todo page: day button adding a task (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task on {day}'**
+  String todoAddTask(String day);
+
+  /// Todo page: title of the dialog adding a task
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get todoAddTaskTitle;
+
+  /// Todo: task name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Task name'**
+  String get todoTaskNameHint;
+
+  /// Todo: optional time button placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get todoTimeHint;
+
+  /// Todo: button clearing the optional time (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get todoClearTime;
+
+  /// Todo: time picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Task time'**
+  String get todoTimePickerTitle;
+
+  /// Todo: add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get todoAdd;
+
+  /// Todo page: tag of an occurrence of a recurring task
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get todoWeeklyTag;
+
+  /// Todo: delete button (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String todoDelete(String name);
+
+  /// Todo page: confirmation before deleting a task
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the task “{name}”?'**
+  String confirmDeleteTask(String name);
+
+  /// Recurring tasks page: confirmation before deleting
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the recurring task “{name}”?'**
+  String confirmDeleteRecurring(String name);
+
+  /// Recurring tasks page: title
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring tasks'**
+  String get todoRecurringTitle;
+
+  /// Recurring tasks page: empty weekday section
+  ///
+  /// In en, this message translates to:
+  /// **'No recurring tasks'**
+  String get todoRecurringEmpty;
+
+  /// Todo page: button going back to the current week (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Current week'**
+  String get todoCurrentWeek;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

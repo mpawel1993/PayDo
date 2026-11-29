@@ -1,7 +1,23 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-enum PrimeIcon { arrowLeft, calendar, check, chevronLeft, chevronRight, cog, listCheck, pencil, plus, receipt, shoppingCart, trash }
+enum PrimeIcon {
+  arrowLeft,
+  bullseye,
+  calendar,
+  check,
+  chevronLeft,
+  chevronRight,
+  clock,
+  cog,
+  listCheck,
+  pencil,
+  plus,
+  receipt,
+  shoppingCart,
+  times,
+  trash,
+}
 
 class AppIcon extends StatelessWidget {
   const AppIcon(this.icon, {super.key, required this.color, this.size = 16});

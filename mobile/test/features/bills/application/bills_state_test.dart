@@ -2,12 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:paydo/core/state/clock_state.dart';
+import 'package:paydo/core/state/today_state.dart';
+import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/core/time/year_month.dart';
 import 'package:paydo/features/bills/application/bills_state.dart';
 import 'package:paydo/features/bills/domain/bill.dart';
 import 'package:paydo/features/bills/domain/bill_category.dart';
-import 'package:paydo/features/bills/domain/calendar_date.dart';
 import 'package:paydo/features/bills/domain/billing_window.dart';
-import 'package:paydo/features/bills/domain/year_month.dart';
 
 import '../../../support/builders/bill_template_builder.dart';
 import '../../../support/fakes/in_memory_bills_repository.dart';

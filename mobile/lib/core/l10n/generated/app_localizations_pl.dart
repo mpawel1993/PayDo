@@ -167,4 +167,74 @@ class AppLocalizationsPl extends AppLocalizations {
   String confirmEditTemplate(String name) {
     return 'Czy na pewno zapisać zmiany w szablonie „$name”?';
   }
+
+  @override
+  String get todoRecurringButton => 'Powtarzalne';
+
+  @override
+  String get todoJumpToDate => 'Przejdź do daty';
+
+  @override
+  String get previousWeek => 'Poprzedni tydzień';
+
+  @override
+  String get nextWeek => 'Następny tydzień';
+
+  @override
+  String todoWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get todoDayEmpty => 'Brak zadań';
+
+  @override
+  String todoAddTask(String day) {
+    return 'Dodaj zadanie: $day';
+  }
+
+  @override
+  String get todoAddTaskTitle => 'Nowe zadanie';
+
+  @override
+  String get todoTaskNameHint => 'Nazwa zadania';
+
+  @override
+  String get todoTimeHint => 'Godzina';
+
+  @override
+  String get todoClearTime => 'Bez godziny';
+
+  @override
+  String get todoTimePickerTitle => 'Godzina zadania';
+
+  @override
+  String get todoAdd => 'Dodaj';
+
+  @override
+  String get todoWeeklyTag => 'co tydzień';
+
+  @override
+  String todoDelete(String name) {
+    return 'Usuń $name';
+  }
+
+  @override
+  String confirmDeleteTask(String name) {
+    return 'Czy na pewno usunąć zadanie „$name”?';
+  }
+
+  @override
+  String confirmDeleteRecurring(String name) {
+    return 'Czy na pewno usunąć zadanie powtarzalne „$name”?';
+  }
+
+  @override
+  String get todoRecurringTitle => 'Zadania powtarzalne';
+
+  @override
+  String get todoRecurringEmpty => 'Brak zadań powtarzalnych';
+
+  @override
+  String get todoCurrentWeek => 'Bieżący tydzień';
 }

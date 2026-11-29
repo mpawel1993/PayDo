@@ -86,6 +86,59 @@ abstract final class TestIds {
 
   static const todoPage = 'todo.page';
   static const todoTitle = 'todo.title';
+  static const todoCurrentWeek = 'todo.current_week';
+  static const todoCurrentWeekIcon = 'todo.current_week_icon';
+  static const todoJump = 'todo.jump';
+  static const todoJumpIcon = 'todo.jump_icon';
+  static const todoRecurringButton = 'todo.recurring_button';
+  static const todoWeekLabel = 'todo.week_label';
+  static const todoPreviousWeek = 'todo.previous_week';
+  static const todoPreviousWeekIcon = 'todo.previous_week_icon';
+  static const todoNextWeek = 'todo.next_week';
+  static const todoNextWeekIcon = 'todo.next_week_icon';
+  static const todoPager = 'todo.pager';
+  static const todoAddDialog = 'todo.add_dialog';
+  static const todoAddDialogTitle = 'todo.add_dialog.title';
+  static const todoAddDialogDate = 'todo.add_dialog.date';
+  static const todoAddDialogName = 'todo.add_dialog.name';
+  static const todoAddDialogTime = 'todo.add_dialog.time';
+  static const todoAddDialogTimeClear = 'todo.add_dialog.time_clear';
+  static const todoAddDialogSave = 'todo.add_dialog.save';
+  static const todoAddDialogCancel = 'todo.add_dialog.cancel';
+  static const todoRecurringPage = 'todo_recurring.page';
+  static const todoRecurringTitle = 'todo_recurring.title';
+  static const todoRecurringBack = 'todo_recurring.back';
+  static const todoRecurringBackIcon = 'todo_recurring.back_icon';
+  static const todoRecurringLoading = 'todo_recurring.loading';
+  static const todoRecurringError = 'todo_recurring.error';
+  static String todoWeek(int weekKey) => 'todo.week.$weekKey';
+  static String todoWeekLoading(int weekKey) => 'todo.week.$weekKey.loading';
+  static String todoWeekError(int weekKey) => 'todo.week.$weekKey.error';
+  static String todoDay(int dateKey) => 'todo.day.$dateKey';
+  static String todoDayTitle(int dateKey) => 'todo.day.$dateKey.title';
+  static String todoDayEmpty(int dateKey) => 'todo.day.$dateKey.empty';
+  static String todoDayAdd(int dateKey) => 'todo.day.$dateKey.add';
+  static String todoDayAddIcon(int dateKey) => 'todo.day.$dateKey.add_icon';
+  static String todoItem(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey';
+  static String todoItemName(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.name';
+  static String todoItemCheckbox(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.checkbox';
+  static String todoItemTime(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.time';
+  static String todoItemWeeklyTag(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.weekly_tag';
+  static String todoItemDelete(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.delete';
+  static String todoItemDeleteIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.delete_icon';
+  static String todoRecurringSection(int weekday) => 'todo_recurring.section.$weekday';
+  static String todoRecurringSectionTitle(int weekday) => 'todo_recurring.section.$weekday.title';
+  static String todoRecurringEmpty(int weekday) => 'todo_recurring.section.$weekday.empty';
+  static String todoRecurringInput(int weekday) => 'todo_recurring.section.$weekday.input';
+  static String todoRecurringTimeInput(int weekday) => 'todo_recurring.section.$weekday.time_input';
+  static String todoRecurringTimeInputClear(int weekday) => 'todo_recurring.section.$weekday.time_input_clear';
+  static String todoRecurringAdd(int weekday) => 'todo_recurring.section.$weekday.add';
+  static String todoRecurringAddIcon(int weekday) => 'todo_recurring.section.$weekday.add_icon';
+  static String todoRecurringRow(int id) => 'todo_recurring.row.$id';
+  static String todoRecurringRowName(int id) => 'todo_recurring.row.$id.name';
+  static String todoRecurringRowDetails(int id) => 'todo_recurring.row.$id.details';
+  static String todoRecurringRowDelete(int id) => 'todo_recurring.row.$id.delete';
+  static String todoRecurringRowDeleteIcon(int id) => 'todo_recurring.row.$id.delete_icon';
 
   static const shoppingPage = 'shopping.page';
   static const shoppingTitle = 'shopping.title';
@@ -147,6 +200,31 @@ abstract final class TestIds {
     dayPickerCancel,
     todoPage,
     todoTitle,
+    todoCurrentWeek,
+    todoCurrentWeekIcon,
+    todoJump,
+    todoJumpIcon,
+    todoRecurringButton,
+    todoWeekLabel,
+    todoPreviousWeek,
+    todoPreviousWeekIcon,
+    todoNextWeek,
+    todoNextWeekIcon,
+    todoPager,
+    todoAddDialog,
+    todoAddDialogTitle,
+    todoAddDialogDate,
+    todoAddDialogName,
+    todoAddDialogTime,
+    todoAddDialogTimeClear,
+    todoAddDialogSave,
+    todoAddDialogCancel,
+    todoRecurringPage,
+    todoRecurringTitle,
+    todoRecurringBack,
+    todoRecurringBackIcon,
+    todoRecurringLoading,
+    todoRecurringError,
     shoppingPage,
     shoppingTitle,
     settingsPage,

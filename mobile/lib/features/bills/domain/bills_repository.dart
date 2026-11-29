@@ -1,8 +1,8 @@
+import '../../../core/time/calendar_date.dart';
+import '../../../core/time/year_month.dart';
 import 'bill.dart';
 import 'bill_category.dart';
 import 'bill_template.dart';
-import 'calendar_date.dart';
-import 'year_month.dart';
 
 abstract interface class BillsRepository {
   Future<List<BillTemplate>> templates();

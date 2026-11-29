@@ -1,6 +1,6 @@
+import '../../../core/time/year_month.dart';
 import '../domain/bill_category.dart';
 import '../domain/bill_template.dart';
-import '../domain/year_month.dart';
 
 final class BillTemplateRow {
   const BillTemplateRow({

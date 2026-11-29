@@ -1,0 +1,26 @@
+sealed class TodoError implements Exception {
+  const TodoError();
+}
+
+final class EmptyTodoTitle extends TodoError {
+  const EmptyTodoTitle();
+}
+
+final class TodoTitleTooLong extends TodoError {
+  const TodoTitleTooLong(this.maxLength);
+
+  final int maxLength;
+}
+
+final class InvalidWeekday extends TodoError {
+  const InvalidWeekday(this.weekday);
+
+  final int weekday;
+}
+
+final class InvalidTaskTime extends TodoError {
+  const InvalidTaskTime(this.hour, this.minute);
+
+  final int hour;
+  final int minute;
+}

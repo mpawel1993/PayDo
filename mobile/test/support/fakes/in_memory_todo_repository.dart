@@ -1,0 +1,90 @@
+import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/features/todo/domain/recurring_task.dart';
+import 'package:paydo/features/todo/domain/task_time.dart';
+import 'package:paydo/features/todo/domain/todo_repository.dart';
+import 'package:paydo/features/todo/domain/todo_task.dart';
+
+final class InMemoryTodoRepository implements TodoRepository {
+  InMemoryTodoRepository({
+    List<TodoTask> tasks = const [],
+    List<RecurringTask> recurring = const [],
+    Set<(int, CalendarDate)> done = const {},
+  }) : _tasks = [...tasks],
+       _recurring = [...recurring],
+       _done = {...done},
+       _nextId = [...tasks.map((t) => t.id), ...recurring.map((r) => r.id)].fold(0, (max, id) => id > max ? id : max) + 1;
+
+  final List<TodoTask> _tasks;
+  final List<RecurringTask> _recurring;
+  final Set<(int, CalendarDate)> _done;
+  int _nextId;
+
+  List<TodoTask> get storedTasks => List.unmodifiable(_tasks);
+
+  List<RecurringTask> get storedRecurring => List.unmodifiable(_recurring);
+
+  Set<(int, CalendarDate)> get storedDone => Set.unmodifiable(_done);
+
+  @override
+  Future<List<TodoTask>> tasksBetween(CalendarDate from, CalendarDate to) async => [
+    for (final t in _tasks)
+      if (!t.date.isBefore(from) && !t.date.isAfter(to)) t,
+  ];
+
+  @override
+  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time}) async {
+    final task = TodoTask(id: _nextId++, title: title, date: date, time: time);
+    _tasks.add(task);
+    return task;
+  }
+
+  @override
+  Future<void> setTaskDone(int id, {required bool done}) async {
+    final i = _tasks.indexWhere((t) => t.id == id);
+    _tasks[i] = _tasks[i].withDone(done);
+  }
+
+  @override
+  Future<void> deleteTask(int id) async => _tasks.removeWhere((t) => t.id == id);
+
+  @override
+  Future<List<RecurringTask>> recurringTasks() async => [..._recurring];
+
+  @override
+  Future<RecurringTask> insertRecurring({
+    required String title,
+    required int weekday,
+    TaskTime? time,
+    required CalendarDate startDate,
+  }) async {
+    final task = RecurringTask(id: _nextId++, title: title, weekday: weekday, time: time, startDate: startDate);
+    _recurring.add(task);
+    return task;
+  }
+
+  @override
+  Future<void> archiveRecurring(int id, CalendarDate endDate) async {
+    final i = _recurring.indexWhere((r) => r.id == id);
+    final r = _recurring[i];
+    _recurring[i] = RecurringTask(id: r.id, title: r.title, weekday: r.weekday, time: r.time, startDate: r.startDate, endDate: endDate);
+  }
+
+  @override
+  Future<void> deleteRecurring(int id) async {
+    _recurring.removeWhere((r) => r.id == id);
+    _done.removeWhere((d) => d.$1 == id);
+  }
+
+  @override
+  Future<bool> hasDoneOccurrences(int id) async => _done.any((d) => d.$1 == id);
+
+  @override
+  Future<Set<(int, CalendarDate)>> doneOccurrencesBetween(CalendarDate from, CalendarDate to) async => {
+    for (final d in _done)
+      if (!d.$2.isBefore(from) && !d.$2.isAfter(to)) d,
+  };
+
+  @override
+  Future<void> setOccurrenceDone(int id, CalendarDate date, {required bool done}) async =>
+      done ? _done.add((id, date)) : _done.remove((id, date));
+}

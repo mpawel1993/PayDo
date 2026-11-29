@@ -1,6 +1,6 @@
+import 'package:paydo/core/time/year_month.dart';
 import 'package:paydo/features/bills/domain/bill_category.dart';
 import 'package:paydo/features/bills/domain/bill_template.dart';
-import 'package:paydo/features/bills/domain/year_month.dart';
 
 final class BillTemplateBuilder {
   int _id = 1;
