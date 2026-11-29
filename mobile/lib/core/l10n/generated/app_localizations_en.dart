@@ -248,4 +248,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String todoTimeRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get todoDescriptionHint => 'Description (optional)';
+
+  @override
+  String get todoEditTaskTitle => 'Edit task';
+
+  @override
+  String get todoNewRecurringTitle => 'New recurring task';
+
+  @override
+  String get todoEditRecurringTitle => 'Edit recurring task';
+
+  @override
+  String todoEveryWeekday(String day) {
+    return 'Every $day';
+  }
+
+  @override
+  String todoAddRecurring(String day) {
+    return 'Add a recurring task on $day';
+  }
+
+  @override
+  String todoEdit(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String todoShowDescription(String name) {
+    return 'Show the description of $name';
+  }
 }

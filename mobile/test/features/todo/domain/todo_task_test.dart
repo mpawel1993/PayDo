@@ -34,4 +34,18 @@ void main() {
     expect(task, isNot(TodoTaskBuilder().at(10, 0).build()));
     expect(task.withDone(true).endTime, TaskTime(11, 0));
   });
+
+  test('validateDescription() trims, turns blank into none and rejects past 500 characters', () {
+    expect(TodoTask.validateDescription(null), isNull);
+    expect(TodoTask.validateDescription('   '), isNull);
+    expect(TodoTask.validateDescription('  for the trip \n'), 'for the trip');
+    expect(TodoTask.validateDescription('x' * 500), hasLength(500));
+    expect(() => TodoTask.validateDescription('x' * 501), throwsA(isA<TodoDescriptionTooLong>()));
+  });
+
+  test('the description is part of equality and kept by withDone()', () {
+    final task = TodoTaskBuilder().withDescription('why').build();
+    expect(task, isNot(TodoTaskBuilder().build()));
+    expect(task.withDone(true).description, 'why');
+  });
 }

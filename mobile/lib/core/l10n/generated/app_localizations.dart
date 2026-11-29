@@ -487,6 +487,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} – {to}'**
   String todoTimeRange(String from, String to);
+
+  /// Todo task dialog: optional description placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get todoDescriptionHint;
+
+  /// Todo task dialog: title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get todoEditTaskTitle;
+
+  /// Recurring task dialog: title when adding
+  ///
+  /// In en, this message translates to:
+  /// **'New recurring task'**
+  String get todoNewRecurringTitle;
+
+  /// Recurring task dialog: title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recurring task'**
+  String get todoEditRecurringTitle;
+
+  /// Recurring task dialog: which weekday it repeats on
+  ///
+  /// In en, this message translates to:
+  /// **'Every {day}'**
+  String todoEveryWeekday(String day);
+
+  /// Recurring tasks page: weekday button adding a task (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Add a recurring task on {day}'**
+  String todoAddRecurring(String day);
+
+  /// Todo: edit button (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String todoEdit(String name);
+
+  /// Todo page: a task with a description expands on tap (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Show the description of {name}'**
+  String todoShowDescription(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

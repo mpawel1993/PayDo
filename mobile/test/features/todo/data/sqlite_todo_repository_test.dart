@@ -43,6 +43,18 @@ void main() {
       expect(await repository.tasksBetween(mon, mon), [meeting]);
     });
 
+    test('insertTask() stores a description; updateTask() replaces title, times and description, keeping date and done', () async {
+      final task = await repository.insertTask(title: 'Coffee', date: mon, description: 'for guests');
+      expect(task.description, 'for guests');
+      await repository.setTaskDone(task.id, done: true);
+
+      await repository.updateTask(task.id, title: 'Tea', time: TaskTime(9, 0), endTime: TaskTime(9, 30));
+
+      expect(await repository.tasksBetween(mon, mon), [
+        TodoTask(id: task.id, title: 'Tea', date: mon, time: TaskTime(9, 0), endTime: TaskTime(9, 30), done: true),
+      ]);
+    });
+
     test('setTaskDone() flips only that task; deleteTask() removes it', () async {
       final coffee = await repository.insertTask(title: 'Coffee', date: mon);
       final car = await repository.insertTask(title: 'Car', date: mon);
@@ -79,6 +91,19 @@ void main() {
 
       expect(gym.endTime, TaskTime(19, 30));
       expect(await repository.recurringTasks(), [gym]);
+    });
+
+    test('insertRecurring() stores a description; updateRecurring() replaces title, times and description only', () async {
+      final gym = await repository.insertRecurring(title: 'Gym', weekday: 1, description: 'legs', startDate: mon);
+      expect(gym.description, 'legs');
+      await repository.setOccurrenceDone(gym.id, mon, done: true);
+
+      await repository.updateRecurring(gym.id, title: 'Run', time: TaskTime(7, 0), description: 'park');
+
+      expect(await repository.recurringTasks(), [
+        RecurringTask(id: gym.id, title: 'Run', weekday: 1, time: TaskTime(7, 0), description: 'park', startDate: mon),
+      ]);
+      expect(await repository.doneOccurrencesBetween(mon, mon), {(gym.id, mon)});
     });
 
     test('occurrences: set done / undone, query by range, hasDoneOccurrences()', () async {
@@ -145,5 +170,25 @@ void main() {
 
     final gym = (await SqliteTodoRepository(v9, now: () => now).recurringTasks()).single;
     expect((gym.time, gym.endTime), (TaskTime(18, 0), null));
+  });
+
+  test('migration 10 gives existing tasks and recurring tasks no description', () async {
+    final dir = await Directory.systemTemp.createTemp('paydo_todo_migration10');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = p.join(dir.path, 'todo.db');
+
+    final v9 = await openTestDatabase(path: path, migrations: appMigrations.sublist(0, 9));
+    await v9.db.insert('todo_tasks', {'id': 1, 'title': 'Coffee', 'date': mon.toUtcMillis(), 'created_at': 0});
+    await v9.db.insert('todo_recurring', {'id': 2, 'title': 'Gym', 'weekday': 1, 'start_date': mon.toUtcMillis(), 'created_at': 0});
+    await v9.close();
+
+    final v10 = await openTestDatabase(path: path);
+    addTearDown(v10.close);
+    final repo = SqliteTodoRepository(v10, now: () => now);
+
+    expect((await repo.tasksBetween(mon, mon)).single.description, isNull);
+    expect((await repo.recurringTasks()).single.description, isNull);
+    await repo.updateTask(1, title: 'Coffee', description: 'beans');
+    expect((await repo.tasksBetween(mon, mon)).single.description, 'beans');
   });
 }

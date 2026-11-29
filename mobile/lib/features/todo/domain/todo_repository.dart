@@ -7,7 +7,10 @@ abstract interface class TodoRepository {
   /// One-time tasks dated [from]..[to] inclusive.
   Future<List<TodoTask>> tasksBetween(CalendarDate from, CalendarDate to);
 
-  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time, TaskTime? endTime});
+  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time, TaskTime? endTime, String? description});
+
+  /// Replaces the title, times and description; keeps the date and done state.
+  Future<void> updateTask(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description});
 
   Future<void> setTaskDone(int id, {required bool done});
 
@@ -20,8 +23,12 @@ abstract interface class TodoRepository {
     required int weekday,
     TaskTime? time,
     TaskTime? endTime,
+    String? description,
     required CalendarDate startDate,
   });
+
+  /// Replaces the title, times and description; keeps the weekday, dates and done occurrences.
+  Future<void> updateRecurring(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description});
 
   Future<void> archiveRecurring(int id, CalendarDate endDate);
 

@@ -131,5 +131,21 @@
   "todoEndTimePickerTitle": "End time",
   "@todoEndTimePickerTitle": {"description": "Todo: end time picker title"},
   "todoTimeRange": "{from} – {to}",
-  "@todoTimeRange": {"description": "Todo page: start – end time of a task", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}}
+  "@todoTimeRange": {"description": "Todo page: start – end time of a task", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "todoDescriptionHint": "Description (optional)",
+  "@todoDescriptionHint": {"description": "Todo task dialog: optional description placeholder"},
+  "todoEditTaskTitle": "Edit task",
+  "@todoEditTaskTitle": {"description": "Todo task dialog: title when editing"},
+  "todoNewRecurringTitle": "New recurring task",
+  "@todoNewRecurringTitle": {"description": "Recurring task dialog: title when adding"},
+  "todoEditRecurringTitle": "Edit recurring task",
+  "@todoEditRecurringTitle": {"description": "Recurring task dialog: title when editing"},
+  "todoEveryWeekday": "Every {day}",
+  "@todoEveryWeekday": {"description": "Recurring task dialog: which weekday it repeats on", "placeholders": {"day": {"type": "String"}}},
+  "todoAddRecurring": "Add a recurring task on {day}",
+  "@todoAddRecurring": {"description": "Recurring tasks page: weekday button adding a task (accessibility label)", "placeholders": {"day": {"type": "String"}}},
+  "todoEdit": "Edit {name}",
+  "@todoEdit": {"description": "Todo: edit button (accessibility label)", "placeholders": {"name": {"type": "String"}}},
+  "todoShowDescription": "Show the description of {name}",
+  "@todoShowDescription": {"description": "Todo page: a task with a description expands on tap (accessibility label)", "placeholders": {"name": {"type": "String"}}}
 }

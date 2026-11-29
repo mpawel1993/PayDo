@@ -10,6 +10,7 @@ final class RecurringTask {
     required this.weekday,
     this.time,
     this.endTime,
+    this.description,
     required this.startDate,
     this.endDate,
   });
@@ -23,6 +24,9 @@ final class RecurringTask {
 
   /// Only with a [time], and after it.
   final TaskTime? endTime;
+
+  /// Why the task was added; null when there is none.
+  final String? description;
   final CalendarDate startDate;
 
   /// Exclusive: no occurrence on [endDate] and later.
@@ -44,11 +48,12 @@ final class RecurringTask {
       other.weekday == weekday &&
       other.time == time &&
       other.endTime == endTime &&
+      other.description == description &&
       other.startDate == startDate &&
       other.endDate == endDate;
 
   @override
-  int get hashCode => Object.hash(id, title, weekday, time, endTime, startDate, endDate);
+  int get hashCode => Object.hash(id, title, weekday, time, endTime, description, startDate, endDate);
 
   @override
   String toString() => 'RecurringTask($id, $title, weekday: $weekday, $time-$endTime, $startDate, $endDate)';

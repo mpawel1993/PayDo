@@ -130,6 +130,22 @@ void main() {
       expect(repository.storedDone, isEmpty);
     });
 
+    test('editTask() updates the task in the plan and re-sorts by time', () async {
+      final coffee = TodoTaskBuilder().withId(1).withTitle('Coffee').on(_mon).at(8, 0).build();
+      final car = TodoTaskBuilder().withId(2).withTitle('Car').on(_mon).at(9, 0).build();
+      final repository = InMemoryTodoRepository(tasks: [coffee, car]);
+      final c = _container(repository);
+      await c.read(weekPlanState(_week).future);
+
+      await c
+          .read(weekPlanState(_week).notifier)
+          .editTask(OneOffItem(coffee), title: 'Coffee', time: TaskTime(10, 0), description: 'beans');
+
+      final items = (await c.read(weekPlanState(_week).future)).itemsOn(_mon);
+      expect(items.map((i) => (i.title, i.description)), [('Car', null), ('Coffee', 'beans')]);
+      expect(repository.storedTasks.first.time, TaskTime(10, 0));
+    });
+
     test('deleteTask() removes a one-time task', () async {
       final coffee = TodoTaskBuilder().withId(1).on(_mon).build();
       final repository = InMemoryTodoRepository(tasks: [coffee]);
@@ -159,6 +175,8 @@ void main() {
       await c.read(weekPlanState(_week).notifier).toggle(RecurringItem(gym, _mon));
       await c.read(recurringTasksState.notifier).remove(gym);
 
+      await c.read(recurringTasksState.notifier).edit(repository.storedRecurring.single, title: 'Run', description: 'park');
+      expect((await c.read(weekPlanState(_week).future)).itemsOn(_mon).single.description, 'park');
       expect(repository.storedRecurring.single.isArchived, isTrue);
       expect(c.read(activeRecurringTasksState).value, isEmpty);
       expect((await c.read(weekPlanState(_week).future)).itemsOn(_mon).single.done, isTrue, reason: 'done history stays');

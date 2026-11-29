@@ -97,16 +97,17 @@ abstract final class TestIds {
   static const todoNextWeek = 'todo.next_week';
   static const todoNextWeekIcon = 'todo.next_week_icon';
   static const todoPager = 'todo.pager';
-  static const todoAddDialog = 'todo.add_dialog';
-  static const todoAddDialogTitle = 'todo.add_dialog.title';
-  static const todoAddDialogDate = 'todo.add_dialog.date';
-  static const todoAddDialogName = 'todo.add_dialog.name';
-  static const todoAddDialogTime = 'todo.add_dialog.time';
-  static const todoAddDialogTimeClear = 'todo.add_dialog.time_clear';
-  static const todoAddDialogEndTime = 'todo.add_dialog.end_time';
-  static const todoAddDialogEndTimeClear = 'todo.add_dialog.end_time_clear';
-  static const todoAddDialogSave = 'todo.add_dialog.save';
-  static const todoAddDialogCancel = 'todo.add_dialog.cancel';
+  static const todoTaskDialog = 'todo.task_dialog';
+  static const todoTaskDialogTitle = 'todo.task_dialog.title';
+  static const todoTaskDialogDate = 'todo.task_dialog.date';
+  static const todoTaskDialogName = 'todo.task_dialog.name';
+  static const todoTaskDialogDescription = 'todo.task_dialog.description';
+  static const todoTaskDialogTime = 'todo.task_dialog.time';
+  static const todoTaskDialogTimeClear = 'todo.task_dialog.time_clear';
+  static const todoTaskDialogEndTime = 'todo.task_dialog.end_time';
+  static const todoTaskDialogEndTimeClear = 'todo.task_dialog.end_time_clear';
+  static const todoTaskDialogSave = 'todo.task_dialog.save';
+  static const todoTaskDialogCancel = 'todo.task_dialog.cancel';
   static const todoRecurringPage = 'todo_recurring.page';
   static const todoRecurringTitle = 'todo_recurring.title';
   static const todoRecurringBack = 'todo_recurring.back';
@@ -126,21 +127,23 @@ abstract final class TestIds {
   static String todoItemCheckbox(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.checkbox';
   static String todoItemTime(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.time';
   static String todoItemWeeklyTag(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.weekly_tag';
+  static String todoItemExpandIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.expand_icon';
+  static String todoItemDescription(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.description';
+  static String todoItemEdit(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.edit';
+  static String todoItemEditIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.edit_icon';
   static String todoItemDelete(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.delete';
   static String todoItemDeleteIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.delete_icon';
   static String todoRecurringSection(int weekday) => 'todo_recurring.section.$weekday';
   static String todoRecurringSectionTitle(int weekday) => 'todo_recurring.section.$weekday.title';
   static String todoRecurringEmpty(int weekday) => 'todo_recurring.section.$weekday.empty';
-  static String todoRecurringInput(int weekday) => 'todo_recurring.section.$weekday.input';
-  static String todoRecurringTimeInput(int weekday) => 'todo_recurring.section.$weekday.time_input';
-  static String todoRecurringTimeInputClear(int weekday) => 'todo_recurring.section.$weekday.time_input_clear';
-  static String todoRecurringEndTimeInput(int weekday) => 'todo_recurring.section.$weekday.end_time_input';
-  static String todoRecurringEndTimeInputClear(int weekday) => 'todo_recurring.section.$weekday.end_time_input_clear';
   static String todoRecurringAdd(int weekday) => 'todo_recurring.section.$weekday.add';
   static String todoRecurringAddIcon(int weekday) => 'todo_recurring.section.$weekday.add_icon';
   static String todoRecurringRow(int id) => 'todo_recurring.row.$id';
   static String todoRecurringRowName(int id) => 'todo_recurring.row.$id.name';
   static String todoRecurringRowDetails(int id) => 'todo_recurring.row.$id.details';
+  static String todoRecurringRowDescription(int id) => 'todo_recurring.row.$id.description';
+  static String todoRecurringRowEdit(int id) => 'todo_recurring.row.$id.edit';
+  static String todoRecurringRowEditIcon(int id) => 'todo_recurring.row.$id.edit_icon';
   static String todoRecurringRowDelete(int id) => 'todo_recurring.row.$id.delete';
   static String todoRecurringRowDeleteIcon(int id) => 'todo_recurring.row.$id.delete_icon';
 
@@ -215,16 +218,17 @@ abstract final class TestIds {
     todoNextWeek,
     todoNextWeekIcon,
     todoPager,
-    todoAddDialog,
-    todoAddDialogTitle,
-    todoAddDialogDate,
-    todoAddDialogName,
-    todoAddDialogTime,
-    todoAddDialogTimeClear,
-    todoAddDialogEndTime,
-    todoAddDialogEndTimeClear,
-    todoAddDialogSave,
-    todoAddDialogCancel,
+    todoTaskDialog,
+    todoTaskDialogTitle,
+    todoTaskDialogDate,
+    todoTaskDialogName,
+    todoTaskDialogDescription,
+    todoTaskDialogTime,
+    todoTaskDialogTimeClear,
+    todoTaskDialogEndTime,
+    todoTaskDialogEndTimeClear,
+    todoTaskDialogSave,
+    todoTaskDialogCancel,
     todoRecurringPage,
     todoRecurringTitle,
     todoRecurringBack,

@@ -12,6 +12,12 @@ final class TodoTitleTooLong extends TodoError {
   final int maxLength;
 }
 
+final class TodoDescriptionTooLong extends TodoError {
+  const TodoDescriptionTooLong(this.maxLength);
+
+  final int maxLength;
+}
+
 final class InvalidWeekday extends TodoError {
   const InvalidWeekday(this.weekday);
 

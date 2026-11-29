@@ -32,15 +32,44 @@ final class SqliteTodoRepository implements TodoRepository {
   ];
 
   @override
-  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time, TaskTime? endTime}) async {
-    final task = TodoTask(id: 0, title: title, date: date, time: time, endTime: endTime);
+  Future<TodoTask> insertTask({
+    required String title,
+    required CalendarDate date,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+  }) async {
+    final task = TodoTask(id: 0, title: title, date: date, time: time, endTime: endTime, description: description);
     final row = TodoTaskRow.toRow(task, createdAt: _now())..remove('id');
-    return TodoTask(id: await _db.insert(tasksTable, row), title: title, date: date, time: time, endTime: endTime);
+    return TodoTask(
+      id: await _db.insert(tasksTable, row),
+      title: title,
+      date: date,
+      time: time,
+      endTime: endTime,
+      description: description,
+    );
   }
 
   @override
   Future<void> setTaskDone(int id, {required bool done}) =>
       _db.update(tasksTable, {'done': done ? 1 : 0}, where: 'id = ?', whereArgs: [id]);
+
+  @override
+  Future<void> updateTask(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description}) => _db.update(
+    tasksTable,
+    {'title': title, 'time': time?.minuteOfDay, 'end_time': endTime?.minuteOfDay, 'description': description},
+    where: 'id = ?',
+    whereArgs: [id],
+  );
+
+  @override
+  Future<void> updateRecurring(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description}) => _db.update(
+    recurringTable,
+    {'title': title, 'time': time?.minuteOfDay, 'end_time': endTime?.minuteOfDay, 'description': description},
+    where: 'id = ?',
+    whereArgs: [id],
+  );
 
   @override
   Future<void> deleteTask(int id) => _db.delete(tasksTable, where: 'id = ?', whereArgs: [id]);
@@ -56,11 +85,28 @@ final class SqliteTodoRepository implements TodoRepository {
     required int weekday,
     TaskTime? time,
     TaskTime? endTime,
+    String? description,
     required CalendarDate startDate,
   }) async {
-    final task = RecurringTask(id: 0, title: title, weekday: weekday, time: time, endTime: endTime, startDate: startDate);
+    final task = RecurringTask(
+      id: 0,
+      title: title,
+      weekday: weekday,
+      time: time,
+      endTime: endTime,
+      description: description,
+      startDate: startDate,
+    );
     final id = await _db.insert(recurringTable, RecurringTaskRow.toRow(task, createdAt: _now())..remove('id'));
-    return RecurringTask(id: id, title: title, weekday: weekday, time: time, endTime: endTime, startDate: startDate);
+    return RecurringTask(
+      id: id,
+      title: title,
+      weekday: weekday,
+      time: time,
+      endTime: endTime,
+      description: description,
+      startDate: startDate,
+    );
   }
 
   @override

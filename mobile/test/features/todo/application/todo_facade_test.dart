@@ -6,6 +6,7 @@ import 'package:paydo/features/todo/data/sqlite_todo_repository.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_error.dart';
 import 'package:paydo/features/todo/domain/todo_item.dart';
+import 'package:paydo/features/todo/domain/todo_task.dart';
 import 'package:paydo/features/todo/domain/week.dart';
 
 import '../../../support/open_test_database.dart';
@@ -57,6 +58,24 @@ void main() {
       expect(await repository.tasksBetween(mon, mon), isEmpty);
     });
 
+    test('addTask() stores a trimmed description, a blank one as none', () async {
+      expect((await facade.addTask('Car', mon, description: '  wash it ')).description, 'wash it');
+      expect((await facade.addTask('Car', mon, description: '   ')).description, isNull);
+    });
+
+    test('updateTask() validates and stores the title, times and description; an empty description removes it', () async {
+      final task = await facade.addTask('Car', mon, time: TaskTime(8, 0), description: 'wash');
+
+      final updated = await facade.updateTask(task, title: ' Car wash ', time: TaskTime(9, 0), endTime: TaskTime(10, 0), description: ' ');
+
+      expect(updated, TodoTask(id: task.id, title: 'Car wash', date: mon, time: TaskTime(9, 0), endTime: TaskTime(10, 0)));
+      expect((await facade.weekPlan(week, [])).itemsOn(mon), [OneOffItem(updated)]);
+      await expectLater(facade.updateTask(task, title: ' '), throwsA(isA<EmptyTodoTitle>()));
+      await expectLater(facade.updateTask(task, title: 'X', endTime: TaskTime(9, 0)), throwsA(isA<InvalidTimeRange>()));
+      await expectLater(facade.updateTask(task, title: 'X', description: 'x' * 501), throwsA(isA<TodoDescriptionTooLong>()));
+      expect((await repository.tasksBetween(mon, mon)).single.title, 'Car wash');
+    });
+
     test('setDone() and deleteTask() on a one-time task', () async {
       final task = await facade.addTask('Car', mon);
 
@@ -90,6 +109,18 @@ void main() {
         throwsA(isA<InvalidTimeRange>()),
       );
       expect(await facade.recurringTasks(), [gym]);
+    });
+
+    test('addRecurring() and updateRecurring() store a description; every occurrence shows the edit', () async {
+      final gym = await facade.addRecurring('Gym', DateTime.monday, description: ' legs ');
+      expect(gym.description, 'legs');
+
+      await facade.updateRecurring(gym, title: 'Run', time: TaskTime(7, 0), description: '');
+
+      final recurring = await facade.recurringTasks();
+      expect((recurring.single.title, recurring.single.time, recurring.single.description), ('Run', TaskTime(7, 0), null));
+      expect((await facade.weekPlan(week.addWeeks(3), recurring)).itemsOn(mon.addDays(21)).single.title, 'Run');
+      await expectLater(facade.updateRecurring(gym, title: ''), throwsA(isA<EmptyTodoTitle>()));
     });
 
     test('addRecurring() validates the title and the weekday', () async {

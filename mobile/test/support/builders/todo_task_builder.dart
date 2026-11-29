@@ -8,6 +8,7 @@ final class TodoTaskBuilder {
   CalendarDate _date = CalendarDate(2026, 11, 2);
   TaskTime? _time;
   TaskTime? _endTime;
+  String? _description;
   bool _done = false;
 
   TodoTaskBuilder withId(int id) => this.._id = id;
@@ -20,7 +21,9 @@ final class TodoTaskBuilder {
 
   TodoTaskBuilder until(int hour, int minute) => this.._endTime = TaskTime(hour, minute);
 
+  TodoTaskBuilder withDescription(String? description) => this.._description = description;
+
   TodoTaskBuilder done() => this.._done = true;
 
-  TodoTask build() => TodoTask(id: _id, title: _title, date: _date, time: _time, endTime: _endTime, done: _done);
+  TodoTask build() => TodoTask(id: _id, title: _title, date: _date, time: _time, endTime: _endTime, description: _description, done: _done);
 }

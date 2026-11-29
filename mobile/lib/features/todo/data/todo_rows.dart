@@ -11,6 +11,7 @@ abstract final class TodoTaskRow {
     date: CalendarDate.fromUtcMillis(row['date']! as int),
     time: _time(row['time']),
     endTime: _time(row['end_time']),
+    description: row['description'] as String?,
     done: row['done'] == 1,
   );
 
@@ -20,6 +21,7 @@ abstract final class TodoTaskRow {
     'date': task.date.toUtcMillis(),
     'time': task.time?.minuteOfDay,
     'end_time': task.endTime?.minuteOfDay,
+    'description': task.description,
     'done': task.done ? 1 : 0,
     'created_at': createdAt.millisecondsSinceEpoch,
   };
@@ -33,6 +35,7 @@ abstract final class RecurringTaskRow {
     weekday: row['weekday']! as int,
     time: _time(row['time']),
     endTime: _time(row['end_time']),
+    description: row['description'] as String?,
     startDate: CalendarDate.fromUtcMillis(row['start_date']! as int),
     endDate: switch (row['end_date']) {
       final int millis => CalendarDate.fromUtcMillis(millis),
@@ -46,6 +49,7 @@ abstract final class RecurringTaskRow {
     'weekday': task.weekday,
     'time': task.time?.minuteOfDay,
     'end_time': task.endTime?.minuteOfDay,
+    'description': task.description,
     'start_date': task.startDate.toUtcMillis(),
     'end_date': task.endDate?.toUtcMillis(),
     'created_at': createdAt.millisecondsSinceEpoch,

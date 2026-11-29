@@ -65,4 +65,8 @@ final List<Migration> appMigrations = [
   }),
   Migration(8, (db) => db.execute('ALTER TABLE todo_tasks ADD COLUMN end_time INTEGER')),
   Migration(9, (db) => db.execute('ALTER TABLE todo_recurring ADD COLUMN end_time INTEGER')),
+  Migration(10, (db) async {
+    await db.execute('ALTER TABLE todo_tasks ADD COLUMN description TEXT');
+    await db.execute('ALTER TABLE todo_recurring ADD COLUMN description TEXT');
+  }),
 ];

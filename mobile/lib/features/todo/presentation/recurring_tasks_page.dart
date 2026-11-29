@@ -12,10 +12,8 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../application/todo_state.dart';
 import '../domain/recurring_task.dart';
-import '../domain/task_time.dart';
-import 'task_time_range_fields.dart';
+import 'task_dialog.dart';
 import 'todo_l10n.dart';
-import 'todo_title_field.dart';
 
 class RecurringTasksPage extends ConsumerWidget {
   const RecurringTasksPage({super.key});
@@ -49,37 +47,81 @@ class RecurringTasksPage extends ConsumerWidget {
   }
 }
 
-class _WeekdaySection extends StatelessWidget {
+class _WeekdaySection extends ConsumerWidget {
   const _WeekdaySection({required this.weekday, required this.tasks});
 
   final int weekday;
   final List<RecurringTask> tasks;
 
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final task = await showDialog<TaskDraft>(
+      context: context,
+      builder: (_) => TaskDialog(
+        title: l10n.todoNewRecurringTitle,
+        subtitle: l10n.todoEveryWeekday(weekdayName(context, weekday)),
+        saveLabel: l10n.todoAdd,
+      ),
+    );
+    if (task != null) {
+      await ref
+          .read(recurringTasksState.notifier)
+          .add(task.title, weekday, time: task.time, endTime: task.endTime, description: task.description);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => AppCard(
-    id: TestIds.todoRecurringSection(weekday),
-    titleId: TestIds.todoRecurringSectionTitle(weekday),
-    title: weekdayName(context, weekday),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        if (tasks.isEmpty)
-          Text(
-            AppLocalizations.of(context).todoRecurringEmpty,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
-          ).testId(TestIds.todoRecurringEmpty(weekday)),
-        for (final t in tasks) _RecurringRow(task: t),
-        _AddRecurringField(weekday: weekday),
-      ],
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final name = weekdayName(context, weekday);
+    return AppCard(
+      id: TestIds.todoRecurringSection(weekday),
+      titleId: TestIds.todoRecurringSectionTitle(weekday),
+      title: name,
+      aside: Semantics(
+        label: l10n.todoAddRecurring(name),
+        button: true,
+        child: TextButton(
+          onPressed: () => _add(context, ref),
+          child: const AppIcon(PrimeIcon.plus, color: AppColors.primary).testId(TestIds.todoRecurringAddIcon(weekday)),
+        ),
+      ).testId(TestIds.todoRecurringAdd(weekday)),
+      child: tasks.isEmpty
+          ? Text(
+              l10n.todoRecurringEmpty,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+            ).testId(TestIds.todoRecurringEmpty(weekday))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: [for (final t in tasks) _RecurringRow(task: t)],
+            ),
+    );
+  }
 }
 
 class _RecurringRow extends ConsumerWidget {
   const _RecurringRow({required this.task});
 
   final RecurringTask task;
+
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final draft = await showDialog<TaskDraft>(
+      context: context,
+      builder: (_) => TaskDialog(
+        title: l10n.todoEditRecurringTitle,
+        subtitle: l10n.todoEveryWeekday(weekdayName(context, task.weekday)),
+        saveLabel: l10n.save,
+        initial: (title: task.title, time: task.time, endTime: task.endTime, description: task.description),
+      ),
+    );
+    if (draft != null) {
+      await ref
+          .read(recurringTasksState.notifier)
+          .edit(task, title: draft.title, time: draft.time, endTime: draft.endTime, description: draft.description);
+    }
+  }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -118,9 +160,24 @@ class _RecurringRow extends ConsumerWidget {
                     taskTimeRangeLabel(context, time, task.endTime),
                     style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.xs),
                   ).testId(TestIds.todoRecurringRowDetails(task.id)),
+                if (task.description case final description?)
+                  Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.slate300, fontSize: AppFontSize.xs),
+                  ).testId(TestIds.todoRecurringRowDescription(task.id)),
               ],
             ),
           ),
+          Semantics(
+            label: l10n.todoEdit(task.title),
+            button: true,
+            child: TextButton(
+              onPressed: () => _edit(context, ref),
+              child: const AppIcon(PrimeIcon.pencil, color: AppColors.primary).testId(TestIds.todoRecurringRowEditIcon(task.id)),
+            ),
+          ).testId(TestIds.todoRecurringRowEdit(task.id)),
           Semantics(
             label: l10n.todoDelete(task.title),
             button: true,
@@ -134,81 +191,4 @@ class _RecurringRow extends ConsumerWidget {
       ),
     ).testId(TestIds.todoRecurringRow(task.id));
   }
-}
-
-class _AddRecurringField extends ConsumerStatefulWidget {
-  const _AddRecurringField({required this.weekday});
-
-  final int weekday;
-
-  @override
-  ConsumerState<_AddRecurringField> createState() => _AddRecurringFieldState();
-}
-
-class _AddRecurringFieldState extends ConsumerState<_AddRecurringField> {
-  final _title = TextEditingController();
-  TaskTime? _time;
-  TaskTime? _endTime;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!isValidTodoTitle(_title.text)) return;
-    await ref.read(recurringTasksState.notifier).add(_title.text, widget.weekday, time: _time, endTime: _endTime);
-    _title.clear();
-    if (mounted) {
-      setState(() {
-        _time = null;
-        _endTime = null;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final weekday = widget.weekday;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            Expanded(
-              child: TodoTitleField(controller: _title, id: TestIds.todoRecurringInput(weekday), onSubmitted: _submit),
-            ),
-            _addButton(context, weekday),
-          ],
-        ),
-        TaskTimeRangeFields(
-          start: _time,
-          end: _endTime,
-          onChanged: (start, end) => setState(() {
-            _time = start;
-            _endTime = end;
-          }),
-          startId: TestIds.todoRecurringTimeInput(weekday),
-          startClearId: TestIds.todoRecurringTimeInputClear(weekday),
-          endId: TestIds.todoRecurringEndTimeInput(weekday),
-          endClearId: TestIds.todoRecurringEndTimeInputClear(weekday),
-        ),
-      ],
-    );
-  }
-
-  Widget _addButton(BuildContext context, int weekday) => Semantics(
-    label: AppLocalizations.of(context).todoAdd,
-    button: true,
-    child: ListenableBuilder(
-      listenable: _title,
-      builder: (_, _) => FilledButton(
-        onPressed: isValidTodoTitle(_title.text) ? _submit : null,
-        child: const AppIcon(PrimeIcon.plus, color: AppColors.primaryContrast).testId(TestIds.todoRecurringAddIcon(weekday)),
-      ),
-    ),
-  ).testId(TestIds.todoRecurringAdd(weekday));
 }

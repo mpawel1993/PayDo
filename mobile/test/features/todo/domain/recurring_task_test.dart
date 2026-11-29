@@ -6,6 +6,7 @@ import 'package:paydo/features/todo/domain/todo_error.dart';
 import 'package:paydo/features/todo/domain/todo_item.dart';
 
 import '../../../support/builders/recurring_task_builder.dart';
+import '../../../support/builders/todo_task_builder.dart';
 
 void main() {
   final start = CalendarDate(2026, 1, 5);
@@ -33,5 +34,12 @@ void main() {
     final gym = RecurringTaskBuilder().at(18, 0).until(19, 30).build();
     expect(gym, isNot(RecurringTaskBuilder().at(18, 0).build()));
     expect(RecurringItem(gym, start).endTime, TaskTime(19, 30));
+  });
+
+  test('the description is part of equality and shown by its occurrences', () {
+    final gym = RecurringTaskBuilder().withDescription('legs day').build();
+    expect(gym, isNot(RecurringTaskBuilder().build()));
+    expect(RecurringItem(gym, start).description, 'legs day');
+    expect(OneOffItem(TodoTaskBuilder().withDescription('why').build()).description, 'why');
   });
 }

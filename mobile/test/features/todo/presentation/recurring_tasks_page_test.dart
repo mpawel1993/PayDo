@@ -22,64 +22,85 @@ Future<void> _tap(WidgetTester tester, String id) async {
   await tester.pumpAndSettle();
 }
 
+String _fieldText(WidgetTester tester, String id) =>
+    tester.widget<TextField>(find.descendant(of: byId(id), matching: find.byType(TextField))).controller!.text;
+
 void main() {
-  testWidgets('shows the title and a section for every weekday, Monday first', (tester) async {
+  const monday = DateTime.monday;
+
+  testWidgets('shows the title and a section with a plus button for every weekday, Monday first', (tester) async {
     await _pump(tester);
 
     expect(textOf(tester, TestIds.todoRecurringTitle), 'Zadania powtarzalne');
     expect(byId(TestIds.todoRecurringBackIcon), findsOneWidget);
-    expect(textOf(tester, TestIds.todoRecurringSectionTitle(DateTime.monday)), 'Poniedziałek');
+    expect(textOf(tester, TestIds.todoRecurringSectionTitle(monday)), 'Poniedziałek');
     expect(textOf(tester, TestIds.todoRecurringSectionTitle(DateTime.sunday)), 'Niedziela');
-    expect(textOf(tester, TestIds.todoRecurringEmpty(DateTime.monday)), 'Brak zadań powtarzalnych');
+    expect(textOf(tester, TestIds.todoRecurringEmpty(monday)), 'Brak zadań powtarzalnych');
+    for (var weekday = DateTime.monday; weekday <= DateTime.sunday; weekday++) {
+      expect(byId(TestIds.todoRecurringAddIcon(weekday)), findsOneWidget);
+    }
   });
 
-  testWidgets('adds a recurring task with an optional time to a weekday', (tester) async {
+  testWidgets('the plus button adds a recurring task with a from–to time and a description', (tester) async {
     final repository = InMemoryTodoRepository();
     await _pump(tester, todo: repository);
-    final monday = DateTime.monday;
-    expect(textOf(tester, TestIds.todoRecurringTimeInput(monday)), 'Od');
 
-    await tester.enterText(byId(TestIds.todoRecurringInput(monday)), 'Siłownia');
-    await _tap(tester, TestIds.todoRecurringTimeInput(monday));
+    await _tap(tester, TestIds.todoRecurringAdd(monday));
+    expect(textOf(tester, TestIds.todoTaskDialogTitle), 'Nowe zadanie powtarzalne');
+    expect(textOf(tester, TestIds.todoTaskDialogDate), 'Co tydzień: Poniedziałek');
+    expect(
+      tester.widget<FilledButton>(find.descendant(of: byId(TestIds.todoTaskDialogSave), matching: find.byType(FilledButton))).onPressed,
+      isNull,
+    );
+
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Siłownia');
+    await tester.enterText(byId(TestIds.todoTaskDialogDescription), 'Nogi');
+    await _tap(tester, TestIds.todoTaskDialogTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await _tap(tester, TestIds.todoRecurringAdd(monday));
+    await _tap(tester, TestIds.todoTaskDialogEndTime);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await _tap(tester, TestIds.todoTaskDialogSave);
 
     final gym = repository.storedRecurring.single;
-    expect((gym.title, gym.weekday, gym.time, gym.startDate), ('Siłownia', monday, TaskTime(10, 0), CalendarDate(2026, 11, 2)));
+    expect(
+      (gym.title, gym.weekday, gym.time, gym.endTime, gym.description, gym.startDate),
+      ('Siłownia', monday, TaskTime(10, 0), TaskTime(11, 0), 'Nogi', CalendarDate(2026, 11, 2)),
+    );
     expect(textOf(tester, TestIds.todoRecurringRowName(gym.id)), 'Siłownia');
-    expect(textOf(tester, TestIds.todoRecurringRowDetails(gym.id)), '10:00');
-    expect(textOf(tester, TestIds.todoRecurringTimeInput(monday)), 'Od', reason: 'the field resets');
+    expect(textOf(tester, TestIds.todoRecurringRowDetails(gym.id)), '10:00 – 11:00');
+    expect(textOf(tester, TestIds.todoRecurringRowDescription(gym.id)), 'Nogi');
     expect(byId(TestIds.todoRecurringEmpty(monday)), findsNothing);
   });
 
-  testWidgets('adds a recurring task with a from–to time; "to" appears once "from" is set', (tester) async {
-    final repository = InMemoryTodoRepository();
+  testWidgets('the pencil edits a recurring task in a prefilled dialog', (tester) async {
+    final gym = RecurringTaskBuilder()
+        .withId(1)
+        .withTitle('Siłownia')
+        .at(18, 0)
+        .withDescription('Nogi')
+        .startingOn(CalendarDate(2026, 11, 2))
+        .build();
+    final repository = InMemoryTodoRepository(recurring: [gym]);
     await _pump(tester, todo: repository);
-    final monday = DateTime.monday;
-    expect(byId(TestIds.todoRecurringEndTimeInput(monday)), findsNothing);
+    expect(byId(TestIds.todoRecurringRowEditIcon(1)), findsOneWidget);
 
-    await tester.enterText(byId(TestIds.todoRecurringInput(monday)), 'Siłownia');
-    await _tap(tester, TestIds.todoRecurringTimeInput(monday));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(textOf(tester, TestIds.todoRecurringEndTimeInput(monday)), 'Do');
-    await _tap(tester, TestIds.todoRecurringEndTimeInput(monday));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    await _tap(tester, TestIds.todoRecurringAdd(monday));
+    await _tap(tester, TestIds.todoRecurringRowEdit(1));
+    expect(textOf(tester, TestIds.todoTaskDialogTitle), 'Edytuj zadanie powtarzalne');
+    expect(textOf(tester, TestIds.todoTaskDialogSave), 'Zapisz');
+    expect(_fieldText(tester, TestIds.todoTaskDialogName), 'Siłownia');
+    expect(_fieldText(tester, TestIds.todoTaskDialogDescription), 'Nogi');
+    expect(textOf(tester, TestIds.todoTaskDialogTime), '18:00');
 
-    final gym = repository.storedRecurring.single;
-    expect((gym.time, gym.endTime), (TaskTime(10, 0), TaskTime(11, 0)));
-    expect(textOf(tester, TestIds.todoRecurringRowDetails(gym.id)), '10:00 – 11:00');
-    expect(byId(TestIds.todoRecurringEndTimeInput(monday)), findsNothing, reason: 'the fields reset');
-  });
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Bieganie');
+    await tester.enterText(byId(TestIds.todoTaskDialogDescription), '');
+    await _tap(tester, TestIds.todoTaskDialogSave);
 
-  testWidgets('the add button is disabled without a name', (tester) async {
-    await _pump(tester);
-    final button = find.descendant(of: byId(TestIds.todoRecurringAdd(DateTime.friday)), matching: find.byType(FilledButton));
-    expect(tester.widget<FilledButton>(button).onPressed, isNull);
-    expect(byId(TestIds.todoRecurringAddIcon(DateTime.friday)), findsOneWidget);
+    final edited = repository.storedRecurring.single;
+    expect((edited.title, edited.time, edited.description), ('Bieganie', TaskTime(18, 0), null));
+    expect(textOf(tester, TestIds.todoRecurringRowName(1)), 'Bieganie');
+    expect(byId(TestIds.todoRecurringRowDescription(1)), findsNothing);
   });
 
   testWidgets('deletes a recurring task after confirming; archived ones are not listed', (tester) async {

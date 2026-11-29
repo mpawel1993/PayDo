@@ -32,8 +32,14 @@ final class InMemoryTodoRepository implements TodoRepository {
   ];
 
   @override
-  Future<TodoTask> insertTask({required String title, required CalendarDate date, TaskTime? time, TaskTime? endTime}) async {
-    final task = TodoTask(id: _nextId++, title: title, date: date, time: time, endTime: endTime);
+  Future<TodoTask> insertTask({
+    required String title,
+    required CalendarDate date,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+  }) async {
+    final task = TodoTask(id: _nextId++, title: title, date: date, time: time, endTime: endTime, description: description);
     _tasks.add(task);
     return task;
   }
@@ -42,6 +48,29 @@ final class InMemoryTodoRepository implements TodoRepository {
   Future<void> setTaskDone(int id, {required bool done}) async {
     final i = _tasks.indexWhere((t) => t.id == id);
     _tasks[i] = _tasks[i].withDone(done);
+  }
+
+  @override
+  Future<void> updateTask(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+    final i = _tasks.indexWhere((t) => t.id == id);
+    final t = _tasks[i];
+    _tasks[i] = TodoTask(id: id, title: title, date: t.date, time: time, endTime: endTime, description: description, done: t.done);
+  }
+
+  @override
+  Future<void> updateRecurring(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+    final i = _recurring.indexWhere((r) => r.id == id);
+    final r = _recurring[i];
+    _recurring[i] = RecurringTask(
+      id: id,
+      title: title,
+      weekday: r.weekday,
+      time: time,
+      endTime: endTime,
+      description: description,
+      startDate: r.startDate,
+      endDate: r.endDate,
+    );
   }
 
   @override
@@ -56,9 +85,18 @@ final class InMemoryTodoRepository implements TodoRepository {
     required int weekday,
     TaskTime? time,
     TaskTime? endTime,
+    String? description,
     required CalendarDate startDate,
   }) async {
-    final task = RecurringTask(id: _nextId++, title: title, weekday: weekday, time: time, endTime: endTime, startDate: startDate);
+    final task = RecurringTask(
+      id: _nextId++,
+      title: title,
+      weekday: weekday,
+      time: time,
+      endTime: endTime,
+      description: description,
+      startDate: startDate,
+    );
     _recurring.add(task);
     return task;
   }
@@ -73,6 +111,7 @@ final class InMemoryTodoRepository implements TodoRepository {
       weekday: r.weekday,
       time: r.time,
       endTime: r.endTime,
+      description: r.description,
       startDate: r.startDate,
       endDate: endDate,
     );

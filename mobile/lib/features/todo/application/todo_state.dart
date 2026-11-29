@@ -40,9 +40,15 @@ class RecurringTasksNotifier extends AsyncNotifier<List<RecurringTask>> {
   @override
   Future<List<RecurringTask>> build() async => (await ref.watch(todoFacadeProvider.future)).recurringTasks();
 
-  Future<void> add(String title, int weekday, {TaskTime? time, TaskTime? endTime}) async {
+  Future<void> add(String title, int weekday, {TaskTime? time, TaskTime? endTime, String? description}) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.addRecurring(title, weekday, time: time, endTime: endTime);
+    await facade.addRecurring(title, weekday, time: time, endTime: endTime, description: description);
+    state = AsyncData(await facade.recurringTasks());
+  }
+
+  Future<void> edit(RecurringTask task, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+    final facade = await ref.read(todoFacadeProvider.future);
+    await facade.updateRecurring(task, title: title, time: time, endTime: endTime, description: description);
     state = AsyncData(await facade.recurringTasks());
   }
 
@@ -70,10 +76,17 @@ class WeekPlanNotifier extends AsyncNotifier<WeekPlan> {
     return (await ref.watch(todoFacadeProvider.future)).weekPlan(week, recurring);
   }
 
-  Future<void> addTask(CalendarDate date, String title, {TaskTime? time, TaskTime? endTime}) async {
+  Future<void> addTask(CalendarDate date, String title, {TaskTime? time, TaskTime? endTime, String? description}) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.addTask(title, date, time: time, endTime: endTime);
+    await facade.addTask(title, date, time: time, endTime: endTime, description: description);
     state = AsyncData(await facade.weekPlan(week, await ref.read(recurringTasksState.future)));
+  }
+
+  Future<void> editTask(OneOffItem item, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+    final current = await future;
+    final facade = await ref.read(todoFacadeProvider.future);
+    final updated = await facade.updateTask(item.task, title: title, time: time, endTime: endTime, description: description);
+    state = AsyncData(current.replaced(item, OneOffItem(updated)));
   }
 
   Future<void> toggle(TodoItem item) async {

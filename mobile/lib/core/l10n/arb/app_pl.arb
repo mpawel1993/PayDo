@@ -65,5 +65,13 @@
   "todoStartTimeHint": "Od",
   "todoEndTimeHint": "Do",
   "todoEndTimePickerTitle": "Godzina końca",
-  "todoTimeRange": "{from} – {to}"
+  "todoTimeRange": "{from} – {to}",
+  "todoDescriptionHint": "Opis (opcjonalnie)",
+  "todoEditTaskTitle": "Edytuj zadanie",
+  "todoNewRecurringTitle": "Nowe zadanie powtarzalne",
+  "todoEditRecurringTitle": "Edytuj zadanie powtarzalne",
+  "todoEveryWeekday": "Co tydzień: {day}",
+  "todoAddRecurring": "Dodaj zadanie powtarzalne: {day}",
+  "todoEdit": "Edytuj {name}",
+  "todoShowDescription": "Pokaż opis: {name}"
 }

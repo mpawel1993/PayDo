@@ -26,6 +26,9 @@ Future<void> _pump(WidgetTester tester, {InMemoryTodoRepository? todo, Locale lo
 bool _checked(WidgetTester tester, CalendarDate day, String key) =>
     tester.widget<AppCheckbox>(find.ancestor(of: byId(TestIds.todoItemCheckbox(day.key, key)), matching: find.byType(AppCheckbox))).value;
 
+String _fieldText(WidgetTester tester, String id) =>
+    tester.widget<TextField>(find.descendant(of: byId(id), matching: find.byType(TextField))).controller!.text;
+
 Future<void> _tap(WidgetTester tester, String id) async {
   await tester.ensureVisible(byId(id));
   await tester.pumpAndSettle();
@@ -113,22 +116,22 @@ void main() {
     await _pump(tester, todo: repository);
 
     await _tap(tester, TestIds.todoDayAdd(_wed.key));
-    expect(textOf(tester, TestIds.todoAddDialogTitle), 'Nowe zadanie');
-    expect(textOf(tester, TestIds.todoAddDialogDate), 'Środa 04.11.2026');
-    expect(textOf(tester, TestIds.todoAddDialogTime), 'Od');
+    expect(textOf(tester, TestIds.todoTaskDialogTitle), 'Nowe zadanie');
+    expect(textOf(tester, TestIds.todoTaskDialogDate), 'Środa 04.11.2026');
+    expect(textOf(tester, TestIds.todoTaskDialogTime), 'Od');
     expect(
-      tester.widget<FilledButton>(find.descendant(of: byId(TestIds.todoAddDialogSave), matching: find.byType(FilledButton))).onPressed,
+      tester.widget<FilledButton>(find.descendant(of: byId(TestIds.todoTaskDialogSave), matching: find.byType(FilledButton))).onPressed,
       isNull,
     );
 
-    await tester.enterText(byId(TestIds.todoAddDialogName), 'Posprzątać pokój');
-    await _tap(tester, TestIds.todoAddDialogTime);
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Posprzątać pokój');
+    await _tap(tester, TestIds.todoTaskDialogTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(textOf(tester, TestIds.todoAddDialogTime), '10:00', reason: 'the picker starts at the current time');
-    await _tap(tester, TestIds.todoAddDialogSave);
+    expect(textOf(tester, TestIds.todoTaskDialogTime), '10:00', reason: 'the picker starts at the current time');
+    await _tap(tester, TestIds.todoTaskDialogSave);
 
-    expect(byId(TestIds.todoAddDialog), findsNothing);
+    expect(byId(TestIds.todoTaskDialog), findsNothing);
     final task = repository.storedTasks.single;
     expect((task.title, task.date, task.time), ('Posprzątać pokój', _wed, TaskTime(10, 0)));
     expect(textOf(tester, TestIds.todoItemName(_wed.key, 't${task.id}')), 'Posprzątać pokój');
@@ -140,19 +143,19 @@ void main() {
     await _pump(tester, todo: repository);
 
     await _tap(tester, TestIds.todoDayAdd(_mon.key));
-    expect(textOf(tester, TestIds.todoAddDialogTime), 'Od');
-    expect(byId(TestIds.todoAddDialogEndTime), findsNothing);
+    expect(textOf(tester, TestIds.todoTaskDialogTime), 'Od');
+    expect(byId(TestIds.todoTaskDialogEndTime), findsNothing);
 
-    await tester.enterText(byId(TestIds.todoAddDialogName), 'Spotkanie');
-    await _tap(tester, TestIds.todoAddDialogTime);
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Spotkanie');
+    await _tap(tester, TestIds.todoTaskDialogTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(textOf(tester, TestIds.todoAddDialogEndTime), 'Do');
-    await _tap(tester, TestIds.todoAddDialogEndTime);
+    expect(textOf(tester, TestIds.todoTaskDialogEndTime), 'Do');
+    await _tap(tester, TestIds.todoTaskDialogEndTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(textOf(tester, TestIds.todoAddDialogEndTime), '11:00');
-    await _tap(tester, TestIds.todoAddDialogSave);
+    expect(textOf(tester, TestIds.todoTaskDialogEndTime), '11:00');
+    await _tap(tester, TestIds.todoTaskDialogSave);
 
     final task = repository.storedTasks.single;
     expect((task.time, task.endTime), (TaskTime(10, 0), TaskTime(11, 0)));
@@ -164,18 +167,18 @@ void main() {
     await _pump(tester, todo: repository);
 
     await _tap(tester, TestIds.todoDayAdd(_mon.key));
-    await tester.enterText(byId(TestIds.todoAddDialogName), 'Spotkanie');
-    await _tap(tester, TestIds.todoAddDialogTime);
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Spotkanie');
+    await _tap(tester, TestIds.todoTaskDialogTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await _tap(tester, TestIds.todoAddDialogEndTime);
+    await _tap(tester, TestIds.todoTaskDialogEndTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(byId(TestIds.todoAddDialogEndTimeClear), findsOneWidget);
+    expect(byId(TestIds.todoTaskDialogEndTimeClear), findsOneWidget);
 
-    await _tap(tester, TestIds.todoAddDialogTimeClear);
-    expect(byId(TestIds.todoAddDialogEndTime), findsNothing);
-    await _tap(tester, TestIds.todoAddDialogSave);
+    await _tap(tester, TestIds.todoTaskDialogTimeClear);
+    expect(byId(TestIds.todoTaskDialogEndTime), findsNothing);
+    await _tap(tester, TestIds.todoTaskDialogSave);
 
     expect((repository.storedTasks.single.time, repository.storedTasks.single.endTime), (null, null));
   });
@@ -185,18 +188,91 @@ void main() {
     await _pump(tester, todo: repository);
 
     await _tap(tester, TestIds.todoDayAdd(_mon.key));
-    await tester.enterText(byId(TestIds.todoAddDialogName), 'Kawa');
-    await _tap(tester, TestIds.todoAddDialogTime);
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Kawa');
+    await _tap(tester, TestIds.todoTaskDialogTime);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await _tap(tester, TestIds.todoAddDialogTimeClear);
-    expect(textOf(tester, TestIds.todoAddDialogTime), 'Od');
-    expect(byId(TestIds.todoAddDialogTimeClear), findsNothing);
-    await _tap(tester, TestIds.todoAddDialogSave);
+    await _tap(tester, TestIds.todoTaskDialogTimeClear);
+    expect(textOf(tester, TestIds.todoTaskDialogTime), 'Od');
+    expect(byId(TestIds.todoTaskDialogTimeClear), findsNothing);
+    await _tap(tester, TestIds.todoTaskDialogSave);
 
     final task = repository.storedTasks.single;
     expect(task.time, isNull);
     expect(byId(TestIds.todoItemTime(_mon.key, 't${task.id}')), findsNothing);
+  });
+
+  testWidgets('a task with a description is marked with a chevron and expands on tap; one without has no chevron', (tester) async {
+    final repository = InMemoryTodoRepository(
+      tasks: [
+        TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).withDescription('Dla gości w sobotę').build(),
+        TodoTaskBuilder().withId(2).withTitle('Auto').on(_mon).build(),
+      ],
+    );
+    await _pump(tester, todo: repository);
+    expect(byId(TestIds.todoItemExpandIcon(_mon.key, 't1')), findsOneWidget);
+    expect(byId(TestIds.todoItemExpandIcon(_mon.key, 't2')), findsNothing);
+    expect(byId(TestIds.todoItemDescription(_mon.key, 't1')), findsNothing);
+
+    await _tap(tester, TestIds.todoItem(_mon.key, 't1'));
+    expect(textOf(tester, TestIds.todoItemDescription(_mon.key, 't1')), 'Dla gości w sobotę');
+    expect(repository.storedTasks.first.done, isFalse, reason: 'tapping a described task expands it, the checkbox marks it done');
+
+    await _tap(tester, TestIds.todoItem(_mon.key, 't1'));
+    expect(byId(TestIds.todoItemDescription(_mon.key, 't1')), findsNothing);
+
+    await _tap(tester, TestIds.todoItemCheckbox(_mon.key, 't1'));
+    expect(repository.storedTasks.first.done, isTrue);
+  });
+
+  testWidgets('the dialog takes an optional description', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoDayAdd(_mon.key));
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Kawa');
+    await tester.enterText(byId(TestIds.todoTaskDialogDescription), 'Dla gości');
+    await _tap(tester, TestIds.todoTaskDialogSave);
+
+    final task = repository.storedTasks.single;
+    expect(task.description, 'Dla gości');
+    expect(byId(TestIds.todoItemExpandIcon(_mon.key, 't${task.id}')), findsOneWidget);
+  });
+
+  testWidgets('the pencil edits a one-time task in a prefilled dialog; clearing the description removes it', (tester) async {
+    final repository = InMemoryTodoRepository(
+      tasks: [TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).at(8, 0).until(9, 0).withDescription('Dla gości').build()],
+    );
+    await _pump(tester, todo: repository);
+    expect(byId(TestIds.todoItemEditIcon(_mon.key, 't1')), findsOneWidget);
+
+    await _tap(tester, TestIds.todoItemEdit(_mon.key, 't1'));
+    expect(textOf(tester, TestIds.todoTaskDialogTitle), 'Edytuj zadanie');
+    expect(textOf(tester, TestIds.todoTaskDialogDate), 'Poniedziałek 02.11.2026');
+    expect(textOf(tester, TestIds.todoTaskDialogSave), 'Zapisz');
+    expect(_fieldText(tester, TestIds.todoTaskDialogName), 'Kawa');
+    expect(_fieldText(tester, TestIds.todoTaskDialogDescription), 'Dla gości');
+    expect(textOf(tester, TestIds.todoTaskDialogTime), '08:00');
+    expect(textOf(tester, TestIds.todoTaskDialogEndTime), '09:00');
+
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Kawa ziarnista');
+    await tester.enterText(byId(TestIds.todoTaskDialogDescription), '');
+    await _tap(tester, TestIds.todoTaskDialogEndTimeClear);
+    await _tap(tester, TestIds.todoTaskDialogSave);
+
+    final task = repository.storedTasks.single;
+    expect((task.title, task.time, task.endTime, task.description), ('Kawa ziarnista', TaskTime(8, 0), null, null));
+    expect(textOf(tester, TestIds.todoItemName(_mon.key, 't1')), 'Kawa ziarnista');
+    expect(byId(TestIds.todoItemExpandIcon(_mon.key, 't1')), findsNothing);
+  });
+
+  testWidgets('recurring occurrences expand to their description but are edited on the recurring page', (tester) async {
+    final gym = RecurringTaskBuilder().withId(2).withTitle('Siłownia').startingOn(_mon).withDescription('Nogi').build();
+    await _pump(tester, todo: InMemoryTodoRepository(recurring: [gym]));
+
+    expect(byId(TestIds.todoItemEdit(_mon.key, 'r2')), findsNothing);
+    await _tap(tester, TestIds.todoItem(_mon.key, 'r2'));
+    expect(textOf(tester, TestIds.todoItemDescription(_mon.key, 'r2')), 'Nogi');
   });
 
   testWidgets('cancelling the dialog adds nothing', (tester) async {
@@ -204,10 +280,10 @@ void main() {
     await _pump(tester, todo: repository);
 
     await _tap(tester, TestIds.todoDayAdd(_mon.key));
-    await tester.enterText(byId(TestIds.todoAddDialogName), 'Kawa');
-    await _tap(tester, TestIds.todoAddDialogCancel);
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Kawa');
+    await _tap(tester, TestIds.todoTaskDialogCancel);
 
-    expect(byId(TestIds.todoAddDialog), findsNothing);
+    expect(byId(TestIds.todoTaskDialog), findsNothing);
     expect(repository.storedTasks, isEmpty);
   });
 
