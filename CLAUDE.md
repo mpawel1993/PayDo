@@ -11,6 +11,7 @@ PROJECT CONFIG (EDIT PER APP):
 - APP_DIR: mobile/                # Flutter project, relative to repo root
 - LOCALES: en (template), pl      # ARB files in `lib/core/l10n/arb/`
 - API_BASE_URL (dev, optional): http://10.0.2.2:8080 (Android emu) / http://localhost:8080 (iOS sim, web preview), via `--dart-define=API_BASE_URL=...`
+- FEATURES: see "APP SPEC" below; full history and decisions in `tasks/done/` (start with `tasks/done/additional-requests.md`).
 
 PROJECT FLAGS (EDIT PER APP):
 - IS_CHARTS_NEEDED: false
@@ -63,6 +64,11 @@ TESTS (TDD)
     - presentation: widget tests via `pumpApp(tester, widget, ...)`; find EVERY element by ID (`find.byKey(const ValueKey(TestIds.x))`), never by text/type.
 - Shared in `test/support/`: `open_test_database.dart`, `pump_app.dart` (ProviderScope + themed, localized `MaterialApp`, fixed clock), `overrides.dart`, `finders.dart`, `builders/` (`XBuilder().withY(..).build()`, mandatory for test data), `fakes/`.
 - Time: read "now" from `clockState` (`lib/core/state/clock_state.dart`), never `DateTime.now()` in app logic; tests override it.
+- "Today" comes from `todayState` (`lib/core/state/today_state.dart`): re-reads the clock at the next local midnight and the app shell invalidates it on resume.
+  Derive current month/week from it; a selection notifier watches the derived value (month/week), so a new day does not reset the user's selection.
+- Timers in tests: a `ProviderContainer` created inside `testWidgets` must be `dispose()`d at the end of the test (pending-timer check runs before teardown);
+  advance fake time with `tester.pump(duration)`. Material pickers: tap `find.text('20')` / `find.text('OK')` (framework widgets have no test IDs).
+- `test/support/finders.dart`: `byId`, `textWidget`, `textOf`, `pickDay` (day-of-month picker).
 
 ARCHITECTURE
 - `lib/features/<domain>/{domain,data,application,presentation}`. `presentation -> application -> domain <- data`. `domain/` imports no Flutter/sqflite/Riverpod.
@@ -70,7 +76,9 @@ ARCHITECTURE
     - data: SQLite repos, row mappers, platform adapters (e.g. notifications), optional `remote/*_api.dart` (base URL `const String.fromEnvironment('API_BASE_URL')`).
     - application: `<Domain>Facade` (operations the UI needs, transactions) + providers/atoms.
     - presentation: pages and feature widgets; talk only to `application/`.
-- Cross-feature code in `lib/core/` (theme, db, l10n, state, testing, widgets). Features never import another feature's `data/` or `presentation/`.
+- Cross-feature code in `lib/core/` (theme, db, l10n, state, testing, time, widgets). Features never import another feature's `data/` or `presentation/`.
+- A value object or atom needed by a second feature moves to `lib/core/` (pure import changes in the first feature, its tests move along), never imported across features.
+  Existing: `lib/core/time/` (`CalendarDate`, `YearMonth`), `lib/core/state/` (`clockState`, `todayState`).
 - Hand-written mapping/models; no freezed/json_serializable/riverpod_generator unless the user asks.
 - Modern Dart 3: records, patterns, switch expressions, sealed classes, `?element`, `Row/Column spacing:`.
 
@@ -103,7 +111,7 @@ Tokens live only in `app_colors.dart` (`AppColors`, `AppRadius`, `AppSpacing`, `
 - Extra: slate300 #CBD5E1, slate600 #475569, sky400 #38BDF8, orange400 #FB923C, violet400 #A78BFA, pink400 #F472B6, yellow400 #FACC15
 - Radius: field/button/row 6, card/dialog 12, checkbox 4. Spacing 4/8/12/16/20/24/32. Font sizes 12/16/20 (w500 titles)/24 (w600 figures); weights 400/500/600 only. Card padding 20, block gap 16, form gap 8.
 - Font: Inter bundled (`assets/fonts/Inter_400Regular.ttf`, `_500Medium`, `_600SemiBold` + `OFL.txt`), `fontFamily: 'Inter'`. No `google_fonts`.
-- Icons: PrimeIcons SVGs generated from npm `@primeicons/core` (`<svg viewBox>` + nodes, `currentColor` -> `#000000`) into `assets/icons/<name>.svg`, enum value in `PrimeIcon`, rendered by `AppIcon(icon, color:, size: 16)` via `flutter_svg` + `ColorFilter.mode(color, srcIn)`. Never Material `Icons.*` in visible UI. SVGs ignore `IconTheme`: always pass `color`.
+- Icons: PrimeIcons SVGs generated from npm `@primeicons/core` with `claude-code/gen-primeicons.mjs` (`<svg viewBox>` + nodes, `currentColor` -> `#000000`) into `assets/icons/<camelName>.svg`, enum value in `PrimeIcon` (alphabetical), rendered by `AppIcon(icon, color:, size: 16)` via `flutter_svg` + `ColorFilter.mode(color, srcIn)`. Never Material `Icons.*` in visible UI. SVGs ignore `IconTheme`: always pass `color`.
 
 THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme()`, `textButtonSeverity(Color)`, `systemOverlayStyle`)
 - `useMaterial3`, `brightness: dark`, `NoSplash.splashFactory`, `scaffoldBackgroundColor: background`, `ColorScheme.dark(primary, onPrimary: primaryContrast, surface, onSurface: text, error: danger, outline: border)`. `themeMode: ThemeMode.dark`.
@@ -129,7 +137,27 @@ TOOLING
 - Flutter stable 3.41+, Dart 3.11+. `flutter_lints`; `analysis_options.yaml` has `formatter: page_width: 140`.
 - Add packages only with `flutter pub add <pkg>` / `dev:<pkg>`; every imported package listed directly in pubspec.
 - Visual check (only with user consent): `flutter build web --release`, serve `build/web`, screenshot at 600 and 1600 px, compare with the Web app.
-- Tasks: `tasks/todo/<short-name>.md` -> move to `tasks/done/` when finished.
+- Tasks: `tasks/todo/<short-name>.md` -> move to `tasks/done/` when finished (mockups/wireframes move with their task).
+- Requests typed in the terminal (no task file) and decisions taken on ambiguous tasks go into `tasks/done/additional-requests.md`
+  (replay order + section) in the same change, so the app can be rebuilt by replaying `tasks/done/`. Keep "APP SPEC" below in sync.
+
+APP SPEC (EDIT PER APP — PayDo; details and history in `tasks/done/additional-requests.md`)
+- Tabs: Rachunki (bills), Todo, Zakupy (shopping, title only), Ustawienia (settings). Polish default, English; language in SQLite `user_settings`.
+- Bills (`features/bills`): categories Osobiste/Firmowe; month pager 120 months back / 12 ahead, starts on the current month, swipe right = previous.
+  Templates (name ≤ 60, optional due day 1..31 clamped to month) start in the month created; edit/delete with yes/no confirm.
+  Row: name, "Termin / Zapłacono" details, calendar button (due date for that month), checkbox = paid (payment moment stored).
+  Overdue (red): unpaid and due date passed (from the next day), or no due date and month over.
+  Removing a template archives it when it has history (billed before this month or any paid bill), else deletes; paid bills always stay visible.
+  One-time bill = template with `one_off` flag active in one month: "+" in the category card, optional due day, sky-blue border + "jednorazowy" `AppTag`, trash with confirm.
+  Reminders (local notifications, none on web): unpaid bills with a due date, last 12 months; first 09:00 the day after due, then daily at a stable
+  pseudo-random minute 09:00–21:00 until paid; 30-day horizon, max 60 iOS / 400 Android; full re-plan on start, every change and every new day, one run at a time.
+- Todo (`features/todo`): week pager Monday..Sunday, 10 years back and ahead; header: current-week (bullseye), calendar jump, "Powtarzalne".
+  Day cards with "+"; tasks: title ≤ 80, optional Od–Do time (end after start), optional description ≤ 500, done checkbox, ✎ edit, trash with confirm.
+  Timed tasks first by time, then by title. A described task shows a chevron and expands on tap; otherwise tap toggles done.
+  Recurring tasks: weekly on one weekday, same fields, start Monday of the creation week, "co tydzień" tag, done per date, edited/removed on the
+  recurring page only; removal archives when an occurrence was done, else deletes.
+- Storage: migrations 1..10 (app_meta, user_settings, bills tables, due_day, one_off, todo tables, end_time ×2, description ×2) — append only.
+- Not built yet: Zakupy page, todo notifications, moving a task to another day.
 
 INIT (FIRST RUN ONLY — skip if `<APP_DIR>` already holds a Flutter project)
 Deliver infrastructure + ONE screen: `Scaffold(backgroundColor: AppColors.background)` with centered `hello` (text, 16, w400). No features, screens, models or design-system widgets beyond that.

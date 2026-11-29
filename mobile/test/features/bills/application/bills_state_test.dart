@@ -50,10 +50,10 @@ void main() {
         notifier.next();
       }
       expect(container.read(selectedMonthState), YearMonth(2027, 11));
-      for (var i = 0; i < 30; i++) {
+      for (var i = 0; i < 140; i++) {
         notifier.previous();
       }
-      expect(container.read(selectedMonthState), YearMonth(2025, 11));
+      expect(container.read(selectedMonthState), YearMonth(2016, 11));
     });
 
     test('select() ignores months outside the window', () {

@@ -2,7 +2,7 @@ import '../../../core/time/year_month.dart';
 
 /// Months reachable from [current]: [monthsBack] before it and [monthsAhead] after it.
 final class BillingWindow {
-  const BillingWindow(this.current, {this.monthsBack = 12, this.monthsAhead = 12});
+  const BillingWindow(this.current, {this.monthsBack = 120, this.monthsAhead = 12});
 
   final YearMonth current;
   final int monthsBack;

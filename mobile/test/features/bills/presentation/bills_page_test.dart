@@ -265,20 +265,20 @@ void main() {
     expect(textOf(tester, TestIds.billsMonthLabel), 'Grudzień 2026');
   });
 
-  testWidgets('stops 12 months back and 12 months ahead', (tester) async {
+  testWidgets('stops 10 years back and 12 months ahead', (tester) async {
     await _pump(tester);
 
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 120; i++) {
       await tester.tap(byId(TestIds.billsPreviousMonth));
       await tester.pumpAndSettle();
     }
-    expect(textOf(tester, TestIds.billsMonthLabel), 'Listopad 2025');
+    expect(textOf(tester, TestIds.billsMonthLabel), 'Listopad 2016');
     expect(
       tester.widget<TextButton>(find.descendant(of: byId(TestIds.billsPreviousMonth), matching: find.byType(TextButton))).onPressed,
       isNull,
     );
 
-    for (var i = 0; i < 24; i++) {
+    for (var i = 0; i < 132; i++) {
       await tester.tap(byId(TestIds.billsNextMonth));
       await tester.pumpAndSettle();
     }

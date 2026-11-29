@@ -1,28 +1,35 @@
 import '../../../core/time/calendar_date.dart';
 import 'week.dart';
 
-/// Weeks reachable from today: [weeksBack] before the current one up to the week [yearsAhead] years ahead.
+/// Weeks reachable from today: from the week [yearsBack] years back to the week [yearsAhead] years ahead.
 final class TodoWindow {
-  const TodoWindow._(this.today, this.current, this.first, this.last, this.lastDate);
+  const TodoWindow._(this.today, this.current, this.firstDate, this.lastDate);
 
-  factory TodoWindow.around(CalendarDate today) {
-    final current = Week.of(today);
-    final year = today.year + yearsAhead;
-    final lastDayOfMonth = DateTime.utc(year, today.month + 1, 0).day;
-    final lastDate = CalendarDate(year, today.month, today.day < lastDayOfMonth ? today.day : lastDayOfMonth);
-    return TodoWindow._(today, current, current.addWeeks(-weeksBack), Week.of(lastDate), lastDate);
-  }
+  factory TodoWindow.around(CalendarDate today) =>
+      TodoWindow._(today, Week.of(today), _addYears(today, -yearsBack), _addYears(today, yearsAhead));
 
-  static const weeksBack = 52;
+  static const yearsBack = 10;
   static const yearsAhead = 10;
+
+  /// Clamped to the month length: 29 February becomes 28 February in a common year.
+  static CalendarDate _addYears(CalendarDate date, int years) {
+    final year = date.year + years;
+    final lastDayOfMonth = DateTime.utc(year, date.month + 1, 0).day;
+    return CalendarDate(year, date.month, date.day < lastDayOfMonth ? date.day : lastDayOfMonth);
+  }
 
   final CalendarDate today;
   final Week current;
-  final Week first;
-  final Week last;
+
+  /// First date the calendar offers.
+  final CalendarDate firstDate;
 
   /// Last date the calendar offers.
   final CalendarDate lastDate;
+
+  Week get first => Week.of(firstDate);
+
+  Week get last => Week.of(lastDate);
 
   int get length => first.weeksUntil(last) + 1;
 

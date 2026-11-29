@@ -49,7 +49,7 @@ class _TodoPageState extends ConsumerState<TodoPage> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _day(selected.contains(window.today) ? window.today : selected.monday),
-      firstDate: _day(window.first.monday),
+      firstDate: _day(window.firstDate),
       lastDate: _day(window.lastDate),
     );
     if (picked != null) ref.read(selectedWeekState.notifier).selectDate(CalendarDate.fromDateTime(picked));
