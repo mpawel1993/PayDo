@@ -73,4 +73,29 @@ final List<Migration> appMigrations = [
     await db.execute('ALTER TABLE todo_tasks ADD COLUMN reminder TEXT');
     await db.execute('ALTER TABLE todo_recurring ADD COLUMN reminder TEXT');
   }),
+  Migration(12, (db) async {
+    await db.execute('''
+      CREATE TABLE shopping_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        preset TEXT,
+        color TEXT NOT NULL UNIQUE,
+        created_at INTEGER NOT NULL
+      )''');
+    await db.execute('''
+      CREATE TABLE shopping_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_id INTEGER NOT NULL REFERENCES shopping_categories (id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        due_date INTEGER,
+        reminder TEXT,
+        status TEXT NOT NULL DEFAULT 'toBuy',
+        created_at INTEGER NOT NULL
+      )''');
+    await db.execute('CREATE INDEX shopping_items_category ON shopping_items (category_id)');
+    // Seeded categories: name NULL shows the preset in the app language; created_at 0 = seeded.
+    for (final (preset, color) in [('groceries', 'emerald'), ('drugstore', 'sky'), ('home', 'orange'), ('other', 'violet')]) {
+      await db.insert('shopping_categories', {'preset': preset, 'color': color, 'created_at': 0});
+    }
+  }),
 ];

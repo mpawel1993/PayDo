@@ -161,6 +161,55 @@ abstract final class TestIds {
 
   static const shoppingPage = 'shopping.page';
   static const shoppingTitle = 'shopping.title';
+  static const shoppingSectionToBuy = 'shopping.section_to_buy';
+  static const shoppingSectionBought = 'shopping.section_bought';
+  static const shoppingLoading = 'shopping.loading';
+  static const shoppingError = 'shopping.error';
+  static const shoppingBoughtEmpty = 'shopping.bought_empty';
+  static const shoppingAddCategory = 'shopping.add_category';
+  static const shoppingCategoryDialog = 'shopping.category_dialog';
+  static const shoppingCategoryDialogTitle = 'shopping.category_dialog.title';
+  static const shoppingCategoryDialogName = 'shopping.category_dialog.name';
+  static const shoppingCategoryDialogColorLabel = 'shopping.category_dialog.color_label';
+  static const shoppingCategoryDialogSave = 'shopping.category_dialog.save';
+  static const shoppingCategoryDialogCancel = 'shopping.category_dialog.cancel';
+  static const shoppingItemDialog = 'shopping.item_dialog';
+  static const shoppingItemDialogTitle = 'shopping.item_dialog.title';
+  static const shoppingItemDialogCategory = 'shopping.item_dialog.category';
+  static const shoppingItemDialogName = 'shopping.item_dialog.name';
+  static const shoppingItemDialogDueDate = 'shopping.item_dialog.due_date';
+  static const shoppingItemDialogDueDateClear = 'shopping.item_dialog.due_date_clear';
+  static const shoppingItemDialogReminder = 'shopping.item_dialog.reminder';
+  static const shoppingItemDialogReminderClear = 'shopping.item_dialog.reminder_clear';
+  static const shoppingItemDialogSave = 'shopping.item_dialog.save';
+  static const shoppingItemDialogCancel = 'shopping.item_dialog.cancel';
+  static const shoppingReminderDialog = 'shopping.reminder_dialog';
+  static const shoppingReminderDialogTitle = 'shopping.reminder_dialog.title';
+  static const shoppingReminderDialogSave = 'shopping.reminder_dialog.save';
+  static const shoppingReminderDialogCancel = 'shopping.reminder_dialog.cancel';
+  static String shoppingCategoryDialogColor(String color) => 'shopping.category_dialog.color.$color';
+  static String shoppingReminderOption(String reminder) => 'shopping.reminder_dialog.option.$reminder';
+  static String shoppingReminderOptionCheckbox(String reminder) => 'shopping.reminder_dialog.option.$reminder.checkbox';
+  static String shoppingCategory(int id) => 'shopping.category.$id';
+  static String shoppingCategoryTitle(int id) => 'shopping.category.$id.title';
+  static String shoppingCategoryEmpty(int id) => 'shopping.category.$id.empty';
+  static String shoppingCategoryAdd(int id) => 'shopping.category.$id.add';
+  static String shoppingCategoryAddIcon(int id) => 'shopping.category.$id.add_icon';
+  static String shoppingCategoryEdit(int id) => 'shopping.category.$id.edit';
+  static String shoppingCategoryEditIcon(int id) => 'shopping.category.$id.edit_icon';
+  static String shoppingCategoryDelete(int id) => 'shopping.category.$id.delete';
+  static String shoppingCategoryDeleteIcon(int id) => 'shopping.category.$id.delete_icon';
+  static String shoppingItem(int id) => 'shopping.item.$id';
+  static String shoppingItemName(int id) => 'shopping.item.$id.name';
+  static String shoppingItemDueDate(int id) => 'shopping.item.$id.due_date';
+  static String shoppingItemReminderIcon(int id) => 'shopping.item.$id.reminder_icon';
+  static String shoppingItemEdit(int id) => 'shopping.item.$id.edit';
+  static String shoppingItemEditIcon(int id) => 'shopping.item.$id.edit_icon';
+  static String shoppingItemDelete(int id) => 'shopping.item.$id.delete';
+  static String shoppingItemDeleteIcon(int id) => 'shopping.item.$id.delete_icon';
+  static String shoppingItemMove(int id) => 'shopping.item.$id.move';
+  static String shoppingItemMoveIcon(int id) => 'shopping.item.$id.move_icon';
+  static String shoppingItemCheckbox(int id) => 'shopping.item.$id.checkbox';
 
   static const settingsPage = 'settings.page';
   static const settingsTitle = 'settings.title';
@@ -255,6 +304,32 @@ abstract final class TestIds {
     todoRecurringError,
     shoppingPage,
     shoppingTitle,
+    shoppingSectionToBuy,
+    shoppingSectionBought,
+    shoppingLoading,
+    shoppingError,
+    shoppingBoughtEmpty,
+    shoppingAddCategory,
+    shoppingCategoryDialog,
+    shoppingCategoryDialogTitle,
+    shoppingCategoryDialogName,
+    shoppingCategoryDialogColorLabel,
+    shoppingCategoryDialogSave,
+    shoppingCategoryDialogCancel,
+    shoppingItemDialog,
+    shoppingItemDialogTitle,
+    shoppingItemDialogCategory,
+    shoppingItemDialogName,
+    shoppingItemDialogDueDate,
+    shoppingItemDialogDueDateClear,
+    shoppingItemDialogReminder,
+    shoppingItemDialogReminderClear,
+    shoppingItemDialogSave,
+    shoppingItemDialogCancel,
+    shoppingReminderDialog,
+    shoppingReminderDialogTitle,
+    shoppingReminderDialogSave,
+    shoppingReminderDialogCancel,
     settingsPage,
     settingsTitle,
     settingsLanguageLabel,

@@ -10,6 +10,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../bills/application/bills_state.dart';
 import '../../bills/presentation/bills_page.dart';
 import '../../settings/presentation/settings_page.dart';
+import '../../shopping/application/shopping_state.dart';
 import '../../shopping/presentation/shopping_page.dart';
 import '../../todo/application/todo_state.dart';
 import '../../todo/presentation/todo_page.dart';
@@ -81,6 +82,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final tab = ref.watch(tabState);
     ref.watch(reminderSyncState);
     ref.watch(todoReminderSyncState);
+    ref.watch(shoppingReminderSyncState);
     return Scaffold(
       body: tab.page,
       bottomNavigationBar: NavigationBar(

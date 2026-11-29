@@ -649,6 +649,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to save changes to the recurring task “{name}”?'**
   String confirmEditRecurring(String name);
+
+  /// Shopping page: section switch, items still to buy
+  ///
+  /// In en, this message translates to:
+  /// **'To buy'**
+  String get shoppingSectionToBuy;
+
+  /// Shopping page: section switch, bought items
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get shoppingSectionBought;
+
+  /// Shopping: seeded category name
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get shoppingCategoryGroceries;
+
+  /// Shopping: seeded category name
+  ///
+  /// In en, this message translates to:
+  /// **'Drugstore'**
+  String get shoppingCategoryDrugstore;
+
+  /// Shopping: seeded category name
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get shoppingCategoryHome;
+
+  /// Shopping: seeded category name
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get shoppingCategoryOther;
+
+  /// Shopping page: button adding a category
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get shoppingAddCategory;
+
+  /// Category dialog: title when adding
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get shoppingNewCategoryTitle;
+
+  /// Category dialog: title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get shoppingEditCategoryTitle;
+
+  /// Category dialog: name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get shoppingCategoryNameHint;
+
+  /// Category dialog: label of the colour choice
+  ///
+  /// In en, this message translates to:
+  /// **'List colour'**
+  String get shoppingCategoryColor;
+
+  /// Category dialog: colour swatch (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, emerald{Emerald} sky{Sky blue} orange{Orange} violet{Violet} pink{Pink} yellow{Yellow} red{Red} other{Grey}}'**
+  String shoppingColor(String color);
+
+  /// Shopping page: category without items
+  ///
+  /// In en, this message translates to:
+  /// **'No items'**
+  String get shoppingCategoryEmpty;
+
+  /// Shopping page: empty bought section
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing bought yet'**
+  String get shoppingBoughtEmpty;
+
+  /// Shopping page: category button adding an item (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item to {category}'**
+  String shoppingAddItem(String category);
+
+  /// Item dialog: title when adding
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get shoppingNewItemTitle;
+
+  /// Item dialog: title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get shoppingEditItemTitle;
+
+  /// Item dialog: name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get shoppingItemNameHint;
+
+  /// Item dialog: placeholder of the optional due date button
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get shoppingDueDateHint;
+
+  /// Item dialog: button clearing the due date (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get shoppingClearDueDate;
+
+  /// Shopping page: due date of an item
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String shoppingDueDate(String date);
+
+  /// Item dialog: placeholder of the optional reminder button
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get shoppingReminderHint;
+
+  /// Item dialog: title of the reminder choice dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get shoppingReminderPickerTitle;
+
+  /// Item dialog: button clearing the reminders (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get shoppingClearReminder;
+
+  /// Shopping reminder option: 09:00 on the due date
+  ///
+  /// In en, this message translates to:
+  /// **'On the due date'**
+  String get shoppingReminderOnDueDay;
+
+  /// Shopping reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get shoppingReminderDay1;
+
+  /// Shopping reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'2 days before'**
+  String get shoppingReminderDays2;
+
+  /// Shopping reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'1 week before'**
+  String get shoppingReminderWeek1;
+
+  /// Shopping page: bell icon of an item with reminders (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {when}'**
+  String shoppingReminderSet(String when);
+
+  /// Shopping reminder notification body; the title is the item name
+  ///
+  /// In en, this message translates to:
+  /// **'Buy by {date}'**
+  String shoppingReminderBody(DateTime date);
+
+  /// Android notification channel of shopping reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping reminders'**
+  String get shoppingReminderChannelName;
+
+  /// Shopping dialogs: add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get shoppingAdd;
+
+  /// Shopping: edit button (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String shoppingEdit(String name);
+
+  /// Shopping: delete button (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String shoppingDelete(String name);
+
+  /// Shopping page: arrow of a ticked item (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} to bought'**
+  String shoppingMoveToBought(String name);
+
+  /// Confirmation before saving item changes
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to save changes to the item “{name}”?'**
+  String confirmEditShoppingItem(String name);
+
+  /// Confirmation before deleting an item
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the item “{name}”?'**
+  String confirmDeleteShoppingItem(String name);
+
+  /// Confirmation before saving category changes
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to save changes to the category “{name}”?'**
+  String confirmEditShoppingCategory(String name);
+
+  /// Confirmation before deleting a category and its items
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the category “{name}” with all its items?'**
+  String confirmDeleteShoppingCategory(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

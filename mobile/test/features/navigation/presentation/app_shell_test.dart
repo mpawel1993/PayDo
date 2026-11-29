@@ -99,6 +99,14 @@ void main() {
     expect(bills.calls, greaterThanOrEqualTo(1));
   });
 
+  testWidgets('plans shopping reminders when the app starts', (tester) async {
+    final shopping = RecordingNotificationScheduler();
+    await pumpApp(tester, const AppShell(), shoppingScheduler: shopping);
+    await tester.pumpAndSettle();
+
+    expect(shopping.calls, greaterThanOrEqualTo(1));
+  });
+
   testWidgets('resuming the app re-reads the date', (tester) async {
     var now = DateTime(2026, 11, 6, 10);
     await pumpApp(tester, const AppShell(), clock: () => now);

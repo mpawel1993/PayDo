@@ -118,7 +118,7 @@ THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme()`, `textButtonSeverity(C
 - `Color.withValues(alpha:)`, never `withOpacity`.
 
 COMPONENTS (`lib/core/widgets/`, created on demand; reuse before adding)
-- Existing: `swallowTapsWhen` (disabled button inside a tappable row), `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`, `AppTag`.
+- Existing: `swallowTapsWhen` (disabled button inside a tappable row), `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppFieldButton`, `AppIcon`, `AppTag`.
 - PrimeReact mapping: `<Button>` -> `FilledButton(.icon)`; danger text button -> `TextButton(style: textButtonSeverity(danger))` + `Semantics(label:, button: true)` if icon-only; `<InputText>` -> `TextField`; `<Checkbox>` -> `AppCheckbox` (20x20, r4, checked primary + check 14 in primaryContrast, 150ms); `<Card>` -> `AppCard(title, subtitle, aside?, child)` surface r12, padding 20, no border/shadow; list row -> border 1, r6, padding h6 v2, done text muted + lineThrough; `<Dialog>` -> themed `Dialog`; `<Toast>` -> `SnackBar`; `<Select>` -> `DropdownMenu`; `<Tag>` -> r6 highlight bg, primary 12 w500.
 - No third-party UI kits.
 
@@ -136,7 +136,7 @@ TOOLING
   (replay order + section) in the same change, so the app can be rebuilt by replaying `tasks/done/`. Keep "APP SPEC" below in sync.
 
 APP SPEC (EDIT PER APP — PayDo; details and history in `tasks/done/additional-requests.md`)
-- Tabs: Rachunki (bills), Todo, Zakupy (shopping, title only), Ustawienia (settings). Polish default, English; language in SQLite `user_settings`.
+- Tabs: Rachunki (bills), Todo, Zakupy (shopping), Ustawienia (settings). Polish default, English; language in SQLite `user_settings`.
 - Bills (`features/bills`): categories Osobiste/Firmowe; month pager 120 months back / 12 ahead, starts on the current month, swipe right = previous.
   Templates (name ≤ 60, optional due day 1..31 clamped to month) start in the month created; edit/delete with yes/no confirm.
   Row: name, "Termin / Zapłacono" details, calendar button (due date for that month), checkbox = paid (payment moment stored).
@@ -153,9 +153,14 @@ APP SPEC (EDIT PER APP — PayDo; details and history in `tasks/done/additional-
   recurring page only; removal archives when an occurrence was done, else deletes. Week range label always one line (scaled down).
   Reminders: any number of presets per task (at start, 15/30 min, 1/2 h, 1 day, 1 week before; no time = from 09:00), bell on the row,
   one notification per preset of a not-done task/occurrence, stored comma-separated in `reminder` TEXT, 30-day horizon, max 30 iOS / 250 Android, re-planned like bills.
-- Notifications: `lib/core/notifications/` scheduler, one Android channel + id range per feature (bills 0.., todo 100000..).
-- Storage: migrations 1..11 (app_meta, user_settings, bills tables, due_day, one_off, todo tables, end_time ×2, description ×2, reminder ×2) — append only.
-- Not built yet: Zakupy page, moving a task to another day.
+- Shopping (`features/shopping`): header switch "Do kupienia" / "Kupione". Categories (name ≤ 40, each its own colour of 8; seeded Spożywcze, Drogeria, Dom, Inne
+  follow the language until renamed) as cards with "+", ✎ and trash (yellow / red yes/no; deleting removes its items); "Dodaj kategorię" while a colour is free.
+  Items: name ≤ 80, optional due date, reminders only with a due date; row border in the category colour. Checkbox (or row tap) ticks an item, it stays in
+  "Do kupienia" (read-only) with an → arrow that moves it to "Kupione"; unticking there brings it back. ✎ edit / trash with yes/no confirm.
+  Reminders: presets on the due day, 1 / 2 days, 1 week before, at 09:00; ticked/bought not reminded; 30-day horizon, max 4 iOS / 250 Android, re-planned like todo.
+- Notifications: `lib/core/notifications/` scheduler, one Android channel + id range per feature (bills 0.., todo 100000.., shopping 200000..).
+- Storage: migrations 1..12 (app_meta, user_settings, bills tables, due_day, one_off, todo tables, end_time ×2, description ×2, reminder ×2, shopping tables) — append only.
+- Not built yet: moving a task to another day.
 
 INIT (FIRST RUN ONLY — skip if `<APP_DIR>` already holds a Flutter project)
 Deliver infrastructure + ONE screen: `Scaffold(backgroundColor: AppColors.background)` with centered `hello` (text, 16, w400). No features, screens, models or design-system widgets beyond that.

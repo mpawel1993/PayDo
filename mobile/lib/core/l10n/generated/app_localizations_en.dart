@@ -362,4 +362,158 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmEditRecurring(String name) {
     return 'Are you sure you want to save changes to the recurring task “$name”?';
   }
+
+  @override
+  String get shoppingSectionToBuy => 'To buy';
+
+  @override
+  String get shoppingSectionBought => 'Bought';
+
+  @override
+  String get shoppingCategoryGroceries => 'Groceries';
+
+  @override
+  String get shoppingCategoryDrugstore => 'Drugstore';
+
+  @override
+  String get shoppingCategoryHome => 'Home';
+
+  @override
+  String get shoppingCategoryOther => 'Other';
+
+  @override
+  String get shoppingAddCategory => 'Add category';
+
+  @override
+  String get shoppingNewCategoryTitle => 'New category';
+
+  @override
+  String get shoppingEditCategoryTitle => 'Edit category';
+
+  @override
+  String get shoppingCategoryNameHint => 'Category name';
+
+  @override
+  String get shoppingCategoryColor => 'List colour';
+
+  @override
+  String shoppingColor(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'emerald': 'Emerald',
+      'sky': 'Sky blue',
+      'orange': 'Orange',
+      'violet': 'Violet',
+      'pink': 'Pink',
+      'yellow': 'Yellow',
+      'red': 'Red',
+      'other': 'Grey',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingCategoryEmpty => 'No items';
+
+  @override
+  String get shoppingBoughtEmpty => 'Nothing bought yet';
+
+  @override
+  String shoppingAddItem(String category) {
+    return 'Add an item to $category';
+  }
+
+  @override
+  String get shoppingNewItemTitle => 'New item';
+
+  @override
+  String get shoppingEditItemTitle => 'Edit item';
+
+  @override
+  String get shoppingItemNameHint => 'Item name';
+
+  @override
+  String get shoppingDueDateHint => 'Due date';
+
+  @override
+  String get shoppingClearDueDate => 'No due date';
+
+  @override
+  String shoppingDueDate(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String get shoppingReminderHint => 'Reminder';
+
+  @override
+  String get shoppingReminderPickerTitle => 'Remind me';
+
+  @override
+  String get shoppingClearReminder => 'No reminder';
+
+  @override
+  String get shoppingReminderOnDueDay => 'On the due date';
+
+  @override
+  String get shoppingReminderDay1 => '1 day before';
+
+  @override
+  String get shoppingReminderDays2 => '2 days before';
+
+  @override
+  String get shoppingReminderWeek1 => '1 week before';
+
+  @override
+  String shoppingReminderSet(String when) {
+    return 'Reminder: $when';
+  }
+
+  @override
+  String shoppingReminderBody(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Buy by $dateString';
+  }
+
+  @override
+  String get shoppingReminderChannelName => 'Shopping reminders';
+
+  @override
+  String get shoppingAdd => 'Add';
+
+  @override
+  String shoppingEdit(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String shoppingDelete(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String shoppingMoveToBought(String name) {
+    return 'Move $name to bought';
+  }
+
+  @override
+  String confirmEditShoppingItem(String name) {
+    return 'Are you sure you want to save changes to the item “$name”?';
+  }
+
+  @override
+  String confirmDeleteShoppingItem(String name) {
+    return 'Are you sure you want to delete the item “$name”?';
+  }
+
+  @override
+  String confirmEditShoppingCategory(String name) {
+    return 'Are you sure you want to save changes to the category “$name”?';
+  }
+
+  @override
+  String confirmDeleteShoppingCategory(String name) {
+    return 'Are you sure you want to delete the category “$name” with all its items?';
+  }
 }

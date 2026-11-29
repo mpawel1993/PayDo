@@ -35,6 +35,7 @@ Every task ends with: "Remember about rules first of all model then write tests 
 | 18 | Section 3.10 (terminal)                        | Edit one-time bills                                                                |
 | 19 | Section 3.11 (terminal)                        | Yellow confirmation when editing tasks                                             |
 | 20 | Section 3.12 (terminal)                        | Paid bills and done tasks are read-only                                            |
+| 21 | `shopping-poc.md` + `shopping-poc.excalidraw` + section 2.9 | Shopping page: categories, items, to buy / bought, reminders              |
 
 Section 4 is the reference of how the finished app behaves. Use it to check the result.
 
@@ -128,6 +129,24 @@ Section 4 is the reference of how the finished app behaves. Use it to check the 
 - The notification scheduler moved to `lib/core/notifications/`; each feature has its own Android channel and id range
   (bills 0.., tasks 100000..), so re-planning one never cancels the other. iOS keeps 64 pending notifications in total:
   bills now max 30 (was 60) and tasks max 30 on iOS; Android 250 each (bills was 400).
+
+### 2.9 `shopping-poc.md` (+ `shopping-poc.excalidraw`)
+- The task says "todo page" in its first line; it means the Shopping page. "Payed" = "Bought" (the task says so). Bills and todo files are not touched:
+  shopping has its own reminder presets, field button (new core `AppFieldButton`, a copy of todo's `TaskFieldButton`) and reminder dialog.
+- Wireframe header "To Buy / Payed" = a switch next to the title: "Do kupienia" / "Kupione" (selected one filled). Boxes in rows = checkbox (+ buttons).
+- Categories: "Spożywcze", "Drogeria", "Dom", "Inne" seeded by migration 12 (name NULL + `preset`, shown in the app language until renamed).
+  Each category has a different colour out of 8 (emerald, sky, orange, violet, pink, yellow, red, slate); its items' rows have a border in that colour.
+  New category: "Dodaj kategorię" at the end of "Do kupienia" (hidden when all 8 colours are taken), dialog with name (≤ 40) and the free colours.
+  Card header: "+" (new item), ✎ (rename / recolour, yellow yes/no "Czy na pewno zapisać zmiany w kategorii „{name}”?"),
+  trash (red yes/no "Czy na pewno usunąć kategorię „{name}” razem z jej produktami?"; its items are deleted).
+- Items: name ≤ 80, optional due date (Material date picker, from today), reminders only with a due date (the field appears after picking one;
+  clearing the date clears them). Row: name, "Termin: 20.11.2026", bell when reminded, ✎, trash, checkbox. Edit = yellow yes/no, delete = red yes/no.
+- Ticking (checkbox or row tap) does not move the item: it stays in "Do kupienia" struck through, read-only (✎ disabled), with an → arrow;
+  the arrow moves it to "Kupione". "Kupione" lists only categories with bought items ("Nic jeszcze nie kupiono" when none), no category buttons;
+  unticking a bought item puts it back to "Do kupienia". Status stored as TEXT `toBuy` / `checked` / `bought`.
+- Reminders ("similar to todo", but items have a date, not a time): any of W dniu terminu, 1 dzień, 2 dni, 1 tydzień wcześniej, at 09:00.
+  Notification: title = item name, body "Kup do: piątek, 20 listopada". Items ticked or bought are not reminded. Own Android channel and id range
+  200000..; 30-day horizon, re-planned on start, every change and every new day, one run at a time. iOS: max 4 (bills 30 + tasks 30 + 4 = 64), Android 250.
 
 ## 3. Requests typed in the terminal (not in any task file)
 
@@ -233,18 +252,19 @@ Section 4 is the reference of how the finished app behaves. Use it to check the 
 9. `todo_recurring.end_time`
 10. `todo_tasks.description`, `todo_recurring.description`
 11. `todo_tasks.reminder`, `todo_recurring.reminder` – comma-separated reminder names (3.9)
+12. `shopping_categories(id, name, preset, color UNIQUE, created_at)` + 4 seeded rows,
+    `shopping_items(id, category_id → CASCADE, name, due_date, reminder, status, created_at)` + index on category_id (2.9)
 
 Formats: months `yyyymm` INTEGER, dates UTC-midnight epoch ms, times minute of the day, booleans 0/1, payment moment UTC epoch ms.
 
 ### Limits
-Bill name 60 chars; task title 80 chars; task description 500 chars; due day 1..31; weekday 1 (Mon)..7 (Sun).
-Pending notifications: bills 30 iOS / 250 Android, tasks 30 iOS / 250 Android.
+Bill name 60 chars; task title 80 chars; task description 500 chars; shopping category 40 / item 80 chars, 8 categories (one per colour); due day 1..31; weekday 1 (Mon)..7 (Sun).
+Pending notifications: bills 30 iOS / 250 Android, tasks 30 iOS / 250 Android, shopping 4 iOS / 250 Android.
 
 ### Shared widgets (`lib/core/widgets/`)
-`AppPage`, `AppPageHeader`, `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`, `AppTag`.
-Icons (PrimeIcons, generated from npm `@primeicons/core`): arrow-left, bell, bullseye, calendar, check, chevron-down/left/right/up, clock, cog, list-check,
+`AppPage`, `AppPageHeader`, `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppFieldButton`, `AppIcon`, `AppTag`.
+Icons (PrimeIcons, generated from npm `@primeicons/core`): arrow-left, arrow-right, bell, bullseye, calendar, check, chevron-down/left/right/up, clock, cog, list-check,
 pencil, plus, receipt, shopping-cart, times, trash.
 
 ### Not built (open)
-- Zakupy (Shopping) page: title only.
 - Todo: tasks cannot be moved to another day, recurring = weekly on one weekday only.

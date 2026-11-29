@@ -362,4 +362,158 @@ class AppLocalizationsPl extends AppLocalizations {
   String confirmEditRecurring(String name) {
     return 'Czy na pewno zapisać zmiany w zadaniu powtarzalnym „$name”?';
   }
+
+  @override
+  String get shoppingSectionToBuy => 'Do kupienia';
+
+  @override
+  String get shoppingSectionBought => 'Kupione';
+
+  @override
+  String get shoppingCategoryGroceries => 'Spożywcze';
+
+  @override
+  String get shoppingCategoryDrugstore => 'Drogeria';
+
+  @override
+  String get shoppingCategoryHome => 'Dom';
+
+  @override
+  String get shoppingCategoryOther => 'Inne';
+
+  @override
+  String get shoppingAddCategory => 'Dodaj kategorię';
+
+  @override
+  String get shoppingNewCategoryTitle => 'Nowa kategoria';
+
+  @override
+  String get shoppingEditCategoryTitle => 'Edytuj kategorię';
+
+  @override
+  String get shoppingCategoryNameHint => 'Nazwa kategorii';
+
+  @override
+  String get shoppingCategoryColor => 'Kolor listy';
+
+  @override
+  String shoppingColor(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'emerald': 'Szmaragdowy',
+      'sky': 'Błękitny',
+      'orange': 'Pomarańczowy',
+      'violet': 'Fioletowy',
+      'pink': 'Różowy',
+      'yellow': 'Żółty',
+      'red': 'Czerwony',
+      'other': 'Szary',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingCategoryEmpty => 'Brak produktów';
+
+  @override
+  String get shoppingBoughtEmpty => 'Nic jeszcze nie kupiono';
+
+  @override
+  String shoppingAddItem(String category) {
+    return 'Dodaj produkt: $category';
+  }
+
+  @override
+  String get shoppingNewItemTitle => 'Nowy produkt';
+
+  @override
+  String get shoppingEditItemTitle => 'Edytuj produkt';
+
+  @override
+  String get shoppingItemNameHint => 'Nazwa produktu';
+
+  @override
+  String get shoppingDueDateHint => 'Termin';
+
+  @override
+  String get shoppingClearDueDate => 'Bez terminu';
+
+  @override
+  String shoppingDueDate(String date) {
+    return 'Termin: $date';
+  }
+
+  @override
+  String get shoppingReminderHint => 'Przypomnienie';
+
+  @override
+  String get shoppingReminderPickerTitle => 'Przypomnij mi';
+
+  @override
+  String get shoppingClearReminder => 'Bez przypomnienia';
+
+  @override
+  String get shoppingReminderOnDueDay => 'W dniu terminu';
+
+  @override
+  String get shoppingReminderDay1 => '1 dzień wcześniej';
+
+  @override
+  String get shoppingReminderDays2 => '2 dni wcześniej';
+
+  @override
+  String get shoppingReminderWeek1 => '1 tydzień wcześniej';
+
+  @override
+  String shoppingReminderSet(String when) {
+    return 'Przypomnienie: $when';
+  }
+
+  @override
+  String shoppingReminderBody(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Kup do: $dateString';
+  }
+
+  @override
+  String get shoppingReminderChannelName => 'Przypomnienia o zakupach';
+
+  @override
+  String get shoppingAdd => 'Dodaj';
+
+  @override
+  String shoppingEdit(String name) {
+    return 'Edytuj $name';
+  }
+
+  @override
+  String shoppingDelete(String name) {
+    return 'Usuń $name';
+  }
+
+  @override
+  String shoppingMoveToBought(String name) {
+    return 'Przenieś do kupionych: $name';
+  }
+
+  @override
+  String confirmEditShoppingItem(String name) {
+    return 'Czy na pewno zapisać zmiany w produkcie „$name”?';
+  }
+
+  @override
+  String confirmDeleteShoppingItem(String name) {
+    return 'Czy na pewno usunąć produkt „$name”?';
+  }
+
+  @override
+  String confirmEditShoppingCategory(String name) {
+    return 'Czy na pewno zapisać zmiany w kategorii „$name”?';
+  }
+
+  @override
+  String confirmDeleteShoppingCategory(String name) {
+    return 'Czy na pewno usunąć kategorię „$name” razem z jej produktami?';
+  }
 }
