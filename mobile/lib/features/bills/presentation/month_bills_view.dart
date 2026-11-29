@@ -15,6 +15,7 @@ import '../../../core/widgets/app_confirm_dialog.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/app_tag.dart';
+import '../../../core/widgets/tap_guard.dart';
 import '../application/bills_state.dart';
 import '../domain/bill.dart';
 import '../domain/bill_category.dart';
@@ -78,7 +79,7 @@ class _BillSection extends ConsumerWidget {
   Future<void> _addOneOff(BuildContext context, WidgetRef ref) async {
     final bill = await showDialog<({String name, int? dueDay})>(
       context: context,
-      builder: (_) => _AddOneOffDialog(month: month),
+      builder: (_) => _OneOffDialog(month: month),
     );
     if (bill != null) await ref.read(billTemplatesState.notifier).addOneOff(bill.name, category, month, dueDay: bill.dueDay);
   }
@@ -119,6 +120,7 @@ class _BillRow extends ConsumerWidget {
 
   static DateTime _day(CalendarDate d) => DateTime(d.year, d.month, d.day);
 
+  /// A one-time bill asks a yellow yes/no first, like editing it; template bills change at once.
   Future<void> _pickDueDate(BuildContext context, WidgetRef ref, CalendarDate today) async {
     final initial = bill.dueDate ?? (bill.month == today.yearMonth ? today : CalendarDate(bill.month.year, bill.month.month, 1));
     final picked = await showDatePicker(
@@ -127,9 +129,37 @@ class _BillRow extends ConsumerWidget {
       firstDate: DateTime(bill.month.year - 1),
       lastDate: DateTime(bill.month.year + 2, 12, 31),
     );
-    if (picked != null) {
-      await ref.read(monthBillsState(bill.month).notifier).setDueDate(bill.template.id, CalendarDate.fromDateTime(picked));
+    if (picked == null || !context.mounted) return;
+    if (bill.template.isOneOff) {
+      final l10n = AppLocalizations.of(context);
+      final confirmed = await showAppConfirmDialog(
+        context,
+        message: l10n.confirmChangeBillDueDate(bill.template.name, picked),
+        confirmLabel: l10n.yes,
+        cancelLabel: l10n.no,
+        severity: ConfirmSeverity.warning,
+      );
+      if (!confirmed) return;
     }
+    await ref.read(monthBillsState(bill.month).notifier).setDueDate(bill.template.id, CalendarDate.fromDateTime(picked));
+  }
+
+  /// Like editing a template: Save asks a yellow yes/no first.
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final edited = await showDialog<({String name, int? dueDay})>(
+      context: context,
+      builder: (_) => _OneOffDialog(month: bill.month, initial: (name: bill.template.name, dueDay: bill.dueDate?.day)),
+    );
+    if (edited == null || !context.mounted) return;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      message: l10n.confirmEditBill(bill.template.name),
+      confirmLabel: l10n.yes,
+      cancelLabel: l10n.no,
+      severity: ConfirmSeverity.warning,
+    );
+    if (confirmed) await ref.read(billTemplatesState.notifier).editOneOff(bill.template, name: edited.name, dueDay: edited.dueDay);
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
@@ -179,24 +209,25 @@ class _BillRow extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  // The tag goes under the name when the row is too narrow for both.
+                  Wrap(
                     spacing: 6,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Flexible(
-                        child: Text(
-                          bill.template.name,
-                          style: switch (status) {
-                            BillStatus.paid => const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: AppFontSize.base,
-                              decoration: TextDecoration.lineThrough,
-                              decorationColor: AppColors.textMuted,
-                            ),
-                            BillStatus.overdue => const TextStyle(color: AppColors.danger, fontSize: AppFontSize.base),
-                            BillStatus.due => const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
-                          },
-                        ).testId(TestIds.billsRowName(key, id)),
-                      ),
+                      Text(
+                        bill.template.name,
+                        style: switch (status) {
+                          BillStatus.paid => const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: AppFontSize.base,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: AppColors.textMuted,
+                          ),
+                          BillStatus.overdue => const TextStyle(color: AppColors.danger, fontSize: AppFontSize.base),
+                          BillStatus.due => const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
+                        },
+                      ).testId(TestIds.billsRowName(key, id)),
                       if (bill.template.isOneOff)
                         AppTag(id: TestIds.billsRowOneOffTag(key, id), label: l10n.billOneOffTag, color: AppColors.info),
                     ],
@@ -216,14 +247,30 @@ class _BillRow extends ConsumerWidget {
               label: l10n.billSetDueDate(bill.template.name),
               button: true,
               child: TextButton(
-                onPressed: () => _pickDueDate(context, ref, today),
+                // A paid bill is read-only until it is unticked.
+                onPressed: bill.paid ? null : () => _pickDueDate(context, ref, today),
                 child: AppIcon(
                   PrimeIcon.calendar,
-                  color: bill.dueDate == null ? AppColors.textMuted : AppColors.primary,
+                  color: bill.paid
+                      ? AppColors.placeholder
+                      : bill.dueDate == null
+                      ? AppColors.textMuted
+                      : AppColors.primary,
                 ).testId(TestIds.billsRowDueDateIcon(key, id)),
               ),
-            ).testId(TestIds.billsRowDueDate(key, id)),
-            if (bill.template.isOneOff)
+            ).swallowTapsWhen(bill.paid).testId(TestIds.billsRowDueDate(key, id)),
+            if (bill.template.isOneOff) ...[
+              Semantics(
+                label: l10n.billTemplateEdit(bill.template.name),
+                button: true,
+                child: TextButton(
+                  onPressed: bill.paid ? null : () => _edit(context, ref),
+                  child: AppIcon(
+                    PrimeIcon.pencil,
+                    color: bill.paid ? AppColors.placeholder : AppColors.primary,
+                  ).testId(TestIds.billsRowEditIcon(key, id)),
+                ),
+              ).swallowTapsWhen(bill.paid).testId(TestIds.billsRowEdit(key, id)),
               Semantics(
                 label: l10n.billTemplateDelete(bill.template.name),
                 button: true,
@@ -233,6 +280,7 @@ class _BillRow extends ConsumerWidget {
                   child: const AppIcon(PrimeIcon.trash, color: AppColors.danger).testId(TestIds.billsRowDeleteIcon(key, id)),
                 ),
               ).testId(TestIds.billsRowDelete(key, id)),
+            ],
             AppCheckbox(id: TestIds.billsRowCheckbox(key, id), value: bill.paid, onChanged: (_) => toggle(), label: bill.template.name),
           ],
         ),
@@ -241,19 +289,21 @@ class _BillRow extends ConsumerWidget {
   }
 }
 
-/// Asks for the name and optional due day of a bill billed in [month] only; pops them, or null when cancelled.
-class _AddOneOffDialog extends StatefulWidget {
-  const _AddOneOffDialog({required this.month});
+/// Asks for the name and optional due day of a bill billed in [month] only, prefilled from [initial] when editing;
+/// pops them, or null when cancelled.
+class _OneOffDialog extends StatefulWidget {
+  const _OneOffDialog({required this.month, this.initial});
 
   final YearMonth month;
+  final ({String name, int? dueDay})? initial;
 
   @override
-  State<_AddOneOffDialog> createState() => _AddOneOffDialogState();
+  State<_OneOffDialog> createState() => _OneOffDialogState();
 }
 
-class _AddOneOffDialogState extends State<_AddOneOffDialog> {
-  final _name = TextEditingController();
-  int? _dueDay;
+class _OneOffDialogState extends State<_OneOffDialog> {
+  late final _name = TextEditingController(text: widget.initial?.name);
+  late int? _dueDay = widget.initial?.dueDay;
 
   @override
   void dispose() {
@@ -280,7 +330,7 @@ class _AddOneOffDialogState extends State<_AddOneOffDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.billAddOneOffTitle,
+                  widget.initial == null ? l10n.billAddOneOffTitle : l10n.billEditOneOffTitle,
                   style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
                 ).testId(TestIds.billsAddDialogTitle),
                 Text(
@@ -309,7 +359,10 @@ class _AddOneOffDialogState extends State<_AddOneOffDialog> {
                 ).testId(TestIds.billsAddDialogCancel),
                 ListenableBuilder(
                   listenable: _name,
-                  builder: (_, _) => FilledButton(onPressed: isValidBillName(_name.text) ? _save : null, child: Text(l10n.billTemplateAdd)),
+                  builder: (_, _) => FilledButton(
+                    onPressed: isValidBillName(_name.text) ? _save : null,
+                    child: Text(widget.initial == null ? l10n.billTemplateAdd : l10n.save),
+                  ),
                 ).testId(TestIds.billsAddDialogSave),
               ],
             ),

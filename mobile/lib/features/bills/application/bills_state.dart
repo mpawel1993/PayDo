@@ -7,7 +7,7 @@ import '../domain/bill_category.dart';
 import '../domain/bill_template.dart';
 import '../domain/billing_window.dart';
 import '../domain/month_bills.dart';
-import '../domain/reminders/notification_scheduler.dart';
+import '../../../core/notifications/notification_scheduler.dart';
 import 'bills_providers.dart';
 
 final currentMonthState = Provider<YearMonth>((ref) => ref.watch(todayState).yearMonth);
@@ -52,6 +52,13 @@ class BillTemplatesNotifier extends AsyncNotifier<List<BillTemplate>> {
   Future<void> addOneOff(String name, BillCategory category, YearMonth month, {int? dueDay}) async {
     final facade = await ref.read(billsFacadeProvider.future);
     await facade.addOneOffBill(name, category, month, dueDay: dueDay);
+    state = AsyncData(await facade.templates());
+    ref.invalidate(reminderSyncState);
+  }
+
+  Future<void> editOneOff(BillTemplate template, {required String name, required int? dueDay}) async {
+    final facade = await ref.read(billsFacadeProvider.future);
+    await facade.updateOneOffBill(template, name: name, dueDay: dueDay);
     state = AsyncData(await facade.templates());
     ref.invalidate(reminderSyncState);
   }

@@ -1,4 +1,4 @@
-import 'package:paydo/features/bills/domain/reminders/notification_scheduler.dart';
+import 'package:paydo/core/notifications/notification_scheduler.dart';
 
 final class RecordingNotificationScheduler implements NotificationScheduler {
   List<ScheduledNotification> scheduled = const [];

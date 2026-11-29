@@ -1,4 +1,7 @@
+import 'package:collection/collection.dart';
+
 import '../../../core/time/calendar_date.dart';
+import 'task_reminder.dart';
 import 'task_time.dart';
 import 'todo_error.dart';
 
@@ -11,6 +14,7 @@ final class RecurringTask {
     this.time,
     this.endTime,
     this.description,
+    this.reminders = const {},
     required this.startDate,
     this.endDate,
   });
@@ -27,6 +31,9 @@ final class RecurringTask {
 
   /// Why the task was added; null when there is none.
   final String? description;
+
+  /// One notification each; empty without notifications.
+  final Set<TaskReminder> reminders;
   final CalendarDate startDate;
 
   /// Exclusive: no occurrence on [endDate] and later.
@@ -49,12 +56,13 @@ final class RecurringTask {
       other.time == time &&
       other.endTime == endTime &&
       other.description == description &&
+      const SetEquality<TaskReminder>().equals(other.reminders, reminders) &&
       other.startDate == startDate &&
       other.endDate == endDate;
 
   @override
-  int get hashCode => Object.hash(id, title, weekday, time, endTime, description, startDate, endDate);
+  int get hashCode => Object.hash(id, title, weekday, time, endTime, description, Object.hashAllUnordered(reminders), startDate, endDate);
 
   @override
-  String toString() => 'RecurringTask($id, $title, weekday: $weekday, $time-$endTime, $startDate, $endDate)';
+  String toString() => 'RecurringTask($id, $title, weekday: $weekday, $time-$endTime, $reminders, $startDate, $endDate)';
 }

@@ -1,6 +1,8 @@
 import '../../../core/time/calendar_date.dart';
 import '../domain/recurring_task.dart';
+import '../domain/task_reminder.dart';
 import '../domain/task_time.dart';
+import '../domain/todo_error.dart';
 import '../domain/todo_item.dart';
 import '../domain/todo_repository.dart';
 import '../domain/todo_task.dart';
@@ -22,17 +24,32 @@ final class TodoFacade {
     await _repository.doneOccurrencesBetween(week.monday, week.sunday),
   );
 
-  Future<TodoTask> addTask(String title, CalendarDate date, {TaskTime? time, TaskTime? endTime, String? description}) async =>
-      _repository.insertTask(
-        title: TodoTask.validateTitle(title),
-        date: date,
-        time: time,
-        endTime: TodoTask.validateEndTime(time, endTime),
-        description: TodoTask.validateDescription(description),
-      );
+  Future<TodoTask> addTask(
+    String title,
+    CalendarDate date, {
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async => _repository.insertTask(
+    title: TodoTask.validateTitle(title),
+    date: date,
+    time: time,
+    endTime: TodoTask.validateEndTime(time, endTime),
+    description: TodoTask.validateDescription(description),
+    reminders: reminders,
+  );
 
   /// Validates like [addTask]; returns the updated task.
-  Future<TodoTask> updateTask(TodoTask task, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<TodoTask> updateTask(
+    TodoTask task, {
+    required String title,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
+    if (task.done) throw TaskAlreadyDone(task.id);
     final updated = TodoTask(
       id: task.id,
       title: TodoTask.validateTitle(title),
@@ -40,6 +57,7 @@ final class TodoFacade {
       time: time,
       endTime: TodoTask.validateEndTime(time, endTime),
       description: TodoTask.validateDescription(description),
+      reminders: reminders,
       done: task.done,
     );
     await _repository.updateTask(
@@ -48,6 +66,7 @@ final class TodoFacade {
       time: updated.time,
       endTime: updated.endTime,
       description: updated.description,
+      reminders: updated.reminders,
     );
     return updated;
   }
@@ -62,25 +81,39 @@ final class TodoFacade {
   Future<List<RecurringTask>> recurringTasks() => _repository.recurringTasks();
 
   /// Starts on Monday of the current week, so this week's occurrence shows even if its day has passed.
-  Future<RecurringTask> addRecurring(String title, int weekday, {TaskTime? time, TaskTime? endTime, String? description}) async =>
-      _repository.insertRecurring(
-        title: TodoTask.validateTitle(title),
-        weekday: RecurringTask.validateWeekday(weekday),
-        time: time,
-        endTime: TodoTask.validateEndTime(time, endTime),
-        description: TodoTask.validateDescription(description),
-        startDate: Week.of(today).monday,
-      );
+  Future<RecurringTask> addRecurring(
+    String title,
+    int weekday, {
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async => _repository.insertRecurring(
+    title: TodoTask.validateTitle(title),
+    weekday: RecurringTask.validateWeekday(weekday),
+    time: time,
+    endTime: TodoTask.validateEndTime(time, endTime),
+    description: TodoTask.validateDescription(description),
+    reminders: reminders,
+    startDate: Week.of(today).monday,
+  );
 
   /// Validates like [addRecurring]; every occurrence shows the change.
-  Future<void> updateRecurring(RecurringTask task, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async =>
-      _repository.updateRecurring(
-        task.id,
-        title: TodoTask.validateTitle(title),
-        time: time,
-        endTime: TodoTask.validateEndTime(time, endTime),
-        description: TodoTask.validateDescription(description),
-      );
+  Future<void> updateRecurring(
+    RecurringTask task, {
+    required String title,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async => _repository.updateRecurring(
+    task.id,
+    title: TodoTask.validateTitle(title),
+    time: time,
+    endTime: TodoTask.validateEndTime(time, endTime),
+    description: TodoTask.validateDescription(description),
+    reminders: reminders,
+  );
 
   /// Archived from today when some occurrence is done (that history stays); deleted otherwise.
   Future<void> removeRecurring(RecurringTask task) async =>

@@ -6,14 +6,16 @@ import '../../../core/testing/test_id.dart';
 import '../../../core/testing/test_ids.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../domain/task_reminder.dart';
 import '../domain/task_time.dart';
 import '../domain/todo_task.dart';
+import 'task_reminder_button.dart';
 import 'task_time_range_fields.dart';
 import 'todo_title_field.dart';
 
-typedef TaskDraft = ({String title, TaskTime? time, TaskTime? endTime, String? description});
+typedef TaskDraft = ({String title, TaskTime? time, TaskTime? endTime, String? description, Set<TaskReminder> reminders});
 
-/// Adds or edits a task (one-time or recurring): title, optional from–to time and optional description.
+/// Adds or edits a task (one-time or recurring): title, optional from–to time, optional reminders and optional description.
 /// Pops the [TaskDraft], or null when cancelled; an empty description means none.
 class TaskDialog extends StatefulWidget {
   const TaskDialog({super.key, required this.title, required this.subtitle, required this.saveLabel, this.initial});
@@ -32,6 +34,7 @@ class _TaskDialogState extends State<TaskDialog> {
   late final _description = TextEditingController(text: widget.initial?.description);
   late TaskTime? _time = widget.initial?.time;
   late TaskTime? _endTime = widget.initial?.endTime;
+  late Set<TaskReminder> _reminders = widget.initial?.reminders ?? const {};
 
   @override
   void dispose() {
@@ -42,7 +45,7 @@ class _TaskDialogState extends State<TaskDialog> {
 
   void _save() {
     if (!isValidTodoTitle(_title.text)) return;
-    Navigator.of(context).pop((title: _title.text, time: _time, endTime: _endTime, description: _description.text));
+    Navigator.of(context).pop((title: _title.text, time: _time, endTime: _endTime, description: _description.text, reminders: _reminders));
   }
 
   @override
@@ -81,6 +84,10 @@ class _TaskDialogState extends State<TaskDialog> {
               startClearId: TestIds.todoTaskDialogTimeClear,
               endId: TestIds.todoTaskDialogEndTime,
               endClearId: TestIds.todoTaskDialogEndTimeClear,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TaskReminderButton(reminders: _reminders, onChanged: (r) => setState(() => _reminders = r)),
             ),
             TextField(
               controller: _description,

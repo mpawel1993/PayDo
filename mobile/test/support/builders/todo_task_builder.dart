@@ -1,4 +1,5 @@
 import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_task.dart';
 
@@ -9,6 +10,7 @@ final class TodoTaskBuilder {
   TaskTime? _time;
   TaskTime? _endTime;
   String? _description;
+  Set<TaskReminder> _reminders = const {};
   bool _done = false;
 
   TodoTaskBuilder withId(int id) => this.._id = id;
@@ -23,7 +25,18 @@ final class TodoTaskBuilder {
 
   TodoTaskBuilder withDescription(String? description) => this.._description = description;
 
+  TodoTaskBuilder withReminders(Set<TaskReminder> reminders) => this.._reminders = reminders;
+
   TodoTaskBuilder done() => this.._done = true;
 
-  TodoTask build() => TodoTask(id: _id, title: _title, date: _date, time: _time, endTime: _endTime, description: _description, done: _done);
+  TodoTask build() => TodoTask(
+    id: _id,
+    title: _title,
+    date: _date,
+    time: _time,
+    endTime: _endTime,
+    description: _description,
+    reminders: _reminders,
+    done: _done,
+  );
 }

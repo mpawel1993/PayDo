@@ -35,3 +35,10 @@ final class InvalidTaskTime extends TodoError {
   final int hour;
   final int minute;
 }
+
+/// A done task is read-only until it is marked not done.
+final class TaskAlreadyDone extends TodoError {
+  const TaskAlreadyDone(this.id);
+
+  final int id;
+}

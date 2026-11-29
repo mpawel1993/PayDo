@@ -42,6 +42,14 @@ final class BillsFacade {
     await _repository.deleteTemplate(template.id);
   }
 
+  /// Only one-time bills. The due day replaces a due date picked for its month, so the dialog shows what applies.
+  Future<void> updateOneOffBill(BillTemplate template, {required String name, required int? dueDay}) async {
+    if (!template.isOneOff) throw NotAOneOffBill(template.id);
+    await _ensureUnpaid(template.id, template.startMonth);
+    await updateTemplate(template, name: name, dueDay: dueDay);
+    await _repository.setDueDate(template.id, template.startMonth, null);
+  }
+
   Future<void> updateTemplate(BillTemplate template, {required String name, required int? dueDay}) async =>
       _repository.updateTemplate(template.id, name: BillTemplate.validateName(name), dueDay: BillTemplate.validateDueDay(dueDay));
 
@@ -64,5 +72,12 @@ final class BillsFacade {
     return paidAt;
   }
 
-  Future<void> setDueDate(int templateId, YearMonth month, CalendarDate? dueDate) => _repository.setDueDate(templateId, month, dueDate);
+  Future<void> setDueDate(int templateId, YearMonth month, CalendarDate? dueDate) async {
+    await _ensureUnpaid(templateId, month);
+    await _repository.setDueDate(templateId, month, dueDate);
+  }
+
+  Future<void> _ensureUnpaid(int templateId, YearMonth month) async {
+    if ((await _repository.entries(month))[templateId]?.paidAt != null) throw BillAlreadyPaid(templateId);
+  }
 }

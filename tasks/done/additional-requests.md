@@ -30,6 +30,11 @@ Every task ends with: "Remember about rules first of all model then write tests 
 | 13 | Section 3.7 (terminal)                         | From–to time range on recurring tasks                                              |
 | 14 | `edit-todo-and-description.md` + section 2.7   | Task descriptions (expandable rows), editing tasks and recurring tasks             |
 | 15 | Section 3.8 (terminal)                         | 10 years back in todo and bills                                                    |
+| 16 | `todo-enhancments.md` + section 2.8            | One-line week range, task reminders (notifications) with presets                   |
+| 17 | Section 3.9 (terminal)                         | Several reminders per task                                                         |
+| 18 | Section 3.10 (terminal)                        | Edit one-time bills                                                                |
+| 19 | Section 3.11 (terminal)                        | Yellow confirmation when editing tasks                                             |
+| 20 | Section 3.12 (terminal)                        | Paid bills and done tasks are read-only                                            |
 
 Section 4 is the reference of how the finished app behaves. Use it to check the result.
 
@@ -111,6 +116,19 @@ Section 4 is the reference of how the finished app behaves. Use it to check the 
 
 ---
 
+### 2.8 `todo-enhancments.md`
+- Week range ("23.11.2026 – 29.11.2026") never wraps: one line, scaled down (`FittedBox`) when it does not fit between the arrows.
+- Reminders on one-time and recurring tasks: one optional preset per task, picked in the task dialog ("Przypomnienie" field with a bell,
+  opens a list; × clears it): W chwili rozpoczęcia, 15 / 30 minut, 1 / 2 godziny, 1 dzień, 1 tydzień wcześniej.
+  Counted from the start time ("Od"); a task without a time counts from 09:00 of its day. Whole-day leads keep the wall-clock time over DST.
+- Stored as TEXT `reminder` (enum name, unknown = none) on `todo_tasks` and `todo_recurring` (migration 11). Rows with a reminder show a small bell.
+- Notification: title = task title, body "Zadanie: poniedziałek, 9 listopada, godz. 07:00" (without a time: no "godz."). None on web.
+  Done tasks / done occurrences are not reminded; archived recurring tasks stop. Every occurrence of a recurring task is reminded.
+- Planning like the bills: 30-day horizon, full re-plan on start, every task change and every new day, one run at a time.
+- The notification scheduler moved to `lib/core/notifications/`; each feature has its own Android channel and id range
+  (bills 0.., tasks 100000..), so re-planning one never cancels the other. iOS keeps 64 pending notifications in total:
+  bills now max 30 (was 60) and tasks max 30 on iOS; Android 250 each (bills was 400).
+
 ## 3. Requests typed in the terminal (not in any task file)
 
 ### 3.1 Stale date and overlapping reminders
@@ -159,6 +177,47 @@ Section 4 is the reference of how the finished app behaves. Use it to check the 
 
 ---
 
+### 3.9 Several reminders per task
+"Please add possibility of adding few reminders like week before, day before and in start for example."
+- A task (one-time or recurring) takes any number of the presets from 2.8; each gives its own notification.
+- The reminder list ticks/unticks presets with checkboxes, then "Zapisz" / "Anuluj" (cancel keeps the previous choice); × clears all.
+  The field lists the chosen ones in preset order: "W chwili rozpoczęcia, 1 dzień wcześniej, 1 tydzień wcześniej" (wraps when long).
+- Storage stays in the `reminder` TEXT column of migration 11 (no new migration): comma-separated names in preset order,
+  e.g. `atStart,day1,week1`; a single name (as stored before) still reads, unknown names are skipped.
+
+### 3.10 Edit one-time bills
+"In Rachunki in ad hoc bill I don't have possibility to edit the bill, please add it."
+- One-time bill rows get a ✎ button (left of the trash) opening the one-time bill dialog prefilled: "Edytuj rachunek jednorazowy",
+  month, name, due day, "Zapisz". Template bills still have no edit/trash on the bills page (they are edited on the templates page).
+- Saving stores the name and due day and clears a due date picked with the calendar button for that month, so the day in the dialog
+  is the one that applies; the payment stays. The dialog prefills the day of the current due date. Reminders re-plan.
+  The facade refuses a non-one-time bill (`NotAOneOffBill`).
+- Follow-up request: "When I edit the bill I don't have yellow notification that I'm trying to edit ad hoc bill."
+  Like template edits, "Zapisz" asks a yellow (warning) yes/no "Czy na pewno zapisać zmiany w rachunku „{name}”?" (old name);
+  "Nie" saves nothing.
+- Follow-up: "When I edit the due date in an ad-hoc bill (the little calendar icon) I can change it without approval."
+  On one-time bills the calendar asks a yellow yes/no after picking: "Czy na pewno zmienić termin rachunku „{name}” na {date}?";
+  "Nie" keeps the old due date. Template bills still change at once (quick monthly use).
+- With the extra button the name and the "jednorazowy" tag share a `Wrap`: the tag moves under the name when the row is narrow.
+
+### 3.11 Confirm task edits
+"Same with todo: when I am editing an existing item I don't have a warning that I'm trying to edit an existing item."
+- Saving an edited one-time task (✎ on the week page) asks a yellow (warning) yes/no "Czy na pewno zapisać zmiany w zadaniu „{name}”?";
+  a recurring task (✎ on the recurring page) "Czy na pewno zapisać zmiany w zadaniu powtarzalnym „{name}”?" (old name). "Nie" saves nothing.
+- Adding a task and ticking done need no confirmation.
+
+### 3.12 Paid bills and done tasks are read-only
+"I am able to edit an already paid bill or an already done todo item. Please block it."
+- A paid bill (that month): the calendar button (template and one-time bills) and the one-time ✎ are disabled (grey, placeholder colour).
+  A done one-time task: ✎ disabled. Unticking makes them editable again. Paying/unpaying, ticking and the trash buttons stay available.
+- Recurring tasks stay editable on the recurring page: a done occurrence is one date, not the whole task. Bill templates stay editable
+  on the templates page (they shape future months; paid months keep their stored entries).
+- The facade enforces it too: `setDueDate` / `updateOneOffBill` throw `BillAlreadyPaid`, `updateTask` throws `TaskAlreadyDone`.
+- A disabled button inside a tappable row swallows the tap (`swallowTapsWhen`, `lib/core/widgets/tap_guard.dart`),
+  otherwise the tap would fall through and untick the row.
+
+---
+
 ## 4. Reference: the finished app
 
 ### Storage (SQLite migrations, in order)
@@ -173,18 +232,19 @@ Section 4 is the reference of how the finished app behaves. Use it to check the 
 8. `todo_tasks.end_time`
 9. `todo_recurring.end_time`
 10. `todo_tasks.description`, `todo_recurring.description`
+11. `todo_tasks.reminder`, `todo_recurring.reminder` – comma-separated reminder names (3.9)
 
 Formats: months `yyyymm` INTEGER, dates UTC-midnight epoch ms, times minute of the day, booleans 0/1, payment moment UTC epoch ms.
 
 ### Limits
 Bill name 60 chars; task title 80 chars; task description 500 chars; due day 1..31; weekday 1 (Mon)..7 (Sun).
+Pending notifications: bills 30 iOS / 250 Android, tasks 30 iOS / 250 Android.
 
 ### Shared widgets (`lib/core/widgets/`)
 `AppPage`, `AppPageHeader`, `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`, `AppTag`.
-Icons (PrimeIcons, generated from npm `@primeicons/core`): arrow-left, bullseye, calendar, check, chevron-down/left/right/up, clock, cog, list-check,
+Icons (PrimeIcons, generated from npm `@primeicons/core`): arrow-left, bell, bullseye, calendar, check, chevron-down/left/right/up, clock, cog, list-check,
 pencil, plus, receipt, shopping-cart, times, trash.
 
 ### Not built (open)
 - Zakupy (Shopping) page: title only.
-- Todo: no notifications, tasks cannot be moved to another day, recurring = weekly on one weekday only.
-- Editing has no confirmation in Todo (bill templates have one).
+- Todo: tasks cannot be moved to another day, recurring = weekly on one weekday only.

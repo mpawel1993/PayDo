@@ -1,7 +1,7 @@
 import '../../../core/time/year_month.dart';
 import '../domain/bills_repository.dart';
 import '../domain/due_bills.dart';
-import '../domain/reminders/notification_scheduler.dart';
+import '../../../core/notifications/notification_scheduler.dart';
 import '../domain/reminders/reminder_planner.dart';
 
 abstract interface class ReminderMessages {

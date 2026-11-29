@@ -141,6 +141,55 @@ void main() {
     });
   });
 
+  group('updateOneOffBill()', () {
+    test('stores the name and due day; the day replaces a picked due date of its month', () async {
+      final t = await facade.addOneOffBill('Repair', BillCategory.personal, nov, dueDay: 10);
+      await facade.setDueDate(t.id, nov, CalendarDate(2026, 11, 25));
+
+      await facade.updateOneOffBill(t, name: ' Car repair ', dueDay: 15);
+
+      final templates = await facade.templates();
+      expect((templates.single.name, templates.single.dueDay, templates.single.isOneOff), ('Car repair', 15, true));
+      expect((await facade.monthBills(nov, templates)).bills.single.dueDate, CalendarDate(2026, 11, 15));
+    });
+
+    test('validates like adding and refuses a template', () async {
+      final t = await facade.addOneOffBill('Repair', BillCategory.personal, nov);
+      await expectLater(facade.updateOneOffBill(t, name: ' ', dueDay: null), throwsA(isA<EmptyBillName>()));
+      await expectLater(facade.updateOneOffBill(t, name: 'Repair', dueDay: 32), throwsA(isA<InvalidDueDay>()));
+      final rent = await facade.addTemplate('Rent', BillCategory.personal);
+      await expectLater(facade.updateOneOffBill(rent, name: 'X', dueDay: null), throwsA(isA<NotAOneOffBill>()));
+      expect((await facade.templates()).map((t) => t.name), ['Repair', 'Rent']);
+    });
+  });
+
+  group('paid bills are read-only', () {
+    test('updateOneOffBill() and setDueDate() refuse a paid bill without writing; unpaid it is editable again', () async {
+      final repair = await facade.addOneOffBill('Repair', BillCategory.personal, nov, dueDay: 10);
+      await facade.setPaid(repair.id, nov, paid: true);
+
+      await expectLater(facade.updateOneOffBill(repair, name: 'Other', dueDay: 20), throwsA(isA<BillAlreadyPaid>()));
+      await expectLater(facade.setDueDate(repair.id, nov, CalendarDate(2026, 11, 20)), throwsA(isA<BillAlreadyPaid>()));
+      final templates = await facade.templates();
+      expect((templates.single.name, templates.single.dueDay), ('Repair', 10));
+      expect((await facade.monthBills(nov, templates)).bills.single.dueDate, CalendarDate(2026, 11, 10));
+
+      await facade.setPaid(repair.id, nov, paid: false);
+      await facade.setDueDate(repair.id, nov, CalendarDate(2026, 11, 20));
+      await facade.updateOneOffBill(repair, name: 'Other', dueDay: 20);
+      expect((await facade.templates()).single.name, 'Other');
+    });
+
+    test('a template paid in one month keeps its due date editable in the other months', () async {
+      final rent = await facade.addTemplate('Rent', BillCategory.personal);
+      await facade.setPaid(rent.id, nov, paid: true);
+
+      await expectLater(facade.setDueDate(rent.id, nov, CalendarDate(2026, 11, 20)), throwsA(isA<BillAlreadyPaid>()));
+      await facade.setDueDate(rent.id, dec, CalendarDate(2026, 12, 20));
+      expect((await facade.monthBills(dec, await facade.templates())).bills.single.dueDate, CalendarDate(2026, 12, 20));
+    });
+  });
+
   group('monthBills(), setPaid() and setDueDate()', () {
     test('lists the month bills with their entries', () async {
       final rent = await facade.addTemplate('Rent', BillCategory.personal);

@@ -3,16 +3,23 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../../domain/reminders/notification_scheduler.dart';
+import 'notification_scheduler.dart';
 
 /// ADAPTER: flutter_local_notifications -> NotificationScheduler.
+/// One instance per feature channel; it owns the plugin ids [idBase]..[idBase] + [idRange) and leaves the other channels alone.
 final class LocalNotificationScheduler implements NotificationScheduler {
-  LocalNotificationScheduler({required this.channelName, FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  LocalNotificationScheduler({
+    required this.channelId,
+    required this.channelName,
+    required this.idBase,
+    FlutterLocalNotificationsPlugin? plugin,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
-  static const channelId = 'bill_reminders';
+  static const idRange = 100000;
 
+  final String channelId;
   final String channelName;
+  final int idBase;
   final FlutterLocalNotificationsPlugin _plugin;
   static Future<void>? _initialization;
 
@@ -40,14 +47,23 @@ final class LocalNotificationScheduler implements NotificationScheduler {
   @override
   Future<void> replaceAll(List<ScheduledNotification> notifications) async {
     await _initialize();
-    await _plugin.cancelAll();
+    bool owned(int? id) => id != null && id >= idBase && id < idBase + idRange;
+    final ids = {
+      for (final p in await _plugin.pendingNotificationRequests())
+        if (owned(p.id)) p.id,
+      for (final a in await _plugin.getActiveNotifications())
+        if (owned(a.id)) a.id!,
+    };
+    for (final id in ids) {
+      await _plugin.cancel(id: id);
+    }
     final details = NotificationDetails(
       android: AndroidNotificationDetails(channelId, channelName, importance: Importance.high, priority: Priority.high),
       iOS: const DarwinNotificationDetails(),
     );
     for (final n in notifications) {
       await _plugin.zonedSchedule(
-        id: n.id,
+        id: idBase + n.id,
         title: n.title,
         body: n.body,
         scheduledDate: tz.TZDateTime.from(n.at, tz.local),

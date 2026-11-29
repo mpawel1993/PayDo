@@ -7,6 +7,7 @@ import 'package:paydo/core/db/migrations.dart';
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/data/sqlite_todo_repository.dart';
 import 'package:paydo/features/todo/domain/recurring_task.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_task.dart';
 
@@ -190,5 +191,37 @@ void main() {
     expect((await repo.recurringTasks()).single.description, isNull);
     await repo.updateTask(1, title: 'Coffee', description: 'beans');
     expect((await repo.tasksBetween(mon, mon)).single.description, 'beans');
+  });
+
+  test('insert and update store an optional reminder on tasks and recurring tasks', () async {
+    final coffee = await repository.insertTask(title: 'Coffee', date: mon, reminders: {TaskReminder.hour1});
+    final gym = await repository.insertRecurring(title: 'Gym', weekday: 1, reminders: {TaskReminder.day1}, startDate: mon);
+    expect((await repository.tasksBetween(mon, mon)).single, coffee);
+    expect(coffee.reminders, {TaskReminder.hour1});
+    expect((await repository.recurringTasks()).single, gym);
+    expect(gym.reminders, {TaskReminder.day1});
+
+    await repository.updateTask(coffee.id, title: 'Coffee', reminders: {TaskReminder.week1, TaskReminder.day1, TaskReminder.atStart});
+    await repository.updateRecurring(gym.id, title: 'Gym');
+    expect((await repository.tasksBetween(mon, mon)).single.reminders, {TaskReminder.atStart, TaskReminder.day1, TaskReminder.week1});
+    expect((await repository.recurringTasks()).single.reminders, isEmpty);
+  });
+
+  test('migration 11 gives existing tasks and recurring tasks no reminder', () async {
+    final dir = await Directory.systemTemp.createTemp('paydo_todo_migration11');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = p.join(dir.path, 'todo.db');
+
+    final v10 = await openTestDatabase(path: path, migrations: appMigrations.sublist(0, 10));
+    await v10.db.insert('todo_tasks', {'id': 1, 'title': 'Coffee', 'date': mon.toUtcMillis(), 'created_at': 0});
+    await v10.db.insert('todo_recurring', {'id': 2, 'title': 'Gym', 'weekday': 1, 'start_date': mon.toUtcMillis(), 'created_at': 0});
+    await v10.close();
+
+    final v11 = await openTestDatabase(path: path);
+    addTearDown(v11.close);
+    final repo = SqliteTodoRepository(v11, now: () => now);
+
+    expect((await repo.tasksBetween(mon, mon)).single.reminders, isEmpty);
+    expect((await repo.recurringTasks()).single.reminders, isEmpty);
   });
 }

@@ -535,6 +535,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the description of {name}'**
   String todoShowDescription(String name);
+
+  /// Task dialog: placeholder of the optional reminder button
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get todoReminderHint;
+
+  /// Task dialog: title of the reminder choice dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get todoReminderPickerTitle;
+
+  /// Task dialog: button clearing the reminder (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get todoClearReminder;
+
+  /// Reminder option: when the task starts (09:00 without a time)
+  ///
+  /// In en, this message translates to:
+  /// **'At the start'**
+  String get todoReminderAtStart;
+
+  /// Reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes before'**
+  String get todoReminderMinutes15;
+
+  /// Reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'30 minutes before'**
+  String get todoReminderMinutes30;
+
+  /// Reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get todoReminderHour1;
+
+  /// Reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours before'**
+  String get todoReminderHours2;
+
+  /// Reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get todoReminderDay1;
+
+  /// Reminder option
+  ///
+  /// In en, this message translates to:
+  /// **'1 week before'**
+  String get todoReminderWeek1;
+
+  /// Todo: bell icon of a task with a reminder (accessibility label)
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {when}'**
+  String todoReminderSet(String when);
+
+  /// Task reminder notification body; the title is the task title
+  ///
+  /// In en, this message translates to:
+  /// **'Task: {date} at {time}'**
+  String todoReminderBody(DateTime date, DateTime time);
+
+  /// Reminder notification body of a task without a time
+  ///
+  /// In en, this message translates to:
+  /// **'Task: {date}'**
+  String todoReminderBodyAllDay(DateTime date);
+
+  /// Android notification channel name for task reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Task reminders'**
+  String get todoReminderChannelName;
+
+  /// Bills page: title of the dialog editing a one-time bill
+  ///
+  /// In en, this message translates to:
+  /// **'Edit one-time bill'**
+  String get billEditOneOffTitle;
+
+  /// Confirmation before saving one-time bill changes
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to save changes to the bill “{name}”?'**
+  String confirmEditBill(String name);
+
+  /// Confirmation before changing the due date of a one-time bill with the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to change the due date of “{name}” to {date}?'**
+  String confirmChangeBillDueDate(String name, DateTime date);
+
+  /// Confirmation before saving task changes
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to save changes to the task “{name}”?'**
+  String confirmEditTask(String name);
+
+  /// Confirmation before saving recurring task changes
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to save changes to the recurring task “{name}”?'**
+  String confirmEditRecurring(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

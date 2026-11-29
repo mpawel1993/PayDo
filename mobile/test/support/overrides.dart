@@ -16,6 +16,9 @@ List<Override> billsOverrides(InMemoryBillsRepository repository, {RecordingNoti
   notificationSchedulerProvider.overrideWithValue(scheduler ?? RecordingNotificationScheduler()),
 ];
 
-List<Override> todoOverrides(InMemoryTodoRepository repository) => [todoRepositoryProvider.overrideWith((ref) => repository)];
+List<Override> todoOverrides(InMemoryTodoRepository repository, {RecordingNotificationScheduler? scheduler}) => [
+  todoRepositoryProvider.overrideWith((ref) => repository),
+  todoNotificationSchedulerProvider.overrideWithValue(scheduler ?? RecordingNotificationScheduler()),
+];
 
 Override clockOverride(DateTime now) => clockState.overrideWithValue(() => now);

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/core/testing/test_ids.dart';
+import 'package:paydo/core/theme/app_colors.dart';
 import 'package:paydo/core/time/calendar_date.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/presentation/recurring_tasks_page.dart';
 
@@ -20,6 +22,12 @@ Future<void> _tap(WidgetTester tester, String id) async {
   await tester.pumpAndSettle();
   await tester.tap(byId(id));
   await tester.pumpAndSettle();
+}
+
+Color? _yesColor(WidgetTester tester) {
+  final finder = find.descendant(of: byId(TestIds.confirmDialogYes), matching: find.byType(FilledButton));
+  final style = tester.widget<FilledButton>(finder).style ?? FilledButtonTheme.of(tester.element(finder)).style!;
+  return style.backgroundColor!.resolve({});
 }
 
 String _fieldText(WidgetTester tester, String id) =>
@@ -74,6 +82,26 @@ void main() {
     expect(byId(TestIds.todoRecurringEmpty(monday)), findsNothing);
   });
 
+  testWidgets('a recurring task takes a reminder too, shown as a bell and prefilled when editing', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoRecurringAdd(monday));
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Siłownia');
+    await _tap(tester, TestIds.todoTaskDialogReminder);
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.minutes30.name));
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.day1.name));
+    await _tap(tester, TestIds.todoReminderDialogSave);
+    await _tap(tester, TestIds.todoTaskDialogSave);
+
+    final gym = repository.storedRecurring.single;
+    expect(gym.reminders, {TaskReminder.minutes30, TaskReminder.day1});
+    expect(byId(TestIds.todoRecurringRowReminderIcon(gym.id)), findsOneWidget);
+
+    await _tap(tester, TestIds.todoRecurringRowEdit(gym.id));
+    expect(textOf(tester, TestIds.todoTaskDialogReminder), '30 minut wcześniej, 1 dzień wcześniej');
+  });
+
   testWidgets('the pencil edits a recurring task in a prefilled dialog', (tester) async {
     final gym = RecurringTaskBuilder()
         .withId(1)
@@ -96,11 +124,29 @@ void main() {
     await tester.enterText(byId(TestIds.todoTaskDialogName), 'Bieganie');
     await tester.enterText(byId(TestIds.todoTaskDialogDescription), '');
     await _tap(tester, TestIds.todoTaskDialogSave);
+    expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w zadaniu powtarzalnym „Siłownia”?');
+    expect(_yesColor(tester), AppColors.yellow400);
+    expect(repository.storedRecurring.single, gym, reason: 'nothing saved before Yes');
+    await _tap(tester, TestIds.confirmDialogYes);
 
     final edited = repository.storedRecurring.single;
     expect((edited.title, edited.time, edited.description), ('Bieganie', TaskTime(18, 0), null));
     expect(textOf(tester, TestIds.todoRecurringRowName(1)), 'Bieganie');
     expect(byId(TestIds.todoRecurringRowDescription(1)), findsNothing);
+  });
+
+  testWidgets('No in the edit confirmation keeps the recurring task unchanged', (tester) async {
+    final gym = RecurringTaskBuilder().withId(1).withTitle('Siłownia').startingOn(CalendarDate(2026, 11, 2)).build();
+    final repository = InMemoryTodoRepository(recurring: [gym]);
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoRecurringRowEdit(1));
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Bieganie');
+    await _tap(tester, TestIds.todoTaskDialogSave);
+    await _tap(tester, TestIds.confirmDialogNo);
+
+    expect(repository.storedRecurring, [gym]);
+    expect(textOf(tester, TestIds.todoRecurringRowName(1)), 'Siłownia');
   });
 
   testWidgets('deletes a recurring task after confirming; archived ones are not listed', (tester) async {

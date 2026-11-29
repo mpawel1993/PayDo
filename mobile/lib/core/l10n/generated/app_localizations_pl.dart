@@ -280,4 +280,86 @@ class AppLocalizationsPl extends AppLocalizations {
   String todoShowDescription(String name) {
     return 'Pokaż opis: $name';
   }
+
+  @override
+  String get todoReminderHint => 'Przypomnienie';
+
+  @override
+  String get todoReminderPickerTitle => 'Przypomnij mi';
+
+  @override
+  String get todoClearReminder => 'Bez przypomnienia';
+
+  @override
+  String get todoReminderAtStart => 'W chwili rozpoczęcia';
+
+  @override
+  String get todoReminderMinutes15 => '15 minut wcześniej';
+
+  @override
+  String get todoReminderMinutes30 => '30 minut wcześniej';
+
+  @override
+  String get todoReminderHour1 => '1 godzinę wcześniej';
+
+  @override
+  String get todoReminderHours2 => '2 godziny wcześniej';
+
+  @override
+  String get todoReminderDay1 => '1 dzień wcześniej';
+
+  @override
+  String get todoReminderWeek1 => '1 tydzień wcześniej';
+
+  @override
+  String todoReminderSet(String when) {
+    return 'Przypomnienie: $when';
+  }
+
+  @override
+  String todoReminderBody(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(localeName);
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat.Hm(localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Zadanie: $dateString, godz. $timeString';
+  }
+
+  @override
+  String todoReminderBodyAllDay(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zadanie: $dateString';
+  }
+
+  @override
+  String get todoReminderChannelName => 'Przypomnienia o zadaniach';
+
+  @override
+  String get billEditOneOffTitle => 'Edytuj rachunek jednorazowy';
+
+  @override
+  String confirmEditBill(String name) {
+    return 'Czy na pewno zapisać zmiany w rachunku „$name”?';
+  }
+
+  @override
+  String confirmChangeBillDueDate(String name, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Czy na pewno zmienić termin rachunku „$name” na $dateString?';
+  }
+
+  @override
+  String confirmEditTask(String name) {
+    return 'Czy na pewno zapisać zmiany w zadaniu „$name”?';
+  }
+
+  @override
+  String confirmEditRecurring(String name) {
+    return 'Czy na pewno zapisać zmiany w zadaniu powtarzalnym „$name”?';
+  }
 }

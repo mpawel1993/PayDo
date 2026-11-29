@@ -13,6 +13,7 @@ import '../../../core/widgets/app_confirm_dialog.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/app_tag.dart';
+import '../../../core/widgets/tap_guard.dart';
 import '../application/todo_state.dart';
 import '../domain/todo_item.dart';
 import '../domain/week.dart';
@@ -64,7 +65,7 @@ class _DayCard extends ConsumerWidget {
     if (task != null) {
       await ref
           .read(weekPlanState(week).notifier)
-          .addTask(date, task.title, time: task.time, endTime: task.endTime, description: task.description);
+          .addTask(date, task.title, time: task.time, endTime: task.endTime, description: task.description, reminders: task.reminders);
     }
   }
 
@@ -123,11 +124,26 @@ class _TodoRowState extends ConsumerState<_TodoRow> {
         title: l10n.todoEditTaskTitle,
         subtitle: fullDayTitle(context, task.date),
         saveLabel: l10n.save,
-        initial: (title: task.title, time: task.time, endTime: task.endTime, description: task.description),
+        initial: (title: task.title, time: task.time, endTime: task.endTime, description: task.description, reminders: task.reminders),
       ),
     );
-    if (draft != null) {
-      await _plan.editTask(item, title: draft.title, time: draft.time, endTime: draft.endTime, description: draft.description);
+    if (draft == null || !mounted) return;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      message: l10n.confirmEditTask(task.title),
+      confirmLabel: l10n.yes,
+      cancelLabel: l10n.no,
+      severity: ConfirmSeverity.warning,
+    );
+    if (confirmed) {
+      await _plan.editTask(
+        item,
+        title: draft.title,
+        time: draft.time,
+        endTime: draft.endTime,
+        description: draft.description,
+        reminders: draft.reminders,
+      );
     }
   }
 
@@ -194,6 +210,11 @@ class _TodoRowState extends ConsumerState<_TodoRow> {
                             color: AppColors.textMuted,
                             size: 14,
                           ).testId(TestIds.todoItemExpandIcon(day, key)),
+                        if (item.reminders case final reminders when reminders.isNotEmpty)
+                          Semantics(
+                            label: l10n.todoReminderSet(remindersLabel(context, reminders)),
+                            child: const AppIcon(PrimeIcon.bell, color: AppColors.textMuted, size: 14),
+                          ).testId(TestIds.todoItemReminderIcon(day, key)),
                         if (item is RecurringItem)
                           AppTag(id: TestIds.todoItemWeeklyTag(day, key), label: l10n.todoWeeklyTag, color: AppColors.info),
                       ],
@@ -219,10 +240,14 @@ class _TodoRowState extends ConsumerState<_TodoRow> {
                   label: l10n.todoEdit(item.title),
                   button: true,
                   child: TextButton(
-                    onPressed: () => _edit(oneOff),
-                    child: const AppIcon(PrimeIcon.pencil, color: AppColors.primary).testId(TestIds.todoItemEditIcon(day, key)),
+                    // A done task is read-only until it is unticked.
+                    onPressed: item.done ? null : () => _edit(oneOff),
+                    child: AppIcon(
+                      PrimeIcon.pencil,
+                      color: item.done ? AppColors.placeholder : AppColors.primary,
+                    ).testId(TestIds.todoItemEditIcon(day, key)),
                   ),
-                ).testId(TestIds.todoItemEdit(day, key)),
+                ).swallowTapsWhen(item.done).testId(TestIds.todoItemEdit(day, key)),
                 Semantics(
                   label: l10n.todoDelete(item.title),
                   button: true,

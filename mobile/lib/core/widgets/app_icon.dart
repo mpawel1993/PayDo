@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 enum PrimeIcon {
   arrowLeft,
+  bell,
   bullseye,
   calendar,
   check,

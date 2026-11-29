@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:paydo/core/notifications/notification_scheduler.dart';
 import 'package:paydo/core/state/clock_state.dart';
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/application/todo_state.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_item.dart';
 import 'package:paydo/features/todo/domain/todo_window.dart';
@@ -10,7 +13,9 @@ import 'package:paydo/features/todo/domain/week.dart';
 
 import '../../../support/builders/recurring_task_builder.dart';
 import '../../../support/builders/todo_task_builder.dart';
+import '../../../support/fakes/in_memory_settings_repository.dart';
 import '../../../support/fakes/in_memory_todo_repository.dart';
+import '../../../support/fakes/recording_notification_scheduler.dart';
 import '../../../support/overrides.dart';
 
 final _now = DateTime(2026, 11, 6, 10);
@@ -22,6 +27,8 @@ ProviderContainer _container([InMemoryTodoRepository? repository]) =>
     ProviderContainer.test(overrides: [...todoOverrides(repository ?? InMemoryTodoRepository()), clockOverride(_now)]);
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   group('week atoms', () {
     test('the current week and the window follow today', () {
       final c = _container();
@@ -180,6 +187,46 @@ void main() {
       expect(repository.storedRecurring.single.isArchived, isTrue);
       expect(c.read(activeRecurringTasksState).value, isEmpty);
       expect((await c.read(weekPlanState(_week).future)).itemsOn(_mon).single.done, isTrue, reason: 'done history stays');
+    });
+  });
+
+  group('todoReminderSyncState', () {
+    test('plans reminders on start and re-plans after every change', () async {
+      final scheduler = RecordingNotificationScheduler();
+      final repository = InMemoryTodoRepository();
+      final c = ProviderContainer.test(
+        overrides: [
+          ...todoOverrides(repository, scheduler: scheduler),
+          ...settingsOverrides(InMemorySettingsRepository()),
+          clockOverride(_now),
+        ],
+      );
+      c.listen(todoReminderSyncState, (_, _) {});
+      await c.read(todoReminderSyncState.future);
+      expect(scheduler.scheduled, isEmpty);
+      final sat = CalendarDate(2026, 11, 7);
+      final plan = c.read(weekPlanState(_week).notifier);
+      await c.read(weekPlanState(_week).future);
+
+      await plan.addTask(sat, 'Kawa', time: TaskTime(8, 0), reminders: {TaskReminder.hour1});
+      await c.read(todoReminderSyncState.future);
+      expect(scheduler.scheduled, [
+        ScheduledNotification(id: 0, at: DateTime(2026, 11, 7, 7), title: 'Kawa', body: 'Zadanie: sobota, 7 listopada, godz. 08:00'),
+      ]);
+
+      final item = (await c.read(weekPlanState(_week).future)).itemsOn(sat).single as OneOffItem;
+      await plan.editTask(item, title: 'Kawa', time: TaskTime(8, 0), reminders: {TaskReminder.hours2, TaskReminder.atStart});
+      await c.read(todoReminderSyncState.future);
+      expect(scheduler.scheduled.map((n) => n.at), [DateTime(2026, 11, 7, 6), DateTime(2026, 11, 7, 8)]);
+
+      await plan.toggle((await c.read(weekPlanState(_week).future)).itemsOn(sat).single);
+      await c.read(todoReminderSyncState.future);
+      expect(scheduler.scheduled, isEmpty, reason: 'done tasks are not reminded');
+
+      await c.read(recurringTasksState.notifier).add('Siłownia', DateTime.sunday, time: TaskTime(18, 0), reminders: {TaskReminder.atStart});
+      await c.read(todoReminderSyncState.future);
+      expect(scheduler.scheduled.first.at, DateTime(2026, 11, 8, 18));
+      expect(repository.storedRecurring.single.reminders, {TaskReminder.atStart});
     });
   });
 }

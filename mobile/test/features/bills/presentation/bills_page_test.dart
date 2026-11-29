@@ -35,6 +35,15 @@ Future<void> _pump(WidgetTester tester, {InMemoryBillsRepository? bills, Locale 
 bool _checked(WidgetTester tester, YearMonth month, int id) =>
     tester.widget<AppCheckbox>(find.ancestor(of: byId(TestIds.billsRowCheckbox(month.key, id)), matching: find.byType(AppCheckbox))).value;
 
+bool _enabled(WidgetTester tester, String id) =>
+    tester.widget<TextButton>(find.descendant(of: byId(id), matching: find.byType(TextButton))).onPressed != null;
+
+Color? _yesColor(WidgetTester tester) {
+  final finder = find.descendant(of: byId(TestIds.confirmDialogYes), matching: find.byType(FilledButton));
+  final style = tester.widget<FilledButton>(finder).style ?? FilledButtonTheme.of(tester.element(finder)).style!;
+  return style.backgroundColor!.resolve({});
+}
+
 Color? _borderColor(WidgetTester tester, YearMonth month, int id) {
   final row = tester.widget<Container>(find.descendant(of: byId(TestIds.billsRow(month.key, id)), matching: find.byType(Container)).first);
   return ((row.decoration! as BoxDecoration).border! as Border).top.color;
@@ -202,9 +211,102 @@ void main() {
     expect(byId(TestIds.billsRowOneOffTag(_nov.key, 1)), findsNothing);
   });
 
-  testWidgets('template bills have no delete button', (tester) async {
+  testWidgets('template bills have no delete or edit button', (tester) async {
     await _pump(tester);
     expect(byId(TestIds.billsRowDelete(_nov.key, 1)), findsNothing);
+    expect(byId(TestIds.billsRowEdit(_nov.key, 1)), findsNothing);
+  });
+
+  testWidgets('the pencil edits a one-time bill in a prefilled dialog after a yellow confirmation', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).withDueDay(10).build();
+    final repository = InMemoryBillsRepository(templates: [once]);
+    await _pump(tester, bills: repository);
+    expect(byId(TestIds.billsRowEditIcon(_nov.key, 3)), findsOneWidget);
+
+    await tester.tap(byId(TestIds.billsRowEdit(_nov.key, 3)));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.billsAddDialogTitle), 'Edytuj rachunek jednorazowy');
+    expect(textOf(tester, TestIds.billsAddDialogMonth), 'Listopad 2026');
+    expect(
+      tester.widget<TextField>(find.descendant(of: byId(TestIds.billsAddDialogName), matching: find.byType(TextField))).controller!.text,
+      'Naprawa',
+    );
+    expect(textOf(tester, TestIds.billsAddDialogDueDay), '10');
+    expect(textOf(tester, TestIds.billsAddDialogSave), 'Zapisz');
+
+    await tester.enterText(byId(TestIds.billsAddDialogName), 'Naprawa auta');
+    await pickDay(tester, TestIds.billsAddDialogDueDay, 20);
+    await tester.tap(byId(TestIds.billsAddDialogSave));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w rachunku „Naprawa”?');
+    expect(_yesColor(tester), AppColors.yellow400);
+    expect(repository.storedTemplates, [once], reason: 'nothing saved before Yes');
+    await tester.tap(byId(TestIds.confirmDialogYes));
+    await tester.pumpAndSettle();
+
+    expect(byId(TestIds.billsAddDialog), findsNothing);
+    final stored = repository.storedTemplates.single;
+    expect((stored.name, stored.dueDay, stored.isOneOff), ('Naprawa auta', 20, true));
+    expect(textOf(tester, TestIds.billsRowName(_nov.key, 3)), 'Naprawa auta');
+    expect(textOf(tester, TestIds.billsRowDetails(_nov.key, 3)), 'Termin: 20.11.2026');
+  });
+
+  testWidgets('a paid bill is read-only: calendar and pencil are disabled until it is unticked', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).build();
+    final paid = BillEntry(paidAt: DateTime.utc(2026, 11, 5));
+    final repository = InMemoryBillsRepository(
+      templates: [..._repository().storedTemplates, once],
+      entries: {(1, _nov): paid, (3, _nov): paid},
+    );
+    await _pump(tester, bills: repository);
+
+    for (final id in [TestIds.billsRowDueDate(_nov.key, 1), TestIds.billsRowDueDate(_nov.key, 3), TestIds.billsRowEdit(_nov.key, 3)]) {
+      expect(_enabled(tester, id), isFalse, reason: id);
+    }
+    expect(_enabled(tester, TestIds.billsRowDueDate(_nov.key, 2)), isTrue, reason: 'unpaid ZUS');
+    for (final id in [TestIds.billsRowEdit(_nov.key, 3), TestIds.billsRowDueDate(_nov.key, 3)]) {
+      await tester.tap(byId(id));
+      await tester.pumpAndSettle();
+      expect(byId(TestIds.billsAddDialog), findsNothing);
+      expect(_checked(tester, _nov, 3), isTrue, reason: 'a tap on disabled $id does not reach the row');
+    }
+
+    await tester.tap(byId(TestIds.billsRowCheckbox(_nov.key, 3)));
+    await tester.pumpAndSettle();
+    expect(_enabled(tester, TestIds.billsRowEdit(_nov.key, 3)), isTrue);
+    expect(_enabled(tester, TestIds.billsRowDueDate(_nov.key, 3)), isTrue);
+  });
+
+  testWidgets('No in the confirmation keeps the one-time bill unchanged', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).build();
+    final repository = InMemoryBillsRepository(templates: [once]);
+    await _pump(tester, bills: repository);
+
+    await tester.tap(byId(TestIds.billsRowEdit(_nov.key, 3)));
+    await tester.pumpAndSettle();
+    await tester.enterText(byId(TestIds.billsAddDialogName), 'Inna');
+    await tester.tap(byId(TestIds.billsAddDialogSave));
+    await tester.pumpAndSettle();
+    await tester.tap(byId(TestIds.confirmDialogNo));
+    await tester.pumpAndSettle();
+
+    expect(byId(TestIds.confirmDialog), findsNothing);
+    expect(repository.storedTemplates, [once]);
+    expect(textOf(tester, TestIds.billsRowName(_nov.key, 3)), 'Naprawa');
+  });
+
+  testWidgets('cancelling the edit changes nothing', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).build();
+    final repository = InMemoryBillsRepository(templates: [once]);
+    await _pump(tester, bills: repository);
+
+    await tester.tap(byId(TestIds.billsRowEdit(_nov.key, 3)));
+    await tester.pumpAndSettle();
+    await tester.enterText(byId(TestIds.billsAddDialogName), 'Inna');
+    await tester.tap(byId(TestIds.billsAddDialogCancel));
+    await tester.pumpAndSettle();
+
+    expect(repository.storedTemplates, [once]);
   });
 
   testWidgets('cancelling the one-time bill dialog adds nothing', (tester) async {
@@ -374,5 +476,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.entryOf(1, _nov).dueDate, CalendarDate(2026, 11, 20));
+  });
+
+  testWidgets('changing the due date of a one-time bill asks a yellow yes/no; a template bill does not', (tester) async {
+    final once = BillTemplateBuilder().withId(3).withName('Naprawa').oneOffIn(_nov).withDueDay(10).build();
+    final repository = InMemoryBillsRepository(templates: [..._repository().storedTemplates, once]);
+    await _pump(tester, bills: repository);
+
+    Future<void> pick(int id, String day) async {
+      await tester.ensureVisible(byId(TestIds.billsRowDueDate(_nov.key, id)));
+      await tester.tap(byId(TestIds.billsRowDueDate(_nov.key, id)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(day));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    await pick(3, '20');
+    expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zmienić termin rachunku „Naprawa” na 20.11.2026?');
+    expect(_yesColor(tester), AppColors.yellow400);
+    await tester.tap(byId(TestIds.confirmDialogNo));
+    await tester.pumpAndSettle();
+    expect(repository.entryOf(3, _nov).dueDate, isNull, reason: 'No keeps the due day');
+    expect(textOf(tester, TestIds.billsRowDetails(_nov.key, 3)), 'Termin: 10.11.2026');
+
+    await pick(3, '20');
+    await tester.tap(byId(TestIds.confirmDialogYes));
+    await tester.pumpAndSettle();
+    expect(repository.entryOf(3, _nov).dueDate, CalendarDate(2026, 11, 20));
+    expect(textOf(tester, TestIds.billsRowDetails(_nov.key, 3)), 'Termin: 20.11.2026');
+
+    await pick(1, '15');
+    expect(byId(TestIds.confirmDialog), findsNothing);
+    expect(repository.entryOf(1, _nov).dueDate, CalendarDate(2026, 11, 15));
   });
 }

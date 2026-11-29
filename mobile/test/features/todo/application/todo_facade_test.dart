@@ -3,6 +3,7 @@ import 'package:paydo/core/db/app_database.dart';
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/application/todo_facade.dart';
 import 'package:paydo/features/todo/data/sqlite_todo_repository.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_error.dart';
 import 'package:paydo/features/todo/domain/todo_item.dart';
@@ -76,6 +77,28 @@ void main() {
       expect((await repository.tasksBetween(mon, mon)).single.title, 'Car wash');
     });
 
+    test('addTask() and updateTask() store the reminder; an update without one removes it', () async {
+      final task = await facade.addTask('Car', mon, reminders: {TaskReminder.hour1});
+      expect(task.reminders, {TaskReminder.hour1});
+
+      expect((await facade.updateTask(task, title: 'Car', reminders: {TaskReminder.day1})).reminders, {TaskReminder.day1});
+      expect((await repository.tasksBetween(mon, mon)).single.reminders, {TaskReminder.day1});
+      expect((await facade.updateTask(task, title: 'Car')).reminders, isEmpty);
+      expect((await repository.tasksBetween(mon, mon)).single.reminders, isEmpty);
+    });
+
+    test('updateTask() refuses a done task without writing; not done it is editable again', () async {
+      final task = await facade.addTask('Car', mon);
+      await facade.setDone(OneOffItem(task), done: true);
+      final done = (await repository.tasksBetween(mon, mon)).single;
+
+      await expectLater(facade.updateTask(done, title: 'Bike'), throwsA(isA<TaskAlreadyDone>()));
+      expect((await repository.tasksBetween(mon, mon)).single.title, 'Car');
+
+      await facade.setDone(OneOffItem(done), done: false);
+      expect((await facade.updateTask(done.withDone(false), title: 'Bike')).title, 'Bike');
+    });
+
     test('setDone() and deleteTask() on a one-time task', () async {
       final task = await facade.addTask('Car', mon);
 
@@ -121,6 +144,14 @@ void main() {
       expect((recurring.single.title, recurring.single.time, recurring.single.description), ('Run', TaskTime(7, 0), null));
       expect((await facade.weekPlan(week.addWeeks(3), recurring)).itemsOn(mon.addDays(21)).single.title, 'Run');
       await expectLater(facade.updateRecurring(gym, title: ''), throwsA(isA<EmptyTodoTitle>()));
+    });
+
+    test('addRecurring() and updateRecurring() store the reminder', () async {
+      final gym = await facade.addRecurring('Gym', DateTime.monday, reminders: {TaskReminder.minutes30});
+      expect(gym.reminders, {TaskReminder.minutes30});
+
+      await facade.updateRecurring(gym, title: 'Gym', reminders: {TaskReminder.week1, TaskReminder.atStart});
+      expect((await facade.recurringTasks()).single.reminders, {TaskReminder.week1, TaskReminder.atStart});
     });
 
     test('addRecurring() validates the title and the weekday', () async {

@@ -42,6 +42,8 @@ abstract final class TestIds {
   static const billsAddDialogDueDay = 'bills.add_dialog.due_day';
   static String billsRowOneOffTag(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.one_off_tag';
   static String billsRowDelete(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.delete';
+  static String billsRowEdit(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.edit';
+  static String billsRowEditIcon(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.edit_icon';
   static String billsRowDeleteIcon(int monthKey, int templateId) => 'bills.month.$monthKey.row.$templateId.delete_icon';
   static const billsAddDialogSave = 'bills.add_dialog.save';
   static const billsAddDialogCancel = 'bills.add_dialog.cancel';
@@ -106,6 +108,12 @@ abstract final class TestIds {
   static const todoTaskDialogTimeClear = 'todo.task_dialog.time_clear';
   static const todoTaskDialogEndTime = 'todo.task_dialog.end_time';
   static const todoTaskDialogEndTimeClear = 'todo.task_dialog.end_time_clear';
+  static const todoTaskDialogReminder = 'todo.task_dialog.reminder';
+  static const todoTaskDialogReminderClear = 'todo.task_dialog.reminder_clear';
+  static const todoReminderDialog = 'todo.reminder_dialog';
+  static const todoReminderDialogTitle = 'todo.reminder_dialog.title';
+  static const todoReminderDialogSave = 'todo.reminder_dialog.save';
+  static const todoReminderDialogCancel = 'todo.reminder_dialog.cancel';
   static const todoTaskDialogSave = 'todo.task_dialog.save';
   static const todoTaskDialogCancel = 'todo.task_dialog.cancel';
   static const todoRecurringPage = 'todo_recurring.page';
@@ -129,10 +137,13 @@ abstract final class TestIds {
   static String todoItemWeeklyTag(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.weekly_tag';
   static String todoItemExpandIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.expand_icon';
   static String todoItemDescription(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.description';
+  static String todoItemReminderIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.reminder_icon';
   static String todoItemEdit(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.edit';
   static String todoItemEditIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.edit_icon';
   static String todoItemDelete(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.delete';
   static String todoItemDeleteIcon(int dateKey, String itemKey) => 'todo.day.$dateKey.item.$itemKey.delete_icon';
+  static String todoReminderOption(String reminder) => 'todo.reminder_dialog.option.$reminder';
+  static String todoReminderOptionCheckbox(String reminder) => 'todo.reminder_dialog.option.$reminder.checkbox';
   static String todoRecurringSection(int weekday) => 'todo_recurring.section.$weekday';
   static String todoRecurringSectionTitle(int weekday) => 'todo_recurring.section.$weekday.title';
   static String todoRecurringEmpty(int weekday) => 'todo_recurring.section.$weekday.empty';
@@ -142,6 +153,7 @@ abstract final class TestIds {
   static String todoRecurringRowName(int id) => 'todo_recurring.row.$id.name';
   static String todoRecurringRowDetails(int id) => 'todo_recurring.row.$id.details';
   static String todoRecurringRowDescription(int id) => 'todo_recurring.row.$id.description';
+  static String todoRecurringRowReminderIcon(int id) => 'todo_recurring.row.$id.reminder_icon';
   static String todoRecurringRowEdit(int id) => 'todo_recurring.row.$id.edit';
   static String todoRecurringRowEditIcon(int id) => 'todo_recurring.row.$id.edit_icon';
   static String todoRecurringRowDelete(int id) => 'todo_recurring.row.$id.delete';
@@ -227,6 +239,12 @@ abstract final class TestIds {
     todoTaskDialogTimeClear,
     todoTaskDialogEndTime,
     todoTaskDialogEndTimeClear,
+    todoTaskDialogReminder,
+    todoTaskDialogReminderClear,
+    todoReminderDialog,
+    todoReminderDialogTitle,
+    todoReminderDialogSave,
+    todoReminderDialogCancel,
     todoTaskDialogSave,
     todoTaskDialogCancel,
     todoRecurringPage,

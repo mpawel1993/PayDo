@@ -89,6 +89,16 @@ void main() {
     expect(scheduler.calls, greaterThanOrEqualTo(1));
   });
 
+  testWidgets('plans task reminders when the app starts, apart from the bill reminders', (tester) async {
+    final bills = RecordingNotificationScheduler();
+    final todo = RecordingNotificationScheduler();
+    await pumpApp(tester, const AppShell(), scheduler: bills, todoScheduler: todo);
+    await tester.pumpAndSettle();
+
+    expect(todo.calls, greaterThanOrEqualTo(1));
+    expect(bills.calls, greaterThanOrEqualTo(1));
+  });
+
   testWidgets('resuming the app re-reads the date', (tester) async {
     var now = DateTime(2026, 11, 6, 10);
     await pumpApp(tester, const AppShell(), clock: () => now);

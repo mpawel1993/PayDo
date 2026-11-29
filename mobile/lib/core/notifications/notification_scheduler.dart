@@ -20,6 +20,6 @@ final class ScheduledNotification {
 }
 
 abstract interface class NotificationScheduler {
-  /// Cancels every previously scheduled notification and schedules [notifications].
+  /// Cancels the notifications this scheduler scheduled before and schedules [notifications]; ids are 0-based per scheduler.
   Future<void> replaceAll(List<ScheduledNotification> notifications);
 }

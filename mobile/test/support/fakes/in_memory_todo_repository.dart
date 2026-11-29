@@ -1,5 +1,6 @@
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/domain/recurring_task.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/todo_repository.dart';
 import 'package:paydo/features/todo/domain/todo_task.dart';
@@ -38,8 +39,17 @@ final class InMemoryTodoRepository implements TodoRepository {
     TaskTime? time,
     TaskTime? endTime,
     String? description,
+    Set<TaskReminder> reminders = const {},
   }) async {
-    final task = TodoTask(id: _nextId++, title: title, date: date, time: time, endTime: endTime, description: description);
+    final task = TodoTask(
+      id: _nextId++,
+      title: title,
+      date: date,
+      time: time,
+      endTime: endTime,
+      description: description,
+      reminders: reminders,
+    );
     _tasks.add(task);
     return task;
   }
@@ -51,14 +61,37 @@ final class InMemoryTodoRepository implements TodoRepository {
   }
 
   @override
-  Future<void> updateTask(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<void> updateTask(
+    int id, {
+    required String title,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
     final i = _tasks.indexWhere((t) => t.id == id);
     final t = _tasks[i];
-    _tasks[i] = TodoTask(id: id, title: title, date: t.date, time: time, endTime: endTime, description: description, done: t.done);
+    _tasks[i] = TodoTask(
+      id: id,
+      title: title,
+      date: t.date,
+      time: time,
+      endTime: endTime,
+      description: description,
+      reminders: reminders,
+      done: t.done,
+    );
   }
 
   @override
-  Future<void> updateRecurring(int id, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<void> updateRecurring(
+    int id, {
+    required String title,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
     final i = _recurring.indexWhere((r) => r.id == id);
     final r = _recurring[i];
     _recurring[i] = RecurringTask(
@@ -68,6 +101,7 @@ final class InMemoryTodoRepository implements TodoRepository {
       time: time,
       endTime: endTime,
       description: description,
+      reminders: reminders,
       startDate: r.startDate,
       endDate: r.endDate,
     );
@@ -86,6 +120,7 @@ final class InMemoryTodoRepository implements TodoRepository {
     TaskTime? time,
     TaskTime? endTime,
     String? description,
+    Set<TaskReminder> reminders = const {},
     required CalendarDate startDate,
   }) async {
     final task = RecurringTask(
@@ -95,6 +130,7 @@ final class InMemoryTodoRepository implements TodoRepository {
       time: time,
       endTime: endTime,
       description: description,
+      reminders: reminders,
       startDate: startDate,
     );
     _recurring.add(task);
@@ -112,6 +148,7 @@ final class InMemoryTodoRepository implements TodoRepository {
       time: r.time,
       endTime: r.endTime,
       description: r.description,
+      reminders: r.reminders,
       startDate: r.startDate,
       endDate: endDate,
     );

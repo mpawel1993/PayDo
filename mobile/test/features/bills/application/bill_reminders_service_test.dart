@@ -3,7 +3,7 @@ import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/core/time/year_month.dart';
 import 'package:paydo/features/bills/application/bill_reminders_service.dart';
 import 'package:paydo/features/bills/domain/bill.dart';
-import 'package:paydo/features/bills/domain/reminders/notification_scheduler.dart';
+import 'package:paydo/core/notifications/notification_scheduler.dart';
 import 'package:paydo/features/bills/domain/reminders/reminder_planner.dart';
 
 import '../../../support/builders/bill_template_builder.dart';

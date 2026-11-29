@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/time/calendar_date.dart';
+import '../domain/task_reminder.dart';
 import '../domain/task_time.dart';
 import '../domain/week.dart';
 
@@ -28,6 +29,25 @@ String fullDayTitle(BuildContext context, CalendarDate date) =>
 String weekLabel(BuildContext context, Week week) {
   final format = DateFormat('dd.MM.yyyy');
   return AppLocalizations.of(context).todoWeekRange(format.format(_day(week.monday)), format.format(_day(week.sunday)));
+}
+
+/// "W chwili rozpoczęcia, 1 dzień wcześniej", in [TaskReminder] order.
+String remindersLabel(BuildContext context, Set<TaskReminder> reminders) => [
+  for (final r in TaskReminder.values)
+    if (reminders.contains(r)) reminderLabel(context, r),
+].join(', ');
+
+String reminderLabel(BuildContext context, TaskReminder reminder) {
+  final l10n = AppLocalizations.of(context);
+  return switch (reminder) {
+    TaskReminder.atStart => l10n.todoReminderAtStart,
+    TaskReminder.minutes15 => l10n.todoReminderMinutes15,
+    TaskReminder.minutes30 => l10n.todoReminderMinutes30,
+    TaskReminder.hour1 => l10n.todoReminderHour1,
+    TaskReminder.hours2 => l10n.todoReminderHours2,
+    TaskReminder.day1 => l10n.todoReminderDay1,
+    TaskReminder.week1 => l10n.todoReminderWeek1,
+  };
 }
 
 /// "10:00", or "10:00 – 11:30" with an end.

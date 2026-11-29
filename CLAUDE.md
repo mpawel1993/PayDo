@@ -124,7 +124,7 @@ THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme()`, `textButtonSeverity(C
 - `Color.withValues(alpha:)`, never `withOpacity`.
 
 COMPONENTS (`lib/core/widgets/`, created on demand; reuse before adding)
-- Existing: `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`, `AppTag`.
+- Existing: `swallowTapsWhen` (disabled button inside a tappable row), `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppIcon`, `AppTag`.
 - PrimeReact mapping: `<Button>` -> `FilledButton(.icon)`; danger text button -> `TextButton(style: textButtonSeverity(danger))` + `Semantics(label:, button: true)` if icon-only; `<InputText>` -> `TextField`; `<Checkbox>` -> `AppCheckbox` (20x20, r4, checked primary + check 14 in primaryContrast, 150ms); `<Card>` -> `AppCard(title, subtitle, aside?, child)` surface r12, padding 20, no border/shadow; list row -> border 1, r6, padding h6 v2, done text muted + lineThrough; `<Dialog>` -> themed `Dialog`; `<Toast>` -> `SnackBar`; `<Select>` -> `DropdownMenu`; `<Tag>` -> r6 highlight bg, primary 12 w500.
 - No third-party UI kits.
 
@@ -146,18 +146,22 @@ APP SPEC (EDIT PER APP — PayDo; details and history in `tasks/done/additional-
 - Bills (`features/bills`): categories Osobiste/Firmowe; month pager 120 months back / 12 ahead, starts on the current month, swipe right = previous.
   Templates (name ≤ 60, optional due day 1..31 clamped to month) start in the month created; edit/delete with yes/no confirm.
   Row: name, "Termin / Zapłacono" details, calendar button (due date for that month), checkbox = paid (payment moment stored).
+  A paid bill is read-only (calendar and ✎ disabled) until unticked; a done one-time task likewise (✎ disabled).
   Overdue (red): unpaid and due date passed (from the next day), or no due date and month over.
   Removing a template archives it when it has history (billed before this month or any paid bill), else deletes; paid bills always stay visible.
-  One-time bill = template with `one_off` flag active in one month: "+" in the category card, optional due day, sky-blue border + "jednorazowy" `AppTag`, trash with confirm.
+  One-time bill = template with `one_off` flag active in one month: "+" in the category card, optional due day, sky-blue border + "jednorazowy" `AppTag`, ✎ edit (name, due day) and calendar due date with yellow yes/no confirm, trash with confirm.
   Reminders (local notifications, none on web): unpaid bills with a due date, last 12 months; first 09:00 the day after due, then daily at a stable
-  pseudo-random minute 09:00–21:00 until paid; 30-day horizon, max 60 iOS / 400 Android; full re-plan on start, every change and every new day, one run at a time.
+  pseudo-random minute 09:00–21:00 until paid; 30-day horizon, max 30 iOS / 250 Android; full re-plan on start, every change and every new day, one run at a time.
 - Todo (`features/todo`): week pager Monday..Sunday, 10 years back and ahead; header: current-week (bullseye), calendar jump, "Powtarzalne".
-  Day cards with "+"; tasks: title ≤ 80, optional Od–Do time (end after start), optional description ≤ 500, done checkbox, ✎ edit, trash with confirm.
+  Day cards with "+"; tasks: title ≤ 80, optional Od–Do time (end after start), optional description ≤ 500, done checkbox, ✎ edit with yellow yes/no confirm, trash with confirm.
   Timed tasks first by time, then by title. A described task shows a chevron and expands on tap; otherwise tap toggles done.
   Recurring tasks: weekly on one weekday, same fields, start Monday of the creation week, "co tydzień" tag, done per date, edited/removed on the
-  recurring page only; removal archives when an occurrence was done, else deletes.
-- Storage: migrations 1..10 (app_meta, user_settings, bills tables, due_day, one_off, todo tables, end_time ×2, description ×2) — append only.
-- Not built yet: Zakupy page, todo notifications, moving a task to another day.
+  recurring page only; removal archives when an occurrence was done, else deletes. Week range label always one line (scaled down).
+  Reminders: any number of presets per task (at start, 15/30 min, 1/2 h, 1 day, 1 week before; no time = from 09:00), bell on the row,
+  one notification per preset of a not-done task/occurrence, stored comma-separated in `reminder` TEXT, 30-day horizon, max 30 iOS / 250 Android, re-planned like bills.
+- Notifications: `lib/core/notifications/` scheduler, one Android channel + id range per feature (bills 0.., todo 100000..).
+- Storage: migrations 1..11 (app_meta, user_settings, bills tables, due_day, one_off, todo tables, end_time ×2, description ×2, reminder ×2) — append only.
+- Not built yet: Zakupy page, moving a task to another day.
 
 INIT (FIRST RUN ONLY — skip if `<APP_DIR>` already holds a Flutter project)
 Deliver infrastructure + ONE screen: `Scaffold(backgroundColor: AppColors.background)` with centered `hello` (text, 16, w400). No features, screens, models or design-system widgets beyond that.

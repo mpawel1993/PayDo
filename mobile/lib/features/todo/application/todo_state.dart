@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/notifications/notification_scheduler.dart';
 import '../../../core/state/today_state.dart';
 import '../../../core/time/calendar_date.dart';
 import '../domain/recurring_task.dart';
+import '../domain/task_reminder.dart';
 import '../domain/task_time.dart';
 import '../domain/todo_item.dart';
 import '../domain/todo_window.dart';
@@ -40,22 +42,39 @@ class RecurringTasksNotifier extends AsyncNotifier<List<RecurringTask>> {
   @override
   Future<List<RecurringTask>> build() async => (await ref.watch(todoFacadeProvider.future)).recurringTasks();
 
-  Future<void> add(String title, int weekday, {TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<void> add(
+    String title,
+    int weekday, {
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.addRecurring(title, weekday, time: time, endTime: endTime, description: description);
+    await facade.addRecurring(title, weekday, time: time, endTime: endTime, description: description, reminders: reminders);
     state = AsyncData(await facade.recurringTasks());
+    ref.invalidate(todoReminderSyncState);
   }
 
-  Future<void> edit(RecurringTask task, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<void> edit(
+    RecurringTask task, {
+    required String title,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.updateRecurring(task, title: title, time: time, endTime: endTime, description: description);
+    await facade.updateRecurring(task, title: title, time: time, endTime: endTime, description: description, reminders: reminders);
     state = AsyncData(await facade.recurringTasks());
+    ref.invalidate(todoReminderSyncState);
   }
 
   Future<void> remove(RecurringTask task) async {
     final facade = await ref.read(todoFacadeProvider.future);
     await facade.removeRecurring(task);
     state = AsyncData(await facade.recurringTasks());
+    ref.invalidate(todoReminderSyncState);
   }
 }
 
@@ -76,28 +95,59 @@ class WeekPlanNotifier extends AsyncNotifier<WeekPlan> {
     return (await ref.watch(todoFacadeProvider.future)).weekPlan(week, recurring);
   }
 
-  Future<void> addTask(CalendarDate date, String title, {TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<void> addTask(
+    CalendarDate date,
+    String title, {
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
     final facade = await ref.read(todoFacadeProvider.future);
-    await facade.addTask(title, date, time: time, endTime: endTime, description: description);
+    await facade.addTask(title, date, time: time, endTime: endTime, description: description, reminders: reminders);
     state = AsyncData(await facade.weekPlan(week, await ref.read(recurringTasksState.future)));
+    ref.invalidate(todoReminderSyncState);
   }
 
-  Future<void> editTask(OneOffItem item, {required String title, TaskTime? time, TaskTime? endTime, String? description}) async {
+  Future<void> editTask(
+    OneOffItem item, {
+    required String title,
+    TaskTime? time,
+    TaskTime? endTime,
+    String? description,
+    Set<TaskReminder> reminders = const {},
+  }) async {
     final current = await future;
     final facade = await ref.read(todoFacadeProvider.future);
-    final updated = await facade.updateTask(item.task, title: title, time: time, endTime: endTime, description: description);
+    final updated = await facade.updateTask(
+      item.task,
+      title: title,
+      time: time,
+      endTime: endTime,
+      description: description,
+      reminders: reminders,
+    );
     state = AsyncData(current.replaced(item, OneOffItem(updated)));
+    ref.invalidate(todoReminderSyncState);
   }
 
   Future<void> toggle(TodoItem item) async {
     final current = await future;
     await (await ref.read(todoFacadeProvider.future)).setDone(item, done: !item.done);
     state = AsyncData(current.replaced(item, item.withDone(!item.done)));
+    ref.invalidate(todoReminderSyncState);
   }
 
   Future<void> deleteTask(OneOffItem item) async {
     final current = await future;
     await (await ref.read(todoFacadeProvider.future)).deleteTask(item.task);
     state = AsyncData(current.replaced(item, null));
+    ref.invalidate(todoReminderSyncState);
   }
 }
+
+/// Re-plans task reminders; invalidated after every change of tasks and re-run every day. Watched by the app shell.
+final todoReminderSyncState = FutureProvider<List<ScheduledNotification>>((ref) async {
+  ref.watch(todayState);
+  return (await ref.watch(todoRemindersServiceProvider.future)).reschedule();
+});

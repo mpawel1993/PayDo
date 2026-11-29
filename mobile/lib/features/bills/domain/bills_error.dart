@@ -29,3 +29,10 @@ final class InvalidDueDay extends BillsError {
 
   final int day;
 }
+
+/// A paid bill is read-only until it is marked unpaid.
+final class BillAlreadyPaid extends BillsError {
+  const BillAlreadyPaid(this.id);
+
+  final int id;
+}

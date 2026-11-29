@@ -22,6 +22,7 @@ Future<void> pumpApp(
   InMemoryBillsRepository? bills,
   InMemoryTodoRepository? todo,
   RecordingNotificationScheduler? scheduler,
+  RecordingNotificationScheduler? todoScheduler,
   DateTime? now,
   Clock? clock,
   List<Override> overrides = const [],
@@ -30,7 +31,7 @@ Future<void> pumpApp(
     overrides: [
       ...settingsOverrides(settings ?? InMemorySettingsRepository()),
       ...billsOverrides(bills ?? InMemoryBillsRepository(), scheduler: scheduler),
-      ...todoOverrides(todo ?? InMemoryTodoRepository()),
+      ...todoOverrides(todo ?? InMemoryTodoRepository(), scheduler: todoScheduler),
       if (clock != null) clockState.overrideWithValue(clock) else clockOverride(now ?? testNow),
       ...overrides,
     ],

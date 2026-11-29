@@ -39,12 +39,17 @@ class WeekSwitcher extends ConsumerWidget {
           label: l10n.previousWeek,
           onPressed: week == window.first ? null : notifier.previous,
         ),
+        // One line on narrow phones: scaled down instead of wrapping.
         Expanded(
-          child: Text(
-            weekLabel(context, week),
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
-          ).testId(TestIds.todoWeekLabel),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              weekLabel(context, week),
+              maxLines: 1,
+              softWrap: false,
+              style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+            ).testId(TestIds.todoWeekLabel),
+          ),
         ),
         arrow(
           id: TestIds.todoNextWeek,

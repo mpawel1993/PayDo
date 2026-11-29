@@ -1,5 +1,6 @@
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/features/todo/domain/recurring_task.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 
 final class RecurringTaskBuilder {
@@ -9,6 +10,7 @@ final class RecurringTaskBuilder {
   TaskTime? _time;
   TaskTime? _endTime;
   String? _description;
+  Set<TaskReminder> _reminders = const {};
   CalendarDate _startDate = CalendarDate(2026, 1, 5);
   CalendarDate? _endDate;
 
@@ -24,6 +26,8 @@ final class RecurringTaskBuilder {
 
   RecurringTaskBuilder withDescription(String? description) => this.._description = description;
 
+  RecurringTaskBuilder withReminders(Set<TaskReminder> reminders) => this.._reminders = reminders;
+
   RecurringTaskBuilder startingOn(CalendarDate date) => this.._startDate = date;
 
   RecurringTaskBuilder endingOn(CalendarDate date) => this.._endDate = date;
@@ -35,6 +39,7 @@ final class RecurringTaskBuilder {
     time: _time,
     endTime: _endTime,
     description: _description,
+    reminders: _reminders,
     startDate: _startDate,
     endDate: _endDate,
   );

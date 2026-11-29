@@ -1,5 +1,6 @@
 import '../../../core/time/calendar_date.dart';
 import 'recurring_task.dart';
+import 'task_reminder.dart';
 import 'task_time.dart';
 import 'todo_task.dart';
 
@@ -14,6 +15,8 @@ sealed class TodoItem {
   TaskTime? get endTime;
 
   String? get description;
+
+  Set<TaskReminder> get reminders;
 
   CalendarDate get date;
 
@@ -41,6 +44,9 @@ final class OneOffItem extends TodoItem {
 
   @override
   String? get description => task.description;
+
+  @override
+  Set<TaskReminder> get reminders => task.reminders;
 
   @override
   CalendarDate get date => task.date;
@@ -86,6 +92,9 @@ final class RecurringItem extends TodoItem {
 
   @override
   String? get description => task.description;
+
+  @override
+  Set<TaskReminder> get reminders => task.reminders;
 
   @override
   String get key => 'r${task.id}';

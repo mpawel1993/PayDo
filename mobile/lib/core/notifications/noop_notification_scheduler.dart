@@ -1,4 +1,4 @@
-import '../../domain/reminders/notification_scheduler.dart';
+import 'notification_scheduler.dart';
 
 /// Web preview has no local notifications.
 final class NoopNotificationScheduler implements NotificationScheduler {

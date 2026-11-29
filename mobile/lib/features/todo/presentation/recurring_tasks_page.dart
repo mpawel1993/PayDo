@@ -66,7 +66,7 @@ class _WeekdaySection extends ConsumerWidget {
     if (task != null) {
       await ref
           .read(recurringTasksState.notifier)
-          .add(task.title, weekday, time: task.time, endTime: task.endTime, description: task.description);
+          .add(task.title, weekday, time: task.time, endTime: task.endTime, description: task.description, reminders: task.reminders);
     }
   }
 
@@ -113,13 +113,28 @@ class _RecurringRow extends ConsumerWidget {
         title: l10n.todoEditRecurringTitle,
         subtitle: l10n.todoEveryWeekday(weekdayName(context, task.weekday)),
         saveLabel: l10n.save,
-        initial: (title: task.title, time: task.time, endTime: task.endTime, description: task.description),
+        initial: (title: task.title, time: task.time, endTime: task.endTime, description: task.description, reminders: task.reminders),
       ),
     );
-    if (draft != null) {
+    if (draft == null || !context.mounted) return;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      message: l10n.confirmEditRecurring(task.title),
+      confirmLabel: l10n.yes,
+      cancelLabel: l10n.no,
+      severity: ConfirmSeverity.warning,
+    );
+    if (confirmed) {
       await ref
           .read(recurringTasksState.notifier)
-          .edit(task, title: draft.title, time: draft.time, endTime: draft.endTime, description: draft.description);
+          .edit(
+            task,
+            title: draft.title,
+            time: draft.time,
+            endTime: draft.endTime,
+            description: draft.description,
+            reminders: draft.reminders,
+          );
     }
   }
 
@@ -151,10 +166,22 @@ class _RecurringRow extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  task.title,
-                  style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
-                ).testId(TestIds.todoRecurringRowName(task.id)),
+                Row(
+                  spacing: 6,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        task.title,
+                        style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
+                      ).testId(TestIds.todoRecurringRowName(task.id)),
+                    ),
+                    if (task.reminders case final reminders when reminders.isNotEmpty)
+                      Semantics(
+                        label: l10n.todoReminderSet(remindersLabel(context, reminders)),
+                        child: const AppIcon(PrimeIcon.bell, color: AppColors.textMuted, size: 14),
+                      ).testId(TestIds.todoRecurringRowReminderIcon(task.id)),
+                  ],
+                ),
                 if (task.time case final time?)
                   Text(
                     taskTimeRangeLabel(context, time, task.endTime),

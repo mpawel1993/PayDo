@@ -280,4 +280,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String todoShowDescription(String name) {
     return 'Show the description of $name';
   }
+
+  @override
+  String get todoReminderHint => 'Reminder';
+
+  @override
+  String get todoReminderPickerTitle => 'Remind me';
+
+  @override
+  String get todoClearReminder => 'No reminder';
+
+  @override
+  String get todoReminderAtStart => 'At the start';
+
+  @override
+  String get todoReminderMinutes15 => '15 minutes before';
+
+  @override
+  String get todoReminderMinutes30 => '30 minutes before';
+
+  @override
+  String get todoReminderHour1 => '1 hour before';
+
+  @override
+  String get todoReminderHours2 => '2 hours before';
+
+  @override
+  String get todoReminderDay1 => '1 day before';
+
+  @override
+  String get todoReminderWeek1 => '1 week before';
+
+  @override
+  String todoReminderSet(String when) {
+    return 'Reminder: $when';
+  }
+
+  @override
+  String todoReminderBody(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(localeName);
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat.Hm(localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Task: $dateString at $timeString';
+  }
+
+  @override
+  String todoReminderBodyAllDay(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Task: $dateString';
+  }
+
+  @override
+  String get todoReminderChannelName => 'Task reminders';
+
+  @override
+  String get billEditOneOffTitle => 'Edit one-time bill';
+
+  @override
+  String confirmEditBill(String name) {
+    return 'Are you sure you want to save changes to the bill “$name”?';
+  }
+
+  @override
+  String confirmChangeBillDueDate(String name, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Are you sure you want to change the due date of “$name” to $dateString?';
+  }
+
+  @override
+  String confirmEditTask(String name) {
+    return 'Are you sure you want to save changes to the task “$name”?';
+  }
+
+  @override
+  String confirmEditRecurring(String name) {
+    return 'Are you sure you want to save changes to the recurring task “$name”?';
+  }
 }

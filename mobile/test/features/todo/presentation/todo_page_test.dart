@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/core/testing/test_ids.dart';
+import 'package:paydo/core/theme/app_colors.dart';
 import 'package:paydo/core/time/calendar_date.dart';
 import 'package:paydo/core/widgets/app_checkbox.dart';
+import 'package:paydo/features/todo/domain/task_reminder.dart';
 import 'package:paydo/features/todo/domain/task_time.dart';
 import 'package:paydo/features/todo/domain/week.dart';
 import 'package:paydo/features/todo/presentation/todo_page.dart';
@@ -26,6 +29,19 @@ Future<void> _pump(WidgetTester tester, {InMemoryTodoRepository? todo, Locale lo
 bool _checked(WidgetTester tester, CalendarDate day, String key) =>
     tester.widget<AppCheckbox>(find.ancestor(of: byId(TestIds.todoItemCheckbox(day.key, key)), matching: find.byType(AppCheckbox))).value;
 
+bool _reminderChecked(WidgetTester tester, TaskReminder reminder) => tester
+    .widget<AppCheckbox>(find.ancestor(of: byId(TestIds.todoReminderOptionCheckbox(reminder.name)), matching: find.byType(AppCheckbox)))
+    .value;
+
+bool _enabled(WidgetTester tester, String id) =>
+    tester.widget<TextButton>(find.descendant(of: byId(id), matching: find.byType(TextButton))).onPressed != null;
+
+Color? _yesColor(WidgetTester tester) {
+  final finder = find.descendant(of: byId(TestIds.confirmDialogYes), matching: find.byType(FilledButton));
+  final style = tester.widget<FilledButton>(finder).style ?? FilledButtonTheme.of(tester.element(finder)).style!;
+  return style.backgroundColor!.resolve({});
+}
+
 String _fieldText(WidgetTester tester, String id) =>
     tester.widget<TextField>(find.descendant(of: byId(id), matching: find.byType(TextField))).controller!.text;
 
@@ -48,6 +64,17 @@ void main() {
     for (final id in [TestIds.todoPreviousWeekIcon, TestIds.todoNextWeekIcon, TestIds.todoPager, TestIds.todoWeek(_week.key)]) {
       expect(byId(id), findsOneWidget);
     }
+  });
+
+  testWidgets('the week range stays on one line on a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final label = tester.renderObject<RenderParagraph>(find.descendant(of: byId(TestIds.todoWeekLabel), matching: find.byType(RichText)));
+    expect(label.size.height, lessThan(AppFontSize.xl * 2), reason: 'one line, scaled down when it does not fit');
+    expect(tester.getRect(byId(TestIds.todoWeekLabel)).right, lessThanOrEqualTo(tester.getRect(byId(TestIds.todoNextWeek)).left));
   });
 
   testWidgets('shows the seven days Monday..Sunday with an empty message and a plus button', (tester) async {
@@ -239,6 +266,80 @@ void main() {
     expect(byId(TestIds.todoItemExpandIcon(_mon.key, 't${task.id}')), findsOneWidget);
   });
 
+  testWidgets('the dialog takes several reminders picked from presets; the row shows a bell', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoDayAdd(_wed.key));
+    expect(textOf(tester, TestIds.todoTaskDialogReminder), 'Przypomnienie');
+    expect(byId(TestIds.todoTaskDialogReminderClear), findsNothing);
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Dentysta');
+    await _tap(tester, TestIds.todoTaskDialogReminder);
+
+    expect(textOf(tester, TestIds.todoReminderDialogTitle), 'Przypomnij mi');
+    expect(
+      [for (final r in TaskReminder.values) textOf(tester, TestIds.todoReminderOption(r.name))],
+      [
+        'W chwili rozpoczęcia',
+        '15 minut wcześniej',
+        '30 minut wcześniej',
+        '1 godzinę wcześniej',
+        '2 godziny wcześniej',
+        '1 dzień wcześniej',
+        '1 tydzień wcześniej',
+      ],
+    );
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.week1.name));
+    await _tap(tester, TestIds.todoReminderOptionCheckbox(TaskReminder.day1.name));
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.atStart.name));
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.hour1.name));
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.hour1.name));
+    expect(_reminderChecked(tester, TaskReminder.hour1), isFalse, reason: 'a second tap unticks');
+    expect(_reminderChecked(tester, TaskReminder.week1), isTrue);
+    await _tap(tester, TestIds.todoReminderDialogSave);
+
+    expect(byId(TestIds.todoReminderDialog), findsNothing);
+    expect(textOf(tester, TestIds.todoTaskDialogReminder), 'W chwili rozpoczęcia, 1 dzień wcześniej, 1 tydzień wcześniej');
+    expect(byId(TestIds.todoTaskDialogReminderClear), findsOneWidget);
+    await _tap(tester, TestIds.todoTaskDialogSave);
+
+    final task = repository.storedTasks.single;
+    expect(task.title, 'Dentysta');
+    expect(task.reminders, {TaskReminder.atStart, TaskReminder.day1, TaskReminder.week1});
+    expect(byId(TestIds.todoItemReminderIcon(_wed.key, 't${task.id}')), findsOneWidget);
+  });
+
+  testWidgets('cancelling the reminder list keeps the previous choice', (tester) async {
+    await _pump(tester);
+    await _tap(tester, TestIds.todoDayAdd(_wed.key));
+    await _tap(tester, TestIds.todoTaskDialogReminder);
+    await _tap(tester, TestIds.todoReminderOption(TaskReminder.day1.name));
+    await _tap(tester, TestIds.todoReminderDialogCancel);
+
+    expect(byId(TestIds.todoReminderDialog), findsNothing);
+    expect(textOf(tester, TestIds.todoTaskDialogReminder), 'Przypomnienie');
+  });
+
+  testWidgets('editing prefills the reminder; clearing it removes the reminder and the bell', (tester) async {
+    final repository = InMemoryTodoRepository(
+      tasks: [
+        TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).withReminders({TaskReminder.day1}).build(),
+      ],
+    );
+    await _pump(tester, todo: repository);
+    expect(byId(TestIds.todoItemReminderIcon(_mon.key, 't1')), findsOneWidget);
+
+    await _tap(tester, TestIds.todoItemEdit(_mon.key, 't1'));
+    expect(textOf(tester, TestIds.todoTaskDialogReminder), '1 dzień wcześniej');
+    await _tap(tester, TestIds.todoTaskDialogReminderClear);
+    expect(textOf(tester, TestIds.todoTaskDialogReminder), 'Przypomnienie');
+    await _tap(tester, TestIds.todoTaskDialogSave);
+    await _tap(tester, TestIds.confirmDialogYes);
+
+    expect(repository.storedTasks.single.reminders, isEmpty);
+    expect(byId(TestIds.todoItemReminderIcon(_mon.key, 't1')), findsNothing);
+  });
+
   testWidgets('the pencil edits a one-time task in a prefilled dialog; clearing the description removes it', (tester) async {
     final repository = InMemoryTodoRepository(
       tasks: [TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).at(8, 0).until(9, 0).withDescription('Dla gości').build()],
@@ -259,11 +360,56 @@ void main() {
     await tester.enterText(byId(TestIds.todoTaskDialogDescription), '');
     await _tap(tester, TestIds.todoTaskDialogEndTimeClear);
     await _tap(tester, TestIds.todoTaskDialogSave);
+    expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w zadaniu „Kawa”?');
+    expect(_yesColor(tester), AppColors.yellow400);
+    expect(repository.storedTasks.single.title, 'Kawa', reason: 'nothing saved before Yes');
+    await _tap(tester, TestIds.confirmDialogYes);
 
     final task = repository.storedTasks.single;
     expect((task.title, task.time, task.endTime, task.description), ('Kawa ziarnista', TaskTime(8, 0), null, null));
     expect(textOf(tester, TestIds.todoItemName(_mon.key, 't1')), 'Kawa ziarnista');
     expect(byId(TestIds.todoItemExpandIcon(_mon.key, 't1')), findsNothing);
+  });
+
+  testWidgets('a done task is read-only: the pencil is disabled until it is unticked', (tester) async {
+    final repository = InMemoryTodoRepository(tasks: [TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).done().build()]);
+    await _pump(tester, todo: repository);
+
+    expect(_enabled(tester, TestIds.todoItemEdit(_mon.key, 't1')), isFalse);
+    await tester.tap(byId(TestIds.todoItemEdit(_mon.key, 't1')));
+    await tester.pumpAndSettle();
+    expect(byId(TestIds.todoTaskDialog), findsNothing);
+    expect(_checked(tester, _mon, 't1'), isTrue, reason: 'a tap on a disabled button does not reach the row');
+
+    await _tap(tester, TestIds.todoItemCheckbox(_mon.key, 't1'));
+    expect(_enabled(tester, TestIds.todoItemEdit(_mon.key, 't1')), isTrue);
+  });
+
+  testWidgets('No in the edit confirmation keeps the task unchanged', (tester) async {
+    final coffee = TodoTaskBuilder().withId(1).withTitle('Kawa').on(_mon).build();
+    final repository = InMemoryTodoRepository(tasks: [coffee]);
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoItemEdit(_mon.key, 't1'));
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Herbata');
+    await _tap(tester, TestIds.todoTaskDialogSave);
+    await _tap(tester, TestIds.confirmDialogNo);
+
+    expect(byId(TestIds.confirmDialog), findsNothing);
+    expect(repository.storedTasks, [coffee]);
+    expect(textOf(tester, TestIds.todoItemName(_mon.key, 't1')), 'Kawa');
+  });
+
+  testWidgets('adding a task needs no confirmation', (tester) async {
+    final repository = InMemoryTodoRepository();
+    await _pump(tester, todo: repository);
+
+    await _tap(tester, TestIds.todoDayAdd(_mon.key));
+    await tester.enterText(byId(TestIds.todoTaskDialogName), 'Kawa');
+    await _tap(tester, TestIds.todoTaskDialogSave);
+
+    expect(byId(TestIds.confirmDialog), findsNothing);
+    expect(repository.storedTasks.single.title, 'Kawa');
   });
 
   testWidgets('recurring occurrences expand to their description but are edited on the recurring page', (tester) async {
