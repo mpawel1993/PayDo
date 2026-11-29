@@ -119,6 +119,21 @@ void main() {
     expect(textOf(tester, TestIds.billsMonthLabel), 'Grudzień 2026');
   });
 
+  testWidgets('crossing into a new month shows the new current month', (tester) async {
+    var now = DateTime(2026, 11, 30, 23);
+    await pumpApp(tester, const BillsPage(), bills: _repository(), clock: () => now);
+    await tester.pumpAndSettle();
+    expect(textOf(tester, TestIds.billsMonthLabel), 'Listopad 2026');
+
+    now = DateTime(2026, 12, 1, 0, 1);
+    await tester.pump(const Duration(hours: 1));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, TestIds.billsMonthLabel), 'Grudzień 2026');
+    expect(byId(TestIds.billsMonth(YearMonth(2026, 12).key)), findsOneWidget);
+    expect(byId(TestIds.billsMonth(YearMonth(2027, 1).key)), findsNothing);
+  });
+
   testWidgets('swiping right shows the previous month, swiping left the next one', (tester) async {
     await _pump(tester);
 

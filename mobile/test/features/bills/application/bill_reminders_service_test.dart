@@ -15,6 +15,31 @@ final class _FixedTime implements ReminderTimeStrategy {
   int minuteOfDay(Bill bill, CalendarDate day) => 12 * 60;
 }
 
+/// Yields between cancelling and scheduling, like the real plugin, and records overlapping calls.
+final class _SlowScheduler implements NotificationScheduler {
+  _SlowScheduler({this.failFirst = false});
+
+  final bool failFirst;
+  List<ScheduledNotification> scheduled = const [];
+  int calls = 0;
+  int _running = 0;
+  int maxRunning = 0;
+
+  @override
+  Future<void> replaceAll(List<ScheduledNotification> notifications) async {
+    calls++;
+    _running++;
+    maxRunning = _running > maxRunning ? _running : maxRunning;
+    try {
+      await Future<void>.delayed(Duration.zero);
+      if (failFirst && calls == 1) throw StateError('plugin failed');
+      scheduled = [...notifications];
+    } finally {
+      _running--;
+    }
+  }
+}
+
 final class _Messages implements ReminderMessages {
   @override
   String title(BillReminder reminder) => 'Unpaid';
@@ -27,14 +52,13 @@ void main() {
   final sep = YearMonth(2026, 9);
   final due = CalendarDate(2026, 9, 20);
 
-  BillRemindersService service(InMemoryBillsRepository repository, RecordingNotificationScheduler scheduler, DateTime now) =>
-      BillRemindersService(
-        repository: repository,
-        scheduler: scheduler,
-        planner: ReminderPlanner(timeStrategy: _FixedTime(), horizonDays: 2),
-        messages: _Messages(),
-        now: () => now,
-      );
+  BillRemindersService service(InMemoryBillsRepository repository, NotificationScheduler scheduler, DateTime now) => BillRemindersService(
+    repository: repository,
+    scheduler: scheduler,
+    planner: ReminderPlanner(timeStrategy: _FixedTime(), horizonDays: 2),
+    messages: _Messages(),
+    now: () => now,
+  );
 
   test('schedules the planned reminders of unpaid overdue bills with sequential ids', () async {
     final rent = BillTemplateBuilder().withId(1).withName('Rent').startingAt(sep).build();
@@ -94,5 +118,39 @@ void main() {
     await service(repository, scheduler, DateTime(2026, 9, 25)).reschedule();
 
     expect(scheduler.scheduled, isEmpty);
+  });
+
+  test('overlapping calls run one after another and the last one sees the latest bills', () async {
+    final repository = InMemoryBillsRepository(
+      templates: [BillTemplateBuilder().withId(1).withName('Rent').startingAt(sep).build()],
+      entries: {(1, sep): BillEntry(dueDate: due)},
+    );
+    final scheduler = _SlowScheduler();
+    final s = service(repository, scheduler, DateTime(2026, 9, 20, 8));
+
+    final first = s.reschedule();
+    await repository.setPaidAt(1, sep, DateTime.utc(2026, 9, 20));
+    final second = s.reschedule();
+    await Future.wait([first, second]);
+
+    expect(scheduler.calls, 2);
+    expect(scheduler.maxRunning, 1);
+    expect(scheduler.scheduled, isEmpty);
+  });
+
+  test('a failed call does not block the next one', () async {
+    final repository = InMemoryBillsRepository(
+      templates: [BillTemplateBuilder().withId(1).withName('Rent').startingAt(sep).build()],
+      entries: {(1, sep): BillEntry(dueDate: due)},
+    );
+    final scheduler = _SlowScheduler(failFirst: true);
+    final s = service(repository, scheduler, DateTime(2026, 9, 20, 8));
+
+    final first = s.reschedule();
+    final second = s.reschedule();
+
+    await expectLater(first, throwsStateError);
+    expect(await second, hasLength(2));
+    expect(scheduler.scheduled, hasLength(2));
   });
 }

@@ -11,7 +11,7 @@ abstract interface class ReminderMessages {
 }
 
 final class BillRemindersService {
-  const BillRemindersService({
+  BillRemindersService({
     required BillsRepository repository,
     required NotificationScheduler scheduler,
     required ReminderPlanner planner,
@@ -32,7 +32,18 @@ final class BillRemindersService {
   /// Bills older than [monthsBack] months are not reminded about.
   static const monthsBack = 12;
 
-  Future<List<ScheduledNotification>> reschedule() async {
+  Future<void> _previous = Future.value();
+
+  /// Runs one at a time, so a later call never interleaves with the cancel-and-schedule of an earlier one
+  /// and the last call, reading the bills when it starts, wins.
+  // shortcut: serialised per instance; a rebuild of the service (language change) mid-run can still overlap, move the queue to the scheduler if that shows up.
+  Future<List<ScheduledNotification>> reschedule() {
+    final run = _previous.then((_) => _reschedule());
+    _previous = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<List<ScheduledNotification>> _reschedule() async {
     final now = _now();
     final current = YearMonth.fromDate(now);
     final from = current.addMonths(-monthsBack);

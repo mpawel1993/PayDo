@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/core/testing/test_ids.dart';
+import 'package:paydo/features/bills/application/bills_state.dart';
+import 'package:paydo/features/bills/domain/calendar_date.dart';
 import 'package:paydo/features/navigation/presentation/app_shell.dart';
 
 import '../../../support/fakes/recording_notification_scheduler.dart';
@@ -84,5 +87,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(scheduler.calls, greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('resuming the app re-reads the date', (tester) async {
+    var now = DateTime(2026, 11, 6, 10);
+    await pumpApp(tester, const AppShell(), clock: () => now);
+    await tester.pump();
+    final container = ProviderScope.containerOf(tester.element(find.byType(AppShell)));
+    expect(container.read(todayState), CalendarDate(2026, 11, 6));
+
+    now = DateTime(2026, 11, 8, 9);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(container.read(todayState), CalendarDate(2026, 11, 8));
   });
 }

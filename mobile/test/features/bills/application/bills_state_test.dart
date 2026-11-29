@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:paydo/core/state/clock_state.dart';
 import 'package:paydo/features/bills/application/bills_state.dart';
 import 'package:paydo/features/bills/domain/bill.dart';
 import 'package:paydo/features/bills/domain/bill_category.dart';
@@ -103,6 +104,52 @@ void main() {
 
   test('todayState follows the clock', () {
     expect(_container().read(todayState), CalendarDate(2026, 11, 6));
+  });
+
+  group('day change', () {
+    // testWidgets for fake time: the midnight timer fires on tester.pump(duration).
+    testWidgets('todayState and currentMonthState move on at local midnight', (tester) async {
+      var now = DateTime(2026, 11, 30, 23);
+      final c = ProviderContainer.test(overrides: [...billsOverrides(InMemoryBillsRepository()), clockState.overrideWithValue(() => now)]);
+      c.listen(currentMonthState, (_, _) {});
+      expect(c.read(todayState), CalendarDate(2026, 11, 30));
+
+      now = DateTime(2026, 12, 1, 0, 1);
+      await tester.pump(const Duration(minutes: 59));
+      expect(c.read(todayState), CalendarDate(2026, 11, 30));
+
+      await tester.pump(const Duration(minutes: 1));
+      expect(c.read(todayState), CalendarDate(2026, 12, 1));
+      expect(c.read(currentMonthState), YearMonth(2026, 12));
+      expect(c.read(billingWindowState), BillingWindow(YearMonth(2026, 12)));
+      c.dispose(); // cancels the midnight timer before the pending-timer check
+    });
+
+    testWidgets('a new day in the same month keeps the selected month', (tester) async {
+      var now = DateTime(2026, 11, 6, 23);
+      final c = ProviderContainer.test(overrides: [...billsOverrides(InMemoryBillsRepository()), clockState.overrideWithValue(() => now)]);
+      c.listen(selectedMonthState, (_, _) {});
+      c.read(selectedMonthState.notifier).previous();
+
+      now = DateTime(2026, 11, 7, 0, 1);
+      await tester.pump(const Duration(hours: 1));
+
+      expect(c.read(todayState), CalendarDate(2026, 11, 7));
+      expect(c.read(selectedMonthState), YearMonth(2026, 10));
+      c.dispose(); // cancels the midnight timer before the pending-timer check
+    });
+
+    testWidgets('a new month selects it', (tester) async {
+      var now = DateTime(2026, 11, 30, 23);
+      final c = ProviderContainer.test(overrides: [...billsOverrides(InMemoryBillsRepository()), clockState.overrideWithValue(() => now)]);
+      c.listen(selectedMonthState, (_, _) {});
+
+      now = DateTime(2026, 12, 1, 0, 1);
+      await tester.pump(const Duration(hours: 1));
+
+      expect(c.read(selectedMonthState), YearMonth(2026, 12));
+      c.dispose(); // cancels the midnight timer before the pending-timer check
+    });
   });
 
   group('monthBillsState', () {
@@ -253,6 +300,28 @@ void main() {
       await c.read(reminderSyncState.future);
 
       expect(scheduler.scheduled, isEmpty);
+    });
+
+    testWidgets('re-plans reminders when the day changes', (tester) async {
+      var now = DateTime(2026, 11, 6, 23);
+      final scheduler = RecordingNotificationScheduler();
+      final c = ProviderContainer.test(
+        overrides: [
+          ...billsOverrides(InMemoryBillsRepository(), scheduler: scheduler),
+          ...settingsOverrides(InMemorySettingsRepository()),
+          clockState.overrideWithValue(() => now),
+        ],
+      );
+      c.listen(reminderSyncState, (_, _) {});
+      await tester.runAsync(() => c.read(reminderSyncState.future));
+      expect(scheduler.calls, 1);
+
+      now = DateTime(2026, 11, 7, 0, 1);
+      await tester.pump(const Duration(hours: 1));
+      await tester.runAsync(() => c.read(reminderSyncState.future));
+
+      expect(scheduler.calls, 2);
+      c.dispose(); // cancels the midnight timer before the pending-timer check
     });
   });
 }

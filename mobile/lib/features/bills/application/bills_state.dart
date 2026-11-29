@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/state/clock_state.dart';
@@ -10,9 +12,15 @@ import '../domain/reminders/notification_scheduler.dart';
 import '../domain/year_month.dart';
 import 'bills_providers.dart';
 
-final currentMonthState = Provider<YearMonth>((ref) => YearMonth.fromDate(ref.watch(clockState)()));
+/// Re-reads the clock at the next local midnight; the app shell also invalidates it on resume (timers stall while suspended).
+final todayState = Provider<CalendarDate>((ref) {
+  final now = ref.watch(clockState)();
+  final timer = Timer(DateTime(now.year, now.month, now.day + 1).difference(now), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return CalendarDate.fromDateTime(now);
+});
 
-final todayState = Provider<CalendarDate>((ref) => CalendarDate.fromDateTime(ref.watch(clockState)()));
+final currentMonthState = Provider<YearMonth>((ref) => ref.watch(todayState).yearMonth);
 
 final billingWindowState = Provider<BillingWindow>((ref) => BillingWindow(ref.watch(currentMonthState)));
 
@@ -92,7 +100,8 @@ class MonthBillsNotifier extends AsyncNotifier<MonthBills> {
   }
 }
 
-/// Re-plans overdue notifications; invalidated after every change of bills. Watched by the app shell.
-final reminderSyncState = FutureProvider<List<ScheduledNotification>>(
-  (ref) async => (await ref.watch(billRemindersServiceProvider.future)).reschedule(),
-);
+/// Re-plans overdue notifications; invalidated after every change of bills and re-run every day. Watched by the app shell.
+final reminderSyncState = FutureProvider<List<ScheduledNotification>>((ref) async {
+  ref.watch(todayState);
+  return (await ref.watch(billRemindersServiceProvider.future)).reschedule();
+});

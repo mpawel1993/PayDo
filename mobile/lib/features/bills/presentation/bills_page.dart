@@ -37,7 +37,8 @@ class _BillsPageState extends ConsumerState<BillsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final window = ref.watch(billingWindowState);
-    ref.listen(selectedMonthState, (_, month) => _showMonth(window.indexOf(month)));
+    // The window may have moved with the selection (new month), so read it fresh.
+    ref.listen(selectedMonthState, (_, month) => _showMonth(ref.read(billingWindowState).indexOf(month)));
     final padding = appPagePadding(context);
 
     return SafeArea(

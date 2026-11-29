@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/core/l10n/generated/app_localizations.dart';
+import 'package:paydo/core/state/clock_state.dart';
 import 'package:paydo/core/theme/app_theme.dart';
 
 import 'fakes/in_memory_bills_repository.dart';
@@ -20,13 +21,14 @@ Future<void> pumpApp(
   InMemoryBillsRepository? bills,
   RecordingNotificationScheduler? scheduler,
   DateTime? now,
+  Clock? clock,
   List<Override> overrides = const [],
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
       ...settingsOverrides(settings ?? InMemorySettingsRepository()),
       ...billsOverrides(bills ?? InMemoryBillsRepository(), scheduler: scheduler),
-      clockOverride(now ?? testNow),
+      if (clock != null) clockState.overrideWithValue(clock) else clockOverride(now ?? testNow),
       ...overrides,
     ],
     child: MaterialApp(
