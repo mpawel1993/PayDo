@@ -91,8 +91,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         destinations: [
           for (final t in AppTab.values)
             NavigationDestination(
-              icon: AppIcon(t.icon, color: AppColors.textMuted, size: 20).testId(t.iconId),
-              selectedIcon: AppIcon(t.icon, color: AppColors.primary, size: 20).testId(t.iconId),
+              icon: AppIcon(t.icon, color: context.colors.textMuted, size: 20).testId(t.iconId),
+              selectedIcon: AppIcon(t.icon, color: context.colors.primary, size: 20).testId(t.iconId),
               label: t.label(l10n),
             ).testId(t.id),
         ],

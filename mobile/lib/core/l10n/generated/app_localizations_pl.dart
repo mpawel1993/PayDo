@@ -516,4 +516,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String confirmDeleteShoppingCategory(String name) {
     return 'Czy na pewno usunąć kategorię „$name” razem z jej produktami?';
   }
+
+  @override
+  String get settingsTheme => 'Motyw';
+
+  @override
+  String get themeSystem => 'Systemowy';
+
+  @override
+  String get themeLight => 'Jasny';
+
+  @override
+  String get themeDark => 'Ciemny';
 }

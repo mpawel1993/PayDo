@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/core/l10n/generated/app_localizations.dart';
 import 'package:paydo/core/state/clock_state.dart';
+import 'package:paydo/core/theme/app_colors.dart';
 import 'package:paydo/core/theme/app_theme.dart';
 
 import 'fakes/in_memory_bills_repository.dart';
@@ -28,6 +29,7 @@ Future<void> pumpApp(
   RecordingNotificationScheduler? shoppingScheduler,
   DateTime? now,
   Clock? clock,
+  AppColors palette = AppColors.dark,
   List<Override> overrides = const [],
 }) => tester.pumpWidget(
   ProviderScope(
@@ -40,7 +42,7 @@ Future<void> pumpApp(
       ...overrides,
     ],
     child: MaterialApp(
-      theme: buildAppTheme(),
+      theme: buildAppTheme(palette),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

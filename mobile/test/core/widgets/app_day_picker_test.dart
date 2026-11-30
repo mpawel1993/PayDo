@@ -47,8 +47,8 @@ void main() {
   testWidgets('highlights the initial day', (tester) async {
     await open(tester, initialDay: 10);
 
-    expect(dayBackground(tester, 10), AppColors.primary);
-    expect(dayBackground(tester, 11), isNot(AppColors.primary));
+    expect(dayBackground(tester, 10), AppColors.dark.primary);
+    expect(dayBackground(tester, 11), isNot(AppColors.dark.primary));
   });
 
   testWidgets('tapping a day resolves to that day', (tester) async {

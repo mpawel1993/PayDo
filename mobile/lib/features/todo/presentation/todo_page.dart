@@ -81,24 +81,28 @@ class _TodoPageState extends ConsumerState<TodoPage> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: AppSpacing.sm,
                     children: [
-                      Semantics(
-                        label: l10n.todoCurrentWeek,
-                        button: true,
-                        child: TextButton(
-                          onPressed: onCurrentWeek ? null : ref.read(selectedWeekState.notifier).selectCurrent,
-                          child: AppIcon(
-                            PrimeIcon.bullseye,
-                            color: onCurrentWeek ? AppColors.placeholder : AppColors.primary,
-                            size: 20,
-                          ).testId(TestIds.todoCurrentWeekIcon),
+                      MergeSemantics(
+                        child: Semantics(
+                          label: l10n.todoCurrentWeek,
+                          button: true,
+                          child: TextButton(
+                            onPressed: onCurrentWeek ? null : ref.read(selectedWeekState.notifier).selectCurrent,
+                            child: AppIcon(
+                              PrimeIcon.bullseye,
+                              color: onCurrentWeek ? context.colors.placeholder : context.colors.primary,
+                              size: 20,
+                            ).testId(TestIds.todoCurrentWeekIcon),
+                          ),
                         ),
                       ).testId(TestIds.todoCurrentWeek),
-                      Semantics(
-                        label: l10n.todoJumpToDate,
-                        button: true,
-                        child: TextButton(
-                          onPressed: _jump,
-                          child: const AppIcon(PrimeIcon.calendar, color: AppColors.primary, size: 20).testId(TestIds.todoJumpIcon),
+                      MergeSemantics(
+                        child: Semantics(
+                          label: l10n.todoJumpToDate,
+                          button: true,
+                          child: TextButton(
+                            onPressed: _jump,
+                            child: AppIcon(PrimeIcon.calendar, color: context.colors.primary, size: 20).testId(TestIds.todoJumpIcon),
+                          ),
                         ),
                       ).testId(TestIds.todoJump),
                       FilledButton(

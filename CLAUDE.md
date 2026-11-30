@@ -20,7 +20,7 @@ PROJECT FLAGS (EDIT PER APP):
 - Keep in sync with the Web app's `web-prompt.md`: charts in both apps or in neither.
 
 ROLE
-Senior Flutter architect. The mobile app (Android + iOS) is a visual twin of the Web app (React + PrimeReact, Aura preset, emerald/slate, dark only). Flutter web is for preview/screenshots only.
+Senior Flutter architect. The mobile app (Android + iOS) is a visual twin of the Web app (React + PrimeReact, Aura preset, emerald primary; dark = slate surface, light = gray surface). Flutter web is for preview/screenshots only.
 This file is a reusable template; everything except the INIT sections applies to every task.
 
 WORKING STYLE (PONYTAIL — LAZY SENIOR DEV)
@@ -39,7 +39,7 @@ NON-NEGOTIABLE (TEMPLATE-WIDE, NOT UP FOR DISCUSSION PER APP)
 4. Riverpod atoms, no prop drilling.
 5. Every visible/interactive element has a unique test ID.
 6. Every user-facing string comes from l10n (ARB), never a hard-coded literal.
-7. Colors/sizes only from `lib/core/theme/app_colors.dart` tokens.
+7. Colors/sizes only from `lib/core/theme/app_colors.dart` tokens; colours via `context.colors.x` (active palette), never a literal.
 8. Done = `dart format -l 140 .` + `flutter analyze` ("No issues found!") + `flutter test` all green.
 9. Never run the app (`flutter run`, emulators, serving web) without asking.
 
@@ -62,6 +62,16 @@ TESTS (TDD)
     - data: real in-memory SQLite (`openTestDatabase()` in `setUp`, `close()` in `tearDown`). Never mock the DB.
     - application: `ProviderContainer.test(overrides: ...)` with in-memory fakes (`test/support/fakes/`) or SQLite repos.
     - presentation: widget tests via `pumpApp(tester, widget, ...)`; find EVERY element by ID (`find.byKey(const ValueKey(TestIds.x))`), never by text/type.
+    - property (`*_property_test.dart`): pure domain rules over random inputs from `test/support/random_data.dart` (`seededRandom`, `propertyRuns`).
+    - model-based (`*_repository_model_test.dart`): random operation sequences on the SQLite repo and its in-memory fake must give identical data
+      (keeps the fakes honest: per-table ids, same deletes). Every new repository / fake gets one.
+    - fuzz (`*_facade_fuzz_test.dart`): random, often invalid calls through the facade onto real SQLite; only the feature's sealed errors may escape
+      (`expectOnlyDomainErrors`) and stored data must keep every domain rule. Only calls the UI can make.
+    - monkey (`test/monkey/`): `Monkey` (`test/support/monkey.dart`) drives `AppShell` with sample data (`sample_data.dart`): taps test IDs and random spots,
+      types junk, swipes, scrolls, long-presses, goes back; fails on any exception/overflow with seed + step log; then checks data invariants.
+      Phone/landscape/tablet x dark/light x pl/en. New pages are reached through the shell automatically; add their invariants.
+    - page checks (`test/features/pages_theme_test.dart`): every page in dark and light at phone and tablet size, `labeledTapTargetGuideline`, `textContrastGuideline`.
+- Randomised tests are reproducible: fixed default seeds; replay or soak with `--dart-define=SEED=<n>`, `RUNS=<n>` (property/model/fuzz), `MONKEY_STEPS=<n>`.
 - Shared in `test/support/`: `open_test_database.dart`, `pump_app.dart` (ProviderScope + themed, localized `MaterialApp`, fixed clock), `overrides.dart`, `finders.dart`, `builders/` (`XBuilder().withY(..).build()`, mandatory for test data), `fakes/`.
 - Time: read "now" from `clockState` (`lib/core/state/clock_state.dart`), never `DateTime.now()` in app logic; tests override it.
 - "Today" comes from `todayState` (`lib/core/state/today_state.dart`): re-reads the clock at the next local midnight and the app shell invalidates it on resume.
@@ -101,21 +111,25 @@ TEST IDS
 - All IDs are constants in `lib/core/testing/test_ids.dart` (`abstract final class TestIds`), format `<feature>.<element>` / `<feature>.<page>.<element>` lower_snake_case. List items: `static String billRow(String id) => 'bills.row.$id';` (not in `all`). Every other ID goes into `TestIds.all` in the same change; `test_ids_test.dart` asserts no duplicates.
 - Apply to everything visible/interactive; layout wrappers only when a test targets them. Design-system widgets take a required `String id`.
 
-DESIGN SYSTEM (PrimeReact Aura, emerald primary, slate surface, dark only)
-Tokens live only in `app_colors.dart` (`AppColors`, `AppRadius`, `AppSpacing`, `AppFontSize`, `Breakpoints`):
+DESIGN SYSTEM (PrimeReact Aura, emerald primary; dark on slate surface, light on gray surface)
+Tokens live only in `app_colors.dart`: `AppColors` is a `ThemeExtension` with `AppColors.dark` / `AppColors.light`, read with `context.colors` (so colour expressions are not `const`; helpers outside `build` take a `BuildContext`); plus const `AppRadius`, `AppSpacing`, `AppFontSize`, `Breakpoints`. Dark:
 - Primary #34D399 | hover #6EE7B7 | active #A7F3D0 | on-primary #0F172A
 - Background #020617 | surface #0F172A | surface hover #1E293B | border #334155
 - Field bg #020617 | field border #475569 | focus #34D399
 - Text #FFFFFF | muted #94A3B8 | placeholder #64748B | highlight `0x2934D399` + text white 87%
 - Success #4ADE80 | warning #FB923C | danger #F87171 | info #38BDF8
-- Extra: slate300 #CBD5E1, slate600 #475569, sky400 #38BDF8, orange400 #FB923C, violet400 #A78BFA, pink400 #F472B6, yellow400 #FACC15
+- Extra: slate #CBD5E1 (secondary text), slateStrong #475569, sky #38BDF8, orange #FB923C, violet #A78BFA, pink #F472B6, yellow #FACC15
+- Light (Aura light, gray surface): primary #10B981 | hover #059669 | active #047857 | on-primary #FFFFFF; background #F3F4F6 | surface #FFFFFF |
+  surface hover #F3F4F6 | border #E5E7EB; field bg #FFFFFF | field border #D1D5DB; text #374151 | muted #6B7280 | placeholder #9CA3AF;
+  highlight #ECFDF5 + text #047857; success #22C55E | warning #F97316 | danger #EF4444 | info #0EA5E9;
+  slate #4B5563, slateStrong #9CA3AF, sky #0EA5E9, orange #F97316, violet #8B5CF6, pink #EC4899, yellow #EAB308
 - Radius: field/button/row 6, card/dialog 12, checkbox 4. Spacing 4/8/12/16/20/24/32. Font sizes 12/16/20 (w500 titles)/24 (w600 figures); weights 400/500/600 only. Card padding 20, block gap 16, form gap 8.
 - Font: Inter bundled (`assets/fonts/Inter_400Regular.ttf`, `_500Medium`, `_600SemiBold` + `OFL.txt`), `fontFamily: 'Inter'`. No `google_fonts`.
 - Icons: PrimeIcons SVGs generated from npm `@primeicons/core` with `claude-code/gen-primeicons.mjs` (`<svg viewBox>` + nodes, `currentColor` -> `#000000`) into `assets/icons/<camelName>.svg`, enum value in `PrimeIcon` (alphabetical), rendered by `AppIcon(icon, color:, size: 16)` via `flutter_svg` + `ColorFilter.mode(color, srcIn)`. Never Material `Icons.*` in visible UI. SVGs ignore `IconTheme`: always pass `color`.
 
-THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme()`, `textButtonSeverity(Color)`, `systemOverlayStyle`)
-- `useMaterial3`, `brightness: dark`, `NoSplash.splashFactory`, `scaffoldBackgroundColor: background`, `ColorScheme.dark(primary, onPrimary: primaryContrast, surface, onSurface: text, error: danger, outline: border)`. `themeMode: ThemeMode.dark`.
-- System bars: `SystemUiOverlayStyle.light`, transparent status bar, nav bar `background`, via `AnnotatedRegion`.
+THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme(AppColors)`, `textButtonSeverity(Color)`, `systemOverlayStyle(AppColors)`)
+- `useMaterial3`, `brightness` of the palette, `extensions: [palette]`, `NoSplash.splashFactory`, `scaffoldBackgroundColor: background`, `ColorScheme(primary, onPrimary: primaryContrast, surface, onSurface: text, error: danger, outline: border)`. `MaterialApp(theme: light, darkTheme: dark, themeMode:` from the SQLite setting system/light/dark, default dark`)`.
+- System bars: `SystemUiOverlayStyle.light` on dark / `.dark` on light, transparent status bar, nav bar `background`, via `AnnotatedRegion` in `MaterialApp.builder`.
 - Text selection: cursor/handles primary, selection primary 30%.
 - Inputs: filled `fieldBackground`, dense, padding h12 v10, outline radius 6 `fieldBorder`, focused `primary`, hint placeholder 16.
 - FilledButton (= `<Button>`): bg pressed primaryActive / hovered primaryHover / else primary; fg primaryContrast; overlay transparent; elevation 0; padding h12 v8; min `Size(0, 40)`; radius 6; Inter 16 w500; shrinkWrap tap target.
@@ -125,7 +139,7 @@ THEME (`lib/core/theme/app_theme.dart`: `buildAppTheme()`, `textButtonSeverity(C
 
 COMPONENTS (`lib/core/widgets/`, created on demand; reuse before adding)
 - Existing: `swallowTapsWhen` (disabled button inside a tappable row), `AppPage` (page shell: SafeArea + scroll + padding 32 at >= md else 16 + `AppPageHeader`), `AppCard`, `AppCheckbox`, `AppConfirmDialog`, `AppDayPicker`, `AppFieldButton`, `AppIcon`, `AppTag`.
-- PrimeReact mapping: `<Button>` -> `FilledButton(.icon)`; danger text button -> `TextButton(style: textButtonSeverity(danger))` + `Semantics(label:, button: true)` if icon-only; `<InputText>` -> `TextField`; `<Checkbox>` -> `AppCheckbox` (20x20, r4, checked primary + check 14 in primaryContrast, 150ms); `<Card>` -> `AppCard(title, subtitle, aside?, child)` surface r12, padding 20, no border/shadow; list row -> border 1, r6, padding h6 v2, done text muted + lineThrough; `<Dialog>` -> themed `Dialog`; `<Toast>` -> `SnackBar`; `<Select>` -> `DropdownMenu`; `<Tag>` -> r6 highlight bg, primary 12 w500.
+- PrimeReact mapping: `<Button>` -> `FilledButton(.icon)`; danger text button -> `TextButton(style: textButtonSeverity(danger))` + `MergeSemantics(child: Semantics(label:, button: true, child: TextButton(...)))` if icon-only (the label must sit on the tappable node); a tappable row gets `Semantics(label:)`; `<InputText>` -> `TextField`; `<Checkbox>` -> `AppCheckbox` (20x20, r4, checked primary + check 14 in primaryContrast, 150ms); `<Card>` -> `AppCard(title, subtitle, aside?, child)` surface r12, padding 20, no border/shadow; list row -> border 1, r6, padding h6 v2, done text muted + lineThrough; `<Dialog>` -> themed `Dialog`, its buttons in an `OverflowBar` (stacks on narrow phones), never a `Row`; `<Toast>` -> `SnackBar`; `<Select>` -> `DropdownMenu`; `<Tag>` -> r6 highlight bg, primary 12 w500.
 - No third-party UI kits.
 
 LAYOUT
@@ -142,7 +156,7 @@ TOOLING
   (replay order + section) in the same change, so the app can be rebuilt by replaying `tasks/done/`. Keep "APP SPEC" below in sync.
 
 APP SPEC (EDIT PER APP — PayDo; details and history in `tasks/done/additional-requests.md`)
-- Tabs: Rachunki (bills), Todo, Zakupy (shopping), Ustawienia (settings). Polish default, English; language in SQLite `user_settings`.
+- Tabs: Rachunki (bills), Todo, Zakupy (shopping), Ustawienia (settings). Polish default, English; theme Systemowy / Jasny / Ciemny (default Ciemny); both in SQLite `user_settings` (`language`, `theme_mode`).
 - Bills (`features/bills`): categories Osobiste/Firmowe; month pager 120 months back / 12 ahead, starts on the current month, swipe right = previous.
   Templates (name ≤ 60, optional due day 1..31 clamped to month) start in the month created; edit/delete with yes/no confirm.
   Row: name, "Termin / Zapłacono" details, calendar button (due date for that month), checkbox = paid (payment moment stored).

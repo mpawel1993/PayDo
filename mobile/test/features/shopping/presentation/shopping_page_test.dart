@@ -105,7 +105,7 @@ void main() {
     expect(textOf(tester, TestIds.shoppingItemName(oil.id)), 'Oil');
     expect(textOf(tester, TestIds.shoppingItemDueDate(oil.id)), 'Termin: 20.11.2026');
     expect(byId(TestIds.shoppingItemReminderIcon(oil.id)), findsOneWidget);
-    expect(_rowBorder(tester, oil.id), AppColors.sky400);
+    expect(_rowBorder(tester, oil.id), AppColors.dark.sky);
   });
 
   testWidgets('clearing the due date clears the reminders', (tester) async {
@@ -173,7 +173,7 @@ void main() {
     await _tap(tester, TestIds.shoppingItemDialogSave);
 
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w produkcie „Milk”?');
-    expect(_yesColor(tester), AppColors.yellow400);
+    expect(_yesColor(tester), AppColors.dark.yellow);
     await _tap(tester, TestIds.confirmDialogNo);
     expect(repository.storedItems.single.name, 'Milk');
 
@@ -190,7 +190,7 @@ void main() {
 
     await _tap(tester, TestIds.shoppingItemDelete(5));
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno usunąć produkt „Milk”?');
-    expect(_yesColor(tester), AppColors.danger);
+    expect(_yesColor(tester), AppColors.dark.danger);
     await _tap(tester, TestIds.confirmDialogNo);
     expect(repository.storedItems, hasLength(1));
 
@@ -241,7 +241,7 @@ void main() {
     await _tap(tester, TestIds.shoppingCategoryDialogSave);
 
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w kategorii „Spożywcze”?');
-    expect(_yesColor(tester), AppColors.yellow400);
+    expect(_yesColor(tester), AppColors.dark.yellow);
     await _tap(tester, TestIds.confirmDialogYes);
 
     expect(
@@ -257,7 +257,7 @@ void main() {
 
     await _tap(tester, TestIds.shoppingCategoryDelete(2));
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno usunąć kategorię „Car” razem z jej produktami?');
-    expect(_yesColor(tester), AppColors.danger);
+    expect(_yesColor(tester), AppColors.dark.danger);
     await _tap(tester, TestIds.confirmDialogYes);
 
     expect(repository.storedCategories, [_groceries]);

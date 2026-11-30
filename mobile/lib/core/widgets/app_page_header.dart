@@ -19,7 +19,7 @@ class AppPageHeader extends StatelessWidget {
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xxl, fontWeight: FontWeight.w600),
+          style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xxl, fontWeight: FontWeight.w600),
         ).testId(titleId),
       ),
       ?trailing,

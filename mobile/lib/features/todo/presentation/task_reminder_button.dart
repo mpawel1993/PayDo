@@ -71,7 +71,7 @@ class _RemindersDialogState extends State<_RemindersDialog> {
           children: [
             Text(
               l10n.todoReminderPickerTitle,
-              style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+              style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
             ).testId(TestIds.todoReminderDialogTitle),
             for (final r in TaskReminder.values)
               ListTile(
@@ -85,12 +85,15 @@ class _RemindersDialogState extends State<_RemindersDialog> {
                 ),
                 onTap: () => _toggle(r),
               ).testId(TestIds.todoReminderOption(r.name)),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.todoReminderDialogCancel),

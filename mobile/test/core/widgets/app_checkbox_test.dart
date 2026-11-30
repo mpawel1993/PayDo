@@ -16,7 +16,7 @@ void main() {
     await pumpApp(tester, AppCheckbox(id: 'test.cb', value: false, onChanged: (_) {}, label: 'Rent'));
 
     expect(byId('test.cb'), findsOneWidget);
-    expect(_box(tester).color, AppColors.fieldBackground);
+    expect(_box(tester).color, AppColors.dark.fieldBackground);
     expect(find.byType(AppIcon), findsNothing);
   });
 
@@ -24,7 +24,7 @@ void main() {
     await pumpApp(tester, AppCheckbox(id: 'test.cb', value: true, onChanged: (_) {}, label: 'Rent'));
     await tester.pumpAndSettle();
 
-    expect(_box(tester).color, AppColors.primary);
+    expect(_box(tester).color, AppColors.dark.primary);
     expect(tester.widget<AppIcon>(find.byType(AppIcon)).icon, PrimeIcon.check);
   });
 

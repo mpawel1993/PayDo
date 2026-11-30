@@ -49,20 +49,23 @@ class TaskFieldButton extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.fieldBackground,
-                  border: Border.all(color: AppColors.fieldBorder),
+                  color: context.colors.fieldBackground,
+                  border: Border.all(color: context.colors.fieldBorder),
                   borderRadius: BorderRadius.circular(AppRadius.field),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 6,
                   children: [
-                    AppIcon(icon, color: value == null ? AppColors.placeholder : AppColors.primary),
+                    AppIcon(icon, color: value == null ? context.colors.placeholder : context.colors.primary),
                     // Long values (several reminders) wrap instead of overflowing.
                     Flexible(
                       child: Text(
                         value ?? hint,
-                        style: TextStyle(color: value == null ? AppColors.placeholder : AppColors.text, fontSize: AppFontSize.base),
+                        style: TextStyle(
+                          color: value == null ? context.colors.placeholder : context.colors.text,
+                          fontSize: AppFontSize.base,
+                        ),
                       ),
                     ),
                   ],
@@ -72,13 +75,15 @@ class TaskFieldButton extends StatelessWidget {
           ).testId(id),
         ),
         if (value != null)
-          Semantics(
-            label: clearLabel,
-            button: true,
-            child: TextButton(
-              style: textButtonSeverity(AppColors.textMuted),
-              onPressed: onClear,
-              child: const AppIcon(PrimeIcon.times, color: AppColors.textMuted),
+          MergeSemantics(
+            child: Semantics(
+              label: clearLabel,
+              button: true,
+              child: TextButton(
+                style: textButtonSeverity(context.colors.textMuted),
+                onPressed: onClear,
+                child: AppIcon(PrimeIcon.times, color: context.colors.textMuted),
+              ),
             ),
           ).testId(clearId),
       ],

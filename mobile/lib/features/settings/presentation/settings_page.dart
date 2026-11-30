@@ -7,7 +7,9 @@ import '../../../core/testing/test_ids.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_page.dart';
 import '../application/language_state.dart';
+import '../application/theme_mode_state.dart';
 import '../domain/app_language.dart';
+import '../domain/app_theme_mode.dart';
 
 extension on AppLanguage {
   String label(AppLocalizations l10n) => switch (this) {
@@ -18,6 +20,20 @@ extension on AppLanguage {
   String get optionId => switch (this) {
     AppLanguage.pl => TestIds.settingsLanguageOptionPl,
     AppLanguage.en => TestIds.settingsLanguageOptionEn,
+  };
+}
+
+extension on AppThemeMode {
+  String label(AppLocalizations l10n) => switch (this) {
+    AppThemeMode.system => l10n.themeSystem,
+    AppThemeMode.light => l10n.themeLight,
+    AppThemeMode.dark => l10n.themeDark,
+  };
+
+  String get optionId => switch (this) {
+    AppThemeMode.system => TestIds.settingsThemeOptionSystem,
+    AppThemeMode.light => TestIds.settingsThemeOptionLight,
+    AppThemeMode.dark => TestIds.settingsThemeOptionDark,
   };
 }
 
@@ -34,7 +50,7 @@ class SettingsPage extends ConsumerWidget {
       children: [
         Text(
           l10n.settingsLanguage,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base, fontWeight: FontWeight.w500),
+          style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base, fontWeight: FontWeight.w500),
         ).testId(TestIds.settingsLanguageLabel),
         RadioGroup<AppLanguage>(
           groupValue: ref.watch(languageState).value,
@@ -49,6 +65,23 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
         ).testId(TestIds.settingsLanguageOptions),
+        Text(
+          l10n.settingsTheme,
+          style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base, fontWeight: FontWeight.w500),
+        ).testId(TestIds.settingsThemeLabel),
+        RadioGroup<AppThemeMode>(
+          groupValue: ref.watch(themeModeState).value,
+          onChanged: (mode) {
+            if (mode != null) ref.read(themeModeState.notifier).setThemeMode(mode);
+          },
+          child: Column(
+            spacing: AppSpacing.xs,
+            children: [
+              for (final mode in AppThemeMode.values)
+                RadioListTile<AppThemeMode>(value: mode, title: Text(mode.label(l10n))).testId(mode.optionId),
+            ],
+          ),
+        ).testId(TestIds.settingsThemeOptions),
       ],
     );
   }

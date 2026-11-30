@@ -8,11 +8,14 @@ final class InMemoryShoppingRepository implements ShoppingRepository {
   InMemoryShoppingRepository({List<ShoppingCategory> categories = const [], List<ShoppingItem> items = const []})
     : _categories = [...categories],
       _items = [...items],
-      _nextId = [...categories.map((c) => c.id), ...items.map((i) => i.id)].fold(0, (max, id) => id > max ? id : max) + 1;
+      _nextCategoryId = categories.fold(0, (max, c) => c.id > max ? c.id : max) + 1,
+      _nextItemId = items.fold(0, (max, i) => i.id > max ? i.id : max) + 1;
 
   final List<ShoppingCategory> _categories;
   final List<ShoppingItem> _items;
-  int _nextId;
+  // One counter per table, like SQLite AUTOINCREMENT: a category and an item can share an id.
+  int _nextCategoryId;
+  int _nextItemId;
 
   List<ShoppingCategory> get storedCategories => List.unmodifiable(_categories);
 
@@ -23,7 +26,7 @@ final class InMemoryShoppingRepository implements ShoppingRepository {
 
   @override
   Future<ShoppingCategory> insertCategory({required String name, required CategoryColor color}) async {
-    final category = ShoppingCategory(id: _nextId++, name: name, color: color);
+    final category = ShoppingCategory(id: _nextCategoryId++, name: name, color: color);
     _categories.add(category);
     return category;
   }
@@ -50,7 +53,7 @@ final class InMemoryShoppingRepository implements ShoppingRepository {
     CalendarDate? dueDate,
     Set<ShoppingReminder> reminders = const {},
   }) async {
-    final item = ShoppingItem(id: _nextId++, categoryId: categoryId, name: name, dueDate: dueDate, reminders: reminders);
+    final item = ShoppingItem(id: _nextItemId++, categoryId: categoryId, name: name, dueDate: dueDate, reminders: reminders);
     _items.add(item);
     return item;
   }

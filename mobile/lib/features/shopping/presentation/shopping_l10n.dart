@@ -19,15 +19,15 @@ String categoryName(BuildContext context, ShoppingCategory category) {
   };
 }
 
-Color categoryColor(CategoryColor color) => switch (color) {
-  CategoryColor.emerald => AppColors.primary,
-  CategoryColor.sky => AppColors.sky400,
-  CategoryColor.orange => AppColors.orange400,
-  CategoryColor.violet => AppColors.violet400,
-  CategoryColor.pink => AppColors.pink400,
-  CategoryColor.yellow => AppColors.yellow400,
-  CategoryColor.red => AppColors.danger,
-  CategoryColor.slate => AppColors.slate300,
+Color categoryColor(BuildContext context, CategoryColor color) => switch (color) {
+  CategoryColor.emerald => context.colors.primary,
+  CategoryColor.sky => context.colors.sky,
+  CategoryColor.orange => context.colors.orange,
+  CategoryColor.violet => context.colors.violet,
+  CategoryColor.pink => context.colors.pink,
+  CategoryColor.yellow => context.colors.yellow,
+  CategoryColor.red => context.colors.danger,
+  CategoryColor.slate => context.colors.slate,
 };
 
 /// "20.11.2026"

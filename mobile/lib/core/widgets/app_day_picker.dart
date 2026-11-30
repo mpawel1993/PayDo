@@ -29,7 +29,7 @@ Future<DayPick?> showAppDayOfMonthPicker(
           children: [
             Text(
               title,
-              style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+              style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
             ).testId(TestIds.dayPickerTitle),
             Column(
               spacing: AppSpacing.xs,
@@ -49,16 +49,20 @@ Future<DayPick?> showAppDayOfMonthPicker(
                   ),
               ],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.danger),
+                  style: textButtonSeverity(context.colors.danger),
                   onPressed: () => Navigator.of(context).pop<DayPick>((day: null)),
                   child: Text(clearLabel),
                 ).testId(TestIds.dayPickerClear),
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(cancelLabel),
                 ).testId(TestIds.dayPickerCancel),
@@ -89,13 +93,13 @@ class _DayCell extends StatelessWidget {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.surfaceHover,
+            color: selected ? context.colors.primary : context.colors.surfaceHover,
             borderRadius: BorderRadius.circular(AppRadius.field),
           ),
           child: Text(
             '$day',
             style: TextStyle(
-              color: selected ? AppColors.primaryContrast : AppColors.text,
+              color: selected ? context.colors.primaryContrast : context.colors.text,
               fontSize: AppFontSize.base,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),

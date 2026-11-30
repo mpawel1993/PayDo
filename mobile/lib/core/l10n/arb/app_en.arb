@@ -263,5 +263,13 @@
   "confirmEditShoppingCategory": "Are you sure you want to save changes to the category “{name}”?",
   "@confirmEditShoppingCategory": {"description": "Confirmation before saving category changes", "placeholders": {"name": {"type": "String"}}},
   "confirmDeleteShoppingCategory": "Are you sure you want to delete the category “{name}” with all its items?",
-  "@confirmDeleteShoppingCategory": {"description": "Confirmation before deleting a category and its items", "placeholders": {"name": {"type": "String"}}}
+  "@confirmDeleteShoppingCategory": {"description": "Confirmation before deleting a category and its items", "placeholders": {"name": {"type": "String"}}},
+  "settingsTheme": "Theme",
+  "@settingsTheme": {"description": "Settings page: theme section label"},
+  "themeSystem": "System",
+  "@themeSystem": {"description": "Theme option: follow the phone's light/dark setting"},
+  "themeLight": "Light",
+  "@themeLight": {"description": "Theme option: light"},
+  "themeDark": "Dark",
+  "@themeDark": {"description": "Theme option: dark"}
 }

@@ -125,7 +125,7 @@ void main() {
     await tester.enterText(byId(TestIds.todoTaskDialogDescription), '');
     await _tap(tester, TestIds.todoTaskDialogSave);
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w zadaniu powtarzalnym „Siłownia”?');
-    expect(_yesColor(tester), AppColors.yellow400);
+    expect(_yesColor(tester), AppColors.dark.yellow);
     expect(repository.storedRecurring.single, gym, reason: 'nothing saved before Yes');
     await _tap(tester, TestIds.confirmDialogYes);
 

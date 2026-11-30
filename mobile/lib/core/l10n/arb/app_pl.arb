@@ -131,5 +131,9 @@
   "confirmEditShoppingItem": "Czy na pewno zapisać zmiany w produkcie „{name}”?",
   "confirmDeleteShoppingItem": "Czy na pewno usunąć produkt „{name}”?",
   "confirmEditShoppingCategory": "Czy na pewno zapisać zmiany w kategorii „{name}”?",
-  "confirmDeleteShoppingCategory": "Czy na pewno usunąć kategorię „{name}” razem z jej produktami?"
+  "confirmDeleteShoppingCategory": "Czy na pewno usunąć kategorię „{name}” razem z jej produktami?",
+  "settingsTheme": "Motyw",
+  "themeSystem": "Systemowy",
+  "themeLight": "Jasny",
+  "themeDark": "Ciemny"
 }

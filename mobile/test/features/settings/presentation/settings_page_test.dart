@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paydo/app.dart';
 import 'package:paydo/core/testing/test_ids.dart';
 import 'package:paydo/features/settings/domain/app_language.dart';
+import 'package:paydo/features/settings/domain/app_theme_mode.dart';
+import 'package:paydo/core/theme/app_colors.dart';
+import 'package:paydo/features/navigation/presentation/app_shell.dart';
 import 'package:paydo/features/settings/presentation/settings_page.dart';
 
 import '../../../support/fakes/in_memory_bills_repository.dart';
@@ -16,6 +19,9 @@ Finder _id(String id) => find.byKey(ValueKey<String>(id));
 String _text(WidgetTester tester, String id) => tester.widget<Text>(find.descendant(of: _id(id), matching: find.byType(Text)).first).data!;
 
 AppLanguage? _selected(WidgetTester tester) => tester.widget<RadioGroup<AppLanguage>>(find.byType(RadioGroup<AppLanguage>)).groupValue;
+
+AppThemeMode? _selectedTheme(WidgetTester tester) =>
+    tester.widget<RadioGroup<AppThemeMode>>(find.byType(RadioGroup<AppThemeMode>)).groupValue;
 
 void main() {
   testWidgets('shows title, language label and both options in Polish', (tester) async {
@@ -69,5 +75,40 @@ void main() {
 
     expect(repository.language, AppLanguage.pl);
     expect(_text(tester, TestIds.settingsTitle), 'Ustawienia');
+  });
+
+  for (final (locale, label, system, light, dark) in [
+    ('pl', 'Motyw', 'Systemowy', 'Jasny', 'Ciemny'),
+    ('en', 'Theme', 'System', 'Light', 'Dark'),
+  ]) {
+    testWidgets('shows the theme options, dark selected by default ($locale)', (tester) async {
+      await pumpApp(tester, const SettingsPage(), locale: Locale(locale));
+      await tester.pump();
+
+      expect(_text(tester, TestIds.settingsThemeLabel), label);
+      expect(_text(tester, TestIds.settingsThemeOptionSystem), system);
+      expect(_text(tester, TestIds.settingsThemeOptionLight), light);
+      expect(_text(tester, TestIds.settingsThemeOptionDark), dark);
+      expect(_id(TestIds.settingsThemeOptions), findsOneWidget);
+      expect(_selectedTheme(tester), AppThemeMode.dark);
+    });
+  }
+
+  testWidgets('selecting "Jasny" switches the whole app to the light palette and saves it', (tester) async {
+    final repository = InMemorySettingsRepository();
+    await tester.pumpWidget(
+      ProviderScope(overrides: [...settingsOverrides(repository), ...billsOverrides(InMemoryBillsRepository())], child: const App()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(_id(TestIds.navigationTabSettings));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(_id(TestIds.settingsThemeOptionLight));
+    await tester.tap(_id(TestIds.settingsThemeOptionLight));
+    await tester.pumpAndSettle();
+
+    expect(repository.themeMode, AppThemeMode.light);
+    expect(_selectedTheme(tester), AppThemeMode.light);
+    expect(AppColors.of(tester.element(find.byType(AppShell))), AppColors.light);
   });
 }

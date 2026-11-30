@@ -215,7 +215,7 @@ void main() {
     await tester.tap(byId(TestIds.billTemplatesRowDelete(1)));
     await tester.pumpAndSettle();
 
-    expect(_yesColor(tester), AppColors.danger);
+    expect(_yesColor(tester), AppColors.dark.danger);
   });
 
   group('editing', () {
@@ -257,7 +257,7 @@ void main() {
       await tester.tap(byId(TestIds.billTemplatesEditSave));
       await tester.pumpAndSettle();
       expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w szablonie „Czynsz”?');
-      expect(_yesColor(tester), AppColors.yellow400);
+      expect(_yesColor(tester), AppColors.dark.yellow);
 
       await tester.tap(byId(TestIds.confirmDialogYes));
       await tester.pumpAndSettle();
@@ -311,7 +311,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final day10 = tester.widget<Container>(find.descendant(of: byId(TestIds.dayPickerDay(10)), matching: find.byType(Container)).first);
-      expect((day10.decoration! as BoxDecoration).color, AppColors.primary);
+      expect((day10.decoration! as BoxDecoration).color, AppColors.dark.primary);
     });
   });
 }

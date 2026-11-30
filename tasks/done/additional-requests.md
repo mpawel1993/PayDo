@@ -36,6 +36,8 @@ Every task ends with: "Remember about rules first of all model then write tests 
 | 19 | Section 3.11 (terminal)                        | Yellow confirmation when editing tasks                                             |
 | 20 | Section 3.12 (terminal)                        | Paid bills and done tasks are read-only                                            |
 | 21 | `shopping-poc.md` + `shopping-poc.excalidraw` + section 2.9 | Shopping page: categories, items, to buy / bought, reminders              |
+| 22 | Section 3.13 (terminal)                        | Theme setting: system / light / dark (Aura light, gray surface)                    |
+| 23 | Section 3.14 (terminal)                        | Property, model-based, fuzz and monkey tests; fixes they found                     |
 
 Section 4 is the reference of how the finished app behaves. Use it to check the result.
 
@@ -235,13 +237,42 @@ Section 4 is the reference of how the finished app behaves. Use it to check the 
 - A disabled button inside a tappable row swallows the tap (`swallowTapsWhen`, `lib/core/widgets/tap_guard.dart`),
   otherwise the tap would fall through and untick the row.
 
+### 3.13 Light theme and theme setting
+Request: "please add possiblity to choose theme in setting as a dark, light and sytem, and as a light choose primereact aura with emerland and gray surface".
+- Settings page: second section "Motyw" / "Theme" with radios Systemowy / Jasny / Ciemny (System / Light / Dark) under the language.
+  Stored in `user_settings` key `theme_mode` (enum name; unknown = default). Default Ciemny, so the app looks as before until changed.
+  Systemowy follows the phone's light/dark setting live (`ThemeMode.system`).
+- Light palette = PrimeReact Aura light with emerald primary (500) and gray surface: app background gray 100, cards white, borders gray 200,
+  text gray 700, muted gray 500, placeholder gray 400, highlight emerald 50 / 700; severities and extra colours one shade darker (500) than dark mode.
+  Tokens listed in CLAUDE.md DESIGN SYSTEM.
+- Implementation: `AppColors` became a `ThemeExtension` with `dark` and `light` instances read via `context.colors` in every widget
+  (all features, bills and todo included, mechanical change only); extra tokens renamed without the shade (`sky400` -> `sky`, `slate300` -> `slate`, ...).
+  While settings load, the placeholder uses the phone's brightness.
+
+### 3.14 More tests, monkey tests
+Request: "please add a lot of thests with monkey tests also". Test kinds and how to replay them: see CLAUDE.md TESTS.
+- Added: property tests (dates, months, weeks, windows, all three reminder planners, week plan, shopping list, validation),
+  model-based tests (SQLite vs in-memory fake for bills, todo, shopping), facade fuzz tests (bills, todo, shopping on SQLite),
+  the app monkey (4 screen/theme/language configs x 2 seeds x 150 steps by default), page render + accessibility checks in both themes.
+- Fixed because the tests found them:
+  - Shopping header overflowed on a 360 px phone: the "Do kupienia / Kupione" switch moves under the title below `sm` (next to it from `sm`).
+  - Dialog button rows overflowed on a 360 px phone (e.g. "No due date" + "Cancel"): all 9 dialogs use `OverflowBar`.
+  - Icon-only buttons announced as unnamed buttons by screen readers: labels merged onto the tappable node (`MergeSemantics`), 25 places;
+    tappable bill and shopping rows got a label; the tap guard of disabled buttons is hidden from semantics.
+  - Test fakes differed from SQLite: shopping and todo fakes shared one id counter across tables (now per table, like AUTOINCREMENT),
+    the bills fake kept empty entries (now removed, like SQLite).
+- Found, not changed (bills untouched, not reachable from the UI): `BillsFacade.setPaid` for an unknown template id leaks a SQLite
+  foreign-key error; `BillTemplateNotFound` is declared but never thrown.
+- Open decision: exact Aura light fails WCAG AA text contrast (white on emerald 500 = 2.5:1, red 500 text = 3.8:1, needs 4.5:1).
+  The light-theme contrast checks are skipped until decided (keep exact Aura, or darken light primary/danger, e.g. emerald 700 / red 600).
+
 ---
 
 ## 4. Reference: the finished app
 
 ### Storage (SQLite migrations, in order)
 1. `app_meta(key, value)`
-2. `user_settings(key, value)` – language
+2. `user_settings(key, value)` – language, theme_mode (3.13)
 3. `bill_templates(id, name, category, start_month, end_month, created_at)`, `bill_payments`
 4. `bill_entries(template_id, month, due_date, paid_at)` – replaces `bill_payments` (data copied)
 5. `bill_templates.due_day`

@@ -5,10 +5,12 @@ import 'app_colors.dart';
 
 const appFontFamily = 'Inter';
 
-final systemOverlayStyle = SystemUiOverlayStyle.light.copyWith(
-  statusBarColor: Colors.transparent,
-  systemNavigationBarColor: AppColors.background,
-);
+/// Light status/navigation bar icons on the dark palette, dark icons on the light one.
+SystemUiOverlayStyle systemOverlayStyle(AppColors c) =>
+    (c.brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: c.background,
+    );
 
 const _buttonPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
 const _buttonText = TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.base, fontWeight: FontWeight.w500);
@@ -31,55 +33,64 @@ ButtonStyle textButtonSeverity(Color c) => ButtonStyle(
   ),
 );
 
-ThemeData buildAppTheme() {
-  const colorScheme = ColorScheme.dark(
-    primary: AppColors.primary,
-    onPrimary: AppColors.primaryContrast,
-    surface: AppColors.surface,
-    onSurface: AppColors.text,
-    error: AppColors.danger,
-    outline: AppColors.border,
+ThemeData buildAppTheme([AppColors c = AppColors.dark]) {
+  final colorScheme = ColorScheme(
+    brightness: c.brightness,
+    primary: c.primary,
+    onPrimary: c.primaryContrast,
+    secondary: c.primary,
+    onSecondary: c.primaryContrast,
+    surface: c.surface,
+    onSurface: c.text,
+    error: c.danger,
+    onError: c.primaryContrast,
+    outline: c.border,
   );
-  const smallText = TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: AppColors.text);
+  final smallText = TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: c.text);
 
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: c.brightness,
+    extensions: [c],
     fontFamily: appFontFamily,
     colorScheme: colorScheme,
-    scaffoldBackgroundColor: AppColors.background,
-    canvasColor: AppColors.background,
+    scaffoldBackgroundColor: c.background,
+    canvasColor: c.background,
     splashFactory: NoSplash.splashFactory,
-    textTheme: ThemeData.dark().textTheme.apply(fontFamily: appFontFamily, bodyColor: AppColors.text, displayColor: AppColors.text),
+    textTheme: (c.brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
+      fontFamily: appFontFamily,
+      bodyColor: c.text,
+      displayColor: c.text,
+    ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: AppColors.primary,
-      selectionHandleColor: AppColors.primary,
-      selectionColor: AppColors.primary.withValues(alpha: 0.3),
+      cursorColor: c.primary,
+      selectionHandleColor: c.primary,
+      selectionColor: c.primary.withValues(alpha: 0.3),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.fieldBackground,
+      fillColor: c.fieldBackground,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      border: _fieldBorder(AppColors.fieldBorder),
-      enabledBorder: _fieldBorder(AppColors.fieldBorder),
-      focusedBorder: _fieldBorder(AppColors.focusBorder),
-      errorBorder: _fieldBorder(AppColors.danger),
-      focusedErrorBorder: _fieldBorder(AppColors.danger),
-      hintStyle: const TextStyle(color: AppColors.placeholder, fontSize: AppFontSize.base),
+      border: _fieldBorder(c.fieldBorder),
+      enabledBorder: _fieldBorder(c.fieldBorder),
+      focusedBorder: _fieldBorder(c.focusBorder),
+      errorBorder: _fieldBorder(c.danger),
+      focusedErrorBorder: _fieldBorder(c.danger),
+      hintStyle: TextStyle(color: c.placeholder, fontSize: AppFontSize.base),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
-              ? AppColors.primary.withValues(alpha: 0.6)
+              ? c.primary.withValues(alpha: 0.6)
               : states.contains(WidgetState.pressed)
-              ? AppColors.primaryActive
+              ? c.primaryActive
               : states.contains(WidgetState.hovered)
-              ? AppColors.primaryHover
-              : AppColors.primary,
+              ? c.primaryHover
+              : c.primary,
         ),
-        foregroundColor: const WidgetStatePropertyAll(AppColors.primaryContrast),
+        foregroundColor: WidgetStatePropertyAll(c.primaryContrast),
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(0),
         padding: const WidgetStatePropertyAll(_buttonPadding),
@@ -90,7 +101,7 @@ ThemeData buildAppTheme() {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: textButtonSeverity(AppColors.primary).copyWith(
+      style: textButtonSeverity(c.primary).copyWith(
         padding: const WidgetStatePropertyAll(_buttonPadding),
         minimumSize: const WidgetStatePropertyAll(Size(40, 40)),
         shape: WidgetStatePropertyAll(_fieldShape),
@@ -99,148 +110,126 @@ ThemeData buildAppTheme() {
       ),
     ),
     datePickerTheme: DatePickerThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       shape: _cardShape,
-      headerBackgroundColor: AppColors.surface,
-      headerForegroundColor: AppColors.text,
-      dividerColor: AppColors.border,
-      weekdayStyle: const TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: AppColors.textMuted),
+      headerBackgroundColor: c.surface,
+      headerForegroundColor: c.text,
+      dividerColor: c.border,
+      weekdayStyle: TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: c.textMuted),
       dayStyle: const TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs),
       dayForegroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.primaryContrast
+            ? c.primaryContrast
             : states.contains(WidgetState.disabled)
-            ? AppColors.placeholder
-            : AppColors.text,
+            ? c.placeholder
+            : c.text,
       ),
       dayBackgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : Colors.transparent,
+        (states) => states.contains(WidgetState.selected) ? c.primary : Colors.transparent,
       ),
-      dayOverlayColor: WidgetStatePropertyAll(AppColors.primary.withValues(alpha: 0.16)),
+      dayOverlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.16)),
       todayForegroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primaryContrast : AppColors.primary,
+        (states) => states.contains(WidgetState.selected) ? c.primaryContrast : c.primary,
       ),
       todayBackgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : Colors.transparent,
+        (states) => states.contains(WidgetState.selected) ? c.primary : Colors.transparent,
       ),
-      todayBorder: const BorderSide(color: AppColors.primary),
-      yearForegroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primaryContrast : AppColors.text,
-      ),
+      todayBorder: BorderSide(color: c.primary),
+      yearForegroundColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? c.primaryContrast : c.text),
       yearBackgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : Colors.transparent,
+        (states) => states.contains(WidgetState.selected) ? c.primary : Colors.transparent,
       ),
-      cancelButtonStyle: textButtonSeverity(AppColors.textMuted),
-      confirmButtonStyle: textButtonSeverity(AppColors.primary),
+      cancelButtonStyle: textButtonSeverity(c.textMuted),
+      confirmButtonStyle: textButtonSeverity(c.primary),
     ),
     timePickerTheme: TimePickerThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: c.surface,
       shape: _cardShape,
-      helpTextStyle: const TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: AppColors.textMuted),
+      helpTextStyle: TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.xs, color: c.textMuted),
       hourMinuteShape: _fieldShape,
-      hourMinuteColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.highlight : AppColors.surfaceHover,
-      ),
-      hourMinuteTextColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.text,
-      ),
+      hourMinuteColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? c.highlight : c.surfaceHover),
+      hourMinuteTextColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? c.primary : c.text),
       dayPeriodShape: _fieldShape,
-      dayPeriodBorderSide: const BorderSide(color: AppColors.border),
-      dayPeriodColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.highlight : Colors.transparent,
-      ),
-      dayPeriodTextColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textMuted,
-      ),
-      dialBackgroundColor: AppColors.surfaceHover,
-      dialHandColor: AppColors.primary,
-      dialTextColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primaryContrast : AppColors.text,
-      ),
-      entryModeIconColor: AppColors.textMuted,
-      cancelButtonStyle: textButtonSeverity(AppColors.textMuted),
-      confirmButtonStyle: textButtonSeverity(AppColors.primary),
+      dayPeriodBorderSide: BorderSide(color: c.border),
+      dayPeriodColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? c.highlight : Colors.transparent),
+      dayPeriodTextColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? c.primary : c.textMuted),
+      dialBackgroundColor: c.surfaceHover,
+      dialHandColor: c.primary,
+      dialTextColor: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? c.primaryContrast : c.text),
+      entryModeIconColor: c.textMuted,
+      cancelButtonStyle: textButtonSeverity(c.textMuted),
+      confirmButtonStyle: textButtonSeverity(c.primary),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: AppColors.surface, surfaceTintColor: Colors.transparent, shape: _cardShape),
+    dialogTheme: DialogThemeData(backgroundColor: c.surface, surfaceTintColor: Colors.transparent, shape: _cardShape),
     menuTheme: MenuThemeData(
       style: MenuStyle(
-        backgroundColor: const WidgetStatePropertyAll(AppColors.surface),
+        backgroundColor: WidgetStatePropertyAll(c.surface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.field),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: c.border),
           ),
         ),
       ),
     ),
     dropdownMenuTheme: DropdownMenuThemeData(
       menuStyle: MenuStyle(
-        backgroundColor: const WidgetStatePropertyAll(AppColors.surface),
+        backgroundColor: WidgetStatePropertyAll(c.surface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.field),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: c.border),
           ),
         ),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: AppColors.surface,
-      contentTextStyle: const TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.base, color: AppColors.text),
+      backgroundColor: c.surface,
+      contentTextStyle: TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.base, color: c.text),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.field),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: c.border),
       ),
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: c.surface,
+        border: Border.all(color: c.border),
         borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       textStyle: smallText,
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: AppColors.primary,
-      linearTrackColor: AppColors.border,
-      circularTrackColor: AppColors.border,
-    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary, linearTrackColor: c.border, circularTrackColor: c.border),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primaryContrast : AppColors.textMuted,
-      ),
-      trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.fieldBorder,
-      ),
+      thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? c.primaryContrast : c.textMuted),
+      trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? c.primary : c.fieldBorder),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     radioTheme: RadioThemeData(
-      fillColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.fieldBorder,
-      ),
+      fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? c.primary : c.fieldBorder),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: AppColors.surfaceHover,
-      selectedColor: AppColors.highlight,
-      side: const BorderSide(color: AppColors.border),
+      backgroundColor: c.surfaceHover,
+      selectedColor: c.highlight,
+      side: BorderSide(color: c.border),
       shape: _fieldShape,
       labelStyle: smallText,
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.surface,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card))),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      indicatorColor: AppColors.highlight,
+      indicatorColor: c.highlight,
       indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.field)),
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -248,17 +237,17 @@ ThemeData buildAppTheme() {
           fontFamily: appFontFamily,
           fontSize: AppFontSize.xs,
           fontWeight: FontWeight.w500,
-          color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textMuted,
+          color: states.contains(WidgetState.selected) ? c.primary : c.textMuted,
         ),
       ),
     ),
     listTileTheme: ListTileThemeData(
-      textColor: AppColors.text,
-      iconColor: AppColors.textMuted,
-      selectedColor: AppColors.text,
+      textColor: c.text,
+      iconColor: c.textMuted,
+      selectedColor: c.text,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       shape: _fieldShape,
-      titleTextStyle: const TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.base, color: AppColors.text),
+      titleTextStyle: TextStyle(fontFamily: appFontFamily, fontSize: AppFontSize.base, color: c.text),
     ),
   );
 }

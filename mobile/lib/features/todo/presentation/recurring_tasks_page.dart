@@ -26,12 +26,14 @@ class RecurringTasksPage extends ConsumerWidget {
         id: TestIds.todoRecurringPage,
         titleId: TestIds.todoRecurringTitle,
         title: l10n.todoRecurringTitle,
-        leading: Semantics(
-          label: l10n.back,
-          button: true,
-          child: TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const AppIcon(PrimeIcon.arrowLeft, color: AppColors.primary, size: 20).testId(TestIds.todoRecurringBackIcon),
+        leading: MergeSemantics(
+          child: Semantics(
+            label: l10n.back,
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: AppIcon(PrimeIcon.arrowLeft, color: context.colors.primary, size: 20).testId(TestIds.todoRecurringBackIcon),
+            ),
           ),
         ).testId(TestIds.todoRecurringBack),
         children: switch (ref.watch(activeRecurringTasksState)) {
@@ -39,7 +41,7 @@ class RecurringTasksPage extends ConsumerWidget {
             for (var weekday = DateTime.monday; weekday <= DateTime.sunday; weekday++)
               _WeekdaySection(weekday: weekday, tasks: [...value.where((t) => t.weekday == weekday)]),
           ],
-          AsyncError() => [Text(l10n.loadError, style: const TextStyle(color: AppColors.danger)).testId(TestIds.todoRecurringError)],
+          AsyncError() => [Text(l10n.loadError, style: TextStyle(color: context.colors.danger)).testId(TestIds.todoRecurringError)],
           _ => [const Center(child: CircularProgressIndicator()).testId(TestIds.todoRecurringLoading)],
         },
       ),
@@ -78,18 +80,20 @@ class _WeekdaySection extends ConsumerWidget {
       id: TestIds.todoRecurringSection(weekday),
       titleId: TestIds.todoRecurringSectionTitle(weekday),
       title: name,
-      aside: Semantics(
-        label: l10n.todoAddRecurring(name),
-        button: true,
-        child: TextButton(
-          onPressed: () => _add(context, ref),
-          child: const AppIcon(PrimeIcon.plus, color: AppColors.primary).testId(TestIds.todoRecurringAddIcon(weekday)),
+      aside: MergeSemantics(
+        child: Semantics(
+          label: l10n.todoAddRecurring(name),
+          button: true,
+          child: TextButton(
+            onPressed: () => _add(context, ref),
+            child: AppIcon(PrimeIcon.plus, color: context.colors.primary).testId(TestIds.todoRecurringAddIcon(weekday)),
+          ),
         ),
       ).testId(TestIds.todoRecurringAdd(weekday)),
       child: tasks.isEmpty
           ? Text(
               l10n.todoRecurringEmpty,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+              style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
             ).testId(TestIds.todoRecurringEmpty(weekday))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,7 +160,7 @@ class _RecurringRow extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.only(left: AppSpacing.md, right: 2, top: 2, bottom: 2),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       child: Row(
@@ -172,46 +176,50 @@ class _RecurringRow extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         task.title,
-                        style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
+                        style: TextStyle(color: context.colors.text, fontSize: AppFontSize.base),
                       ).testId(TestIds.todoRecurringRowName(task.id)),
                     ),
                     if (task.reminders case final reminders when reminders.isNotEmpty)
                       Semantics(
                         label: l10n.todoReminderSet(remindersLabel(context, reminders)),
-                        child: const AppIcon(PrimeIcon.bell, color: AppColors.textMuted, size: 14),
+                        child: AppIcon(PrimeIcon.bell, color: context.colors.textMuted, size: 14),
                       ).testId(TestIds.todoRecurringRowReminderIcon(task.id)),
                   ],
                 ),
                 if (task.time case final time?)
                   Text(
                     taskTimeRangeLabel(context, time, task.endTime),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.xs),
+                    style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.xs),
                   ).testId(TestIds.todoRecurringRowDetails(task.id)),
                 if (task.description case final description?)
                   Text(
                     description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.slate300, fontSize: AppFontSize.xs),
+                    style: TextStyle(color: context.colors.slate, fontSize: AppFontSize.xs),
                   ).testId(TestIds.todoRecurringRowDescription(task.id)),
               ],
             ),
           ),
-          Semantics(
-            label: l10n.todoEdit(task.title),
-            button: true,
-            child: TextButton(
-              onPressed: () => _edit(context, ref),
-              child: const AppIcon(PrimeIcon.pencil, color: AppColors.primary).testId(TestIds.todoRecurringRowEditIcon(task.id)),
+          MergeSemantics(
+            child: Semantics(
+              label: l10n.todoEdit(task.title),
+              button: true,
+              child: TextButton(
+                onPressed: () => _edit(context, ref),
+                child: AppIcon(PrimeIcon.pencil, color: context.colors.primary).testId(TestIds.todoRecurringRowEditIcon(task.id)),
+              ),
             ),
           ).testId(TestIds.todoRecurringRowEdit(task.id)),
-          Semantics(
-            label: l10n.todoDelete(task.title),
-            button: true,
-            child: TextButton(
-              style: textButtonSeverity(AppColors.danger),
-              onPressed: () => _delete(context, ref),
-              child: const AppIcon(PrimeIcon.trash, color: AppColors.danger).testId(TestIds.todoRecurringRowDeleteIcon(task.id)),
+          MergeSemantics(
+            child: Semantics(
+              label: l10n.todoDelete(task.title),
+              button: true,
+              child: TextButton(
+                style: textButtonSeverity(context.colors.danger),
+                onPressed: () => _delete(context, ref),
+                child: AppIcon(PrimeIcon.trash, color: context.colors.danger).testId(TestIds.todoRecurringRowDeleteIcon(task.id)),
+              ),
             ),
           ).testId(TestIds.todoRecurringRowDelete(task.id)),
         ],

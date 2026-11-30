@@ -64,11 +64,11 @@ class _TaskDialogState extends State<TaskDialog> {
               children: [
                 Text(
                   widget.title,
-                  style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
                 ).testId(TestIds.todoTaskDialogTitle),
                 Text(
                   widget.subtitle,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+                  style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
                 ).testId(TestIds.todoTaskDialogDate),
               ],
             ),
@@ -91,19 +91,22 @@ class _TaskDialogState extends State<TaskDialog> {
             ),
             TextField(
               controller: _description,
-              style: const TextStyle(fontSize: AppFontSize.base, color: AppColors.text),
+              style: TextStyle(fontSize: AppFontSize.base, color: context.colors.text),
               decoration: InputDecoration(hintText: l10n.todoDescriptionHint),
               inputFormatters: [LengthLimitingTextInputFormatter(TodoTask.maxDescriptionLength)],
               minLines: 2,
               maxLines: 5,
               keyboardType: TextInputType.multiline,
             ).testId(TestIds.todoTaskDialogDescription),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.todoTaskDialogCancel),

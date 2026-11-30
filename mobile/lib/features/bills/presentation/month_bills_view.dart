@@ -37,7 +37,7 @@ class MonthBillsView extends ConsumerWidget {
       AsyncError() => Center(
         child: Text(
           AppLocalizations.of(context).loadError,
-          style: const TextStyle(color: AppColors.danger),
+          style: TextStyle(color: context.colors.danger),
         ).testId(TestIds.billsMonthError(month.key)),
       ),
       _ => const Center(child: CircularProgressIndicator()).testId(TestIds.billsMonthLoading(month.key)),
@@ -91,18 +91,20 @@ class _BillSection extends ConsumerWidget {
       id: TestIds.billsSection(month.key, category.name),
       titleId: TestIds.billsSectionTitle(month.key, category.name),
       title: category.label(l10n),
-      aside: Semantics(
-        label: l10n.billAddOneOff(category.label(l10n)),
-        button: true,
-        child: TextButton(
-          onPressed: () => _addOneOff(context, ref),
-          child: const AppIcon(PrimeIcon.plus, color: AppColors.primary).testId(TestIds.billsSectionAddIcon(month.key, category.name)),
+      aside: MergeSemantics(
+        child: Semantics(
+          label: l10n.billAddOneOff(category.label(l10n)),
+          button: true,
+          child: TextButton(
+            onPressed: () => _addOneOff(context, ref),
+            child: AppIcon(PrimeIcon.plus, color: context.colors.primary).testId(TestIds.billsSectionAddIcon(month.key, category.name)),
+          ),
         ),
       ).testId(TestIds.billsSectionAdd(month.key, category.name)),
       child: bills.isEmpty
           ? Text(
               l10n.billsEmpty,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+              style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
             ).testId(TestIds.billsSectionEmpty(month.key, category.name))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -187,102 +189,112 @@ class _BillRow extends ConsumerWidget {
     ];
     void toggle() => ref.read(monthBillsState(bill.month).notifier).togglePaid(id);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: toggle,
-      child: Container(
-        padding: const EdgeInsets.only(left: AppSpacing.md, right: 2, top: 2, bottom: 2),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: switch (status) {
-              BillStatus.overdue => AppColors.danger,
-              _ when bill.template.isOneOff => AppColors.info,
-              _ => AppColors.border,
-            },
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.field),
-        ),
-        child: Row(
-          spacing: 2,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The tag goes under the name when the row is too narrow for both.
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 2,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        bill.template.name,
-                        style: switch (status) {
-                          BillStatus.paid => const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: AppFontSize.base,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: AppColors.textMuted,
-                          ),
-                          BillStatus.overdue => const TextStyle(color: AppColors.danger, fontSize: AppFontSize.base),
-                          BillStatus.due => const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
-                        },
-                      ).testId(TestIds.billsRowName(key, id)),
-                      if (bill.template.isOneOff)
-                        AppTag(id: TestIds.billsRowOneOffTag(key, id), label: l10n.billOneOffTag, color: AppColors.info),
-                    ],
-                  ),
-                  if (details.isNotEmpty)
-                    Text(
-                      details.join(' · '),
-                      style: TextStyle(
-                        color: status == BillStatus.overdue ? AppColors.danger : AppColors.textMuted,
-                        fontSize: AppFontSize.xs,
-                      ),
-                    ).testId(TestIds.billsRowDetails(key, id)),
-                ],
-              ),
+    return Semantics(
+      // The row's tap toggles like the checkbox; its texts are separate test-ID nodes.
+      label: bill.template.name,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: toggle,
+        child: Container(
+          padding: const EdgeInsets.only(left: AppSpacing.md, right: 2, top: 2, bottom: 2),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: switch (status) {
+                BillStatus.overdue => context.colors.danger,
+                _ when bill.template.isOneOff => context.colors.info,
+                _ => context.colors.border,
+              },
             ),
-            Semantics(
-              label: l10n.billSetDueDate(bill.template.name),
-              button: true,
-              child: TextButton(
-                // A paid bill is read-only until it is unticked.
-                onPressed: bill.paid ? null : () => _pickDueDate(context, ref, today),
-                child: AppIcon(
-                  PrimeIcon.calendar,
-                  color: bill.paid
-                      ? AppColors.placeholder
-                      : bill.dueDate == null
-                      ? AppColors.textMuted
-                      : AppColors.primary,
-                ).testId(TestIds.billsRowDueDateIcon(key, id)),
+            borderRadius: BorderRadius.circular(AppRadius.field),
+          ),
+          child: Row(
+            spacing: 2,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The tag goes under the name when the row is too narrow for both.
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          bill.template.name,
+                          style: switch (status) {
+                            BillStatus.paid => TextStyle(
+                              color: context.colors.textMuted,
+                              fontSize: AppFontSize.base,
+                              decoration: TextDecoration.lineThrough,
+                              decorationColor: context.colors.textMuted,
+                            ),
+                            BillStatus.overdue => TextStyle(color: context.colors.danger, fontSize: AppFontSize.base),
+                            BillStatus.due => TextStyle(color: context.colors.text, fontSize: AppFontSize.base),
+                          },
+                        ).testId(TestIds.billsRowName(key, id)),
+                        if (bill.template.isOneOff)
+                          AppTag(id: TestIds.billsRowOneOffTag(key, id), label: l10n.billOneOffTag, color: context.colors.info),
+                      ],
+                    ),
+                    if (details.isNotEmpty)
+                      Text(
+                        details.join(' · '),
+                        style: TextStyle(
+                          color: status == BillStatus.overdue ? context.colors.danger : context.colors.textMuted,
+                          fontSize: AppFontSize.xs,
+                        ),
+                      ).testId(TestIds.billsRowDetails(key, id)),
+                  ],
+                ),
               ),
-            ).swallowTapsWhen(bill.paid).testId(TestIds.billsRowDueDate(key, id)),
-            if (bill.template.isOneOff) ...[
-              Semantics(
-                label: l10n.billTemplateEdit(bill.template.name),
-                button: true,
-                child: TextButton(
-                  onPressed: bill.paid ? null : () => _edit(context, ref),
-                  child: AppIcon(
-                    PrimeIcon.pencil,
-                    color: bill.paid ? AppColors.placeholder : AppColors.primary,
-                  ).testId(TestIds.billsRowEditIcon(key, id)),
+              MergeSemantics(
+                child: Semantics(
+                  label: l10n.billSetDueDate(bill.template.name),
+                  button: true,
+                  child: TextButton(
+                    // A paid bill is read-only until it is unticked.
+                    onPressed: bill.paid ? null : () => _pickDueDate(context, ref, today),
+                    child: AppIcon(
+                      PrimeIcon.calendar,
+                      color: bill.paid
+                          ? context.colors.placeholder
+                          : bill.dueDate == null
+                          ? context.colors.textMuted
+                          : context.colors.primary,
+                    ).testId(TestIds.billsRowDueDateIcon(key, id)),
+                  ),
                 ),
-              ).swallowTapsWhen(bill.paid).testId(TestIds.billsRowEdit(key, id)),
-              Semantics(
-                label: l10n.billTemplateDelete(bill.template.name),
-                button: true,
-                child: TextButton(
-                  style: textButtonSeverity(AppColors.danger),
-                  onPressed: () => _delete(context, ref),
-                  child: const AppIcon(PrimeIcon.trash, color: AppColors.danger).testId(TestIds.billsRowDeleteIcon(key, id)),
-                ),
-              ).testId(TestIds.billsRowDelete(key, id)),
+              ).swallowTapsWhen(bill.paid).testId(TestIds.billsRowDueDate(key, id)),
+              if (bill.template.isOneOff) ...[
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.billTemplateEdit(bill.template.name),
+                    button: true,
+                    child: TextButton(
+                      onPressed: bill.paid ? null : () => _edit(context, ref),
+                      child: AppIcon(
+                        PrimeIcon.pencil,
+                        color: bill.paid ? context.colors.placeholder : context.colors.primary,
+                      ).testId(TestIds.billsRowEditIcon(key, id)),
+                    ),
+                  ),
+                ).swallowTapsWhen(bill.paid).testId(TestIds.billsRowEdit(key, id)),
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.billTemplateDelete(bill.template.name),
+                    button: true,
+                    child: TextButton(
+                      style: textButtonSeverity(context.colors.danger),
+                      onPressed: () => _delete(context, ref),
+                      child: AppIcon(PrimeIcon.trash, color: context.colors.danger).testId(TestIds.billsRowDeleteIcon(key, id)),
+                    ),
+                  ),
+                ).testId(TestIds.billsRowDelete(key, id)),
+              ],
+              AppCheckbox(id: TestIds.billsRowCheckbox(key, id), value: bill.paid, onChanged: (_) => toggle(), label: bill.template.name),
             ],
-            AppCheckbox(id: TestIds.billsRowCheckbox(key, id), value: bill.paid, onChanged: (_) => toggle(), label: bill.template.name),
-          ],
+          ),
         ),
       ),
     ).testId(TestIds.billsRow(key, id));
@@ -331,11 +343,11 @@ class _OneOffDialogState extends State<_OneOffDialog> {
               children: [
                 Text(
                   widget.initial == null ? l10n.billAddOneOffTitle : l10n.billEditOneOffTitle,
-                  style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
                 ).testId(TestIds.billsAddDialogTitle),
                 Text(
                   monthLabel(context, widget.month),
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+                  style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
                 ).testId(TestIds.billsAddDialogMonth),
               ],
             ),
@@ -348,12 +360,15 @@ class _OneOffDialogState extends State<_OneOffDialog> {
                 BillDueDayButton(day: _dueDay, onChanged: (day) => setState(() => _dueDay = day), id: TestIds.billsAddDialogDueDay),
               ],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.billsAddDialogCancel),

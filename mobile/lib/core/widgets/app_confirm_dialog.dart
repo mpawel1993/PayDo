@@ -7,18 +7,19 @@ import '../theme/app_theme.dart';
 
 enum ConfirmSeverity { primary, warning, danger }
 
-ButtonStyle _confirmStyle(ConfirmSeverity severity) {
+ButtonStyle _confirmStyle(BuildContext context, ConfirmSeverity severity) {
   final color = switch (severity) {
-    ConfirmSeverity.primary => AppColors.primary,
-    ConfirmSeverity.warning => AppColors.yellow400,
-    ConfirmSeverity.danger => AppColors.danger,
+    ConfirmSeverity.primary => context.colors.primary,
+    ConfirmSeverity.warning => context.colors.yellow,
+    ConfirmSeverity.danger => context.colors.danger,
   };
   return ButtonStyle(
     backgroundColor: WidgetStateProperty.resolveWith(
-      (states) =>
-          states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered) ? Color.lerp(color, AppColors.text, 0.25) : color,
+      (states) => states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)
+          ? Color.lerp(color, context.colors.text, 0.25)
+          : color,
     ),
-    foregroundColor: const WidgetStatePropertyAll(AppColors.primaryContrast),
+    foregroundColor: WidgetStatePropertyAll(context.colors.primaryContrast),
   );
 }
 
@@ -42,19 +43,22 @@ Future<bool> showAppConfirmDialog(
             children: [
               Text(
                 message,
-                style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
+                style: TextStyle(color: context.colors.text, fontSize: AppFontSize.base),
               ).testId(TestIds.confirmDialogMessage),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
                 spacing: AppSpacing.sm,
+                // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+                overflowSpacing: AppSpacing.xs,
+                overflowAlignment: OverflowBarAlignment.end,
                 children: [
                   TextButton(
-                    style: textButtonSeverity(AppColors.textMuted),
+                    style: textButtonSeverity(context.colors.textMuted),
                     onPressed: () => Navigator.of(context).pop(false),
                     child: Text(cancelLabel),
                   ).testId(TestIds.confirmDialogNo),
                   FilledButton(
-                    style: _confirmStyle(severity),
+                    style: _confirmStyle(context, severity),
                     onPressed: () => Navigator.of(context).pop(true),
                     child: Text(confirmLabel),
                   ).testId(TestIds.confirmDialogYes),

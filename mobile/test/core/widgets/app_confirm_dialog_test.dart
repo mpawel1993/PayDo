@@ -50,9 +50,9 @@ void main() {
   });
 
   for (final (severity, color) in [
-    (ConfirmSeverity.primary, AppColors.primary),
-    (ConfirmSeverity.warning, AppColors.yellow400),
-    (ConfirmSeverity.danger, AppColors.danger),
+    (ConfirmSeverity.primary, AppColors.dark.primary),
+    (ConfirmSeverity.warning, AppColors.dark.yellow),
+    (ConfirmSeverity.danger, AppColors.dark.danger),
   ]) {
     testWidgets('the Yes button uses the ${severity.name} color', (tester) async {
       await pumpApp(
@@ -72,7 +72,7 @@ void main() {
       final context = tester.element(find.descendant(of: byId(TestIds.confirmDialogYes), matching: find.byType(FilledButton)));
       final style = button.style ?? FilledButtonTheme.of(context).style!;
       expect(style.backgroundColor!.resolve({}), color);
-      expect(style.foregroundColor!.resolve({}), AppColors.primaryContrast);
+      expect(style.foregroundColor!.resolve({}), AppColors.dark.primaryContrast);
     });
   }
 

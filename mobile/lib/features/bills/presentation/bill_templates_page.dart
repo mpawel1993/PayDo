@@ -29,12 +29,14 @@ class BillTemplatesPage extends ConsumerWidget {
         id: TestIds.billTemplatesPage,
         titleId: TestIds.billTemplatesTitle,
         title: l10n.billTemplatesTitle,
-        leading: Semantics(
-          label: l10n.back,
-          button: true,
-          child: TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const AppIcon(PrimeIcon.arrowLeft, color: AppColors.primary, size: 20).testId(TestIds.billTemplatesBackIcon),
+        leading: MergeSemantics(
+          child: Semantics(
+            label: l10n.back,
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: AppIcon(PrimeIcon.arrowLeft, color: context.colors.primary, size: 20).testId(TestIds.billTemplatesBackIcon),
+            ),
           ),
         ).testId(TestIds.billTemplatesBack),
         children: switch (templates) {
@@ -42,7 +44,7 @@ class BillTemplatesPage extends ConsumerWidget {
             for (final category in BillCategory.values)
               _TemplateSection(category: category, templates: [...value.where((t) => t.category == category)]),
           ],
-          AsyncError() => [Text(l10n.loadError, style: const TextStyle(color: AppColors.danger)).testId(TestIds.billTemplatesError)],
+          AsyncError() => [Text(l10n.loadError, style: TextStyle(color: context.colors.danger)).testId(TestIds.billTemplatesError)],
           _ => [const Center(child: CircularProgressIndicator()).testId(TestIds.billTemplatesLoading)],
         },
       ),
@@ -70,7 +72,7 @@ class _TemplateSection extends StatelessWidget {
           if (templates.isEmpty)
             Text(
               l10n.billTemplatesEmpty,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+              style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
             ).testId(TestIds.billTemplatesEmpty(category.name)),
           for (final t in templates) _TemplateRow(template: t),
           _AddTemplateField(category: category),
@@ -120,7 +122,7 @@ class _TemplateRow extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.only(left: AppSpacing.md, right: 2, top: 2, bottom: 2),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       child: Row(
@@ -132,31 +134,35 @@ class _TemplateRow extends ConsumerWidget {
               children: [
                 Text(
                   template.name,
-                  style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
+                  style: TextStyle(color: context.colors.text, fontSize: AppFontSize.base),
                 ).testId(TestIds.billTemplatesRowName(template.id)),
                 if (template.dueDay case final day?)
                   Text(
                     l10n.billTemplateDueDay(day),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.xs),
+                    style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.xs),
                   ).testId(TestIds.billTemplatesRowDetails(template.id)),
               ],
             ),
           ),
-          Semantics(
-            label: l10n.billTemplateEdit(template.name),
-            button: true,
-            child: TextButton(
-              onPressed: () => _edit(context, ref),
-              child: const AppIcon(PrimeIcon.pencil, color: AppColors.primary).testId(TestIds.billTemplatesRowEditIcon(template.id)),
+          MergeSemantics(
+            child: Semantics(
+              label: l10n.billTemplateEdit(template.name),
+              button: true,
+              child: TextButton(
+                onPressed: () => _edit(context, ref),
+                child: AppIcon(PrimeIcon.pencil, color: context.colors.primary).testId(TestIds.billTemplatesRowEditIcon(template.id)),
+              ),
             ),
           ).testId(TestIds.billTemplatesRowEdit(template.id)),
-          Semantics(
-            label: l10n.billTemplateDelete(template.name),
-            button: true,
-            child: TextButton(
-              style: textButtonSeverity(AppColors.danger),
-              onPressed: () => _delete(context, ref),
-              child: const AppIcon(PrimeIcon.trash, color: AppColors.danger).testId(TestIds.billTemplatesRowDeleteIcon(template.id)),
+          MergeSemantics(
+            child: Semantics(
+              label: l10n.billTemplateDelete(template.name),
+              button: true,
+              child: TextButton(
+                style: textButtonSeverity(context.colors.danger),
+                onPressed: () => _delete(context, ref),
+                child: AppIcon(PrimeIcon.trash, color: context.colors.danger).testId(TestIds.billTemplatesRowDeleteIcon(template.id)),
+              ),
             ),
           ).testId(TestIds.billTemplatesRowDelete(template.id)),
         ],
@@ -202,7 +208,7 @@ class _EditTemplateDialogState extends State<_EditTemplateDialog> {
           children: [
             Text(
               l10n.billTemplateEditTitle,
-              style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+              style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
             ).testId(TestIds.billTemplatesEditTitle),
             Row(
               spacing: AppSpacing.sm,
@@ -213,12 +219,15 @@ class _EditTemplateDialogState extends State<_EditTemplateDialog> {
                 BillDueDayButton(day: _dueDay, onChanged: (day) => setState(() => _dueDay = day), id: TestIds.billTemplatesEditDueDay),
               ],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.billTemplatesEditCancel),
@@ -279,7 +288,7 @@ class _AddTemplateFieldState extends ConsumerState<_AddTemplateField> {
             listenable: _name,
             builder: (_, _) => FilledButton(
               onPressed: isValidBillName(_name.text) ? _submit : null,
-              child: const AppIcon(PrimeIcon.plus, color: AppColors.primaryContrast).testId(TestIds.billTemplatesAddIcon(category)),
+              child: AppIcon(PrimeIcon.plus, color: context.colors.primaryContrast).testId(TestIds.billTemplatesAddIcon(category)),
             ),
           ),
         ).testId(TestIds.billTemplatesAdd(category)),

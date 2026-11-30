@@ -18,7 +18,7 @@ class TodoTitleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextField(
     controller: controller,
-    style: const TextStyle(fontSize: AppFontSize.base, color: AppColors.text),
+    style: TextStyle(fontSize: AppFontSize.base, color: context.colors.text),
     decoration: InputDecoration(hintText: AppLocalizations.of(context).todoTaskNameHint),
     inputFormatters: [LengthLimitingTextInputFormatter(TodoTask.maxTitleLength)],
     textInputAction: TextInputAction.done,

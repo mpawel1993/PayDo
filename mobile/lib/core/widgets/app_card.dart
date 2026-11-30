@@ -16,7 +16,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSpacing.xl),
-    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
+    decoration: BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
@@ -33,12 +33,12 @@ class AppCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
                 ).testId(titleId),
                 if (subtitle case final subtitle?)
                   Text(
                     subtitle,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+                    style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
                   ),
               ],
             ),

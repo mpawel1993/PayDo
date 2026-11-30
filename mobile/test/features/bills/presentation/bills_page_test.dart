@@ -110,7 +110,7 @@ void main() {
     expect(repository.paidIn(_nov), {1});
     final name = textWidget(tester, TestIds.billsRowName(_nov.key, 1));
     expect(name.style?.decoration, TextDecoration.lineThrough);
-    expect(name.style?.color, AppColors.textMuted);
+    expect(name.style?.color, AppColors.dark.textMuted);
 
     await tester.tap(byId(TestIds.billsRow(_nov.key, 1)));
     await tester.pumpAndSettle();
@@ -195,12 +195,12 @@ void main() {
     final late = BillTemplateBuilder().withId(4).withName('Kurier').oneOffIn(_oct).build();
     await _pump(tester, bills: InMemoryBillsRepository(templates: [..._repository().storedTemplates, once, late]));
 
-    expect(_borderColor(tester, _nov, 1), AppColors.border);
-    expect(_borderColor(tester, _nov, 3), AppColors.info);
+    expect(_borderColor(tester, _nov, 1), AppColors.dark.border);
+    expect(_borderColor(tester, _nov, 3), AppColors.dark.info);
 
     await tester.tap(byId(TestIds.billsPreviousMonth));
     await tester.pumpAndSettle();
-    expect(_borderColor(tester, _oct, 4), AppColors.danger);
+    expect(_borderColor(tester, _oct, 4), AppColors.dark.danger);
   });
 
   testWidgets('one-time bills show a "jednorazowy" tag, template bills do not', (tester) async {
@@ -239,7 +239,7 @@ void main() {
     await tester.tap(byId(TestIds.billsAddDialogSave));
     await tester.pumpAndSettle();
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zapisać zmiany w rachunku „Naprawa”?');
-    expect(_yesColor(tester), AppColors.yellow400);
+    expect(_yesColor(tester), AppColors.dark.yellow);
     expect(repository.storedTemplates, [once], reason: 'nothing saved before Yes');
     await tester.tap(byId(TestIds.confirmDialogYes));
     await tester.pumpAndSettle();
@@ -400,13 +400,13 @@ void main() {
     await tester.tap(byId(TestIds.billsPreviousMonth));
     await tester.pumpAndSettle();
 
-    expect(textWidget(tester, TestIds.billsRowName(_oct.key, 1)).style?.color, AppColors.danger);
-    expect(textWidget(tester, TestIds.billsRowName(_oct.key, 2)).style?.color, AppColors.textMuted);
+    expect(textWidget(tester, TestIds.billsRowName(_oct.key, 1)).style?.color, AppColors.dark.danger);
+    expect(textWidget(tester, TestIds.billsRowName(_oct.key, 2)).style?.color, AppColors.dark.textMuted);
   });
 
   testWidgets('the current month bills are not overdue', (tester) async {
     await _pump(tester);
-    expect(textWidget(tester, TestIds.billsRowName(_nov.key, 1)).style?.color, AppColors.text);
+    expect(textWidget(tester, TestIds.billsRowName(_nov.key, 1)).style?.color, AppColors.dark.text);
   });
 
   testWidgets('the templates button opens the templates page', (tester) async {
@@ -429,8 +429,8 @@ void main() {
       ),
     );
 
-    expect(textWidget(tester, TestIds.billsRowName(_nov.key, 1)).style?.color, AppColors.danger);
-    expect(textWidget(tester, TestIds.billsRowName(_nov.key, 2)).style?.color, AppColors.text);
+    expect(textWidget(tester, TestIds.billsRowName(_nov.key, 1)).style?.color, AppColors.dark.danger);
+    expect(textWidget(tester, TestIds.billsRowName(_nov.key, 2)).style?.color, AppColors.dark.text);
   });
 
   testWidgets('shows the due date and the payment date under the bill name', (tester) async {
@@ -494,7 +494,7 @@ void main() {
 
     await pick(3, '20');
     expect(textOf(tester, TestIds.confirmDialogMessage), 'Czy na pewno zmienić termin rachunku „Naprawa” na 20.11.2026?');
-    expect(_yesColor(tester), AppColors.yellow400);
+    expect(_yesColor(tester), AppColors.dark.yellow);
     await tester.tap(byId(TestIds.confirmDialogNo));
     await tester.pumpAndSettle();
     expect(repository.entryOf(3, _nov).dueDate, isNull, reason: 'No keeps the due day');

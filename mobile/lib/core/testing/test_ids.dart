@@ -217,6 +217,11 @@ abstract final class TestIds {
   static const settingsLanguageOptions = 'settings.language_options';
   static const settingsLanguageOptionPl = 'settings.language_option_pl';
   static const settingsLanguageOptionEn = 'settings.language_option_en';
+  static const settingsThemeLabel = 'settings.theme_label';
+  static const settingsThemeOptions = 'settings.theme_options';
+  static const settingsThemeOptionSystem = 'settings.theme_option_system';
+  static const settingsThemeOptionLight = 'settings.theme_option_light';
+  static const settingsThemeOptionDark = 'settings.theme_option_dark';
 
   static const all = <String>[
     appLoading,
@@ -336,5 +341,10 @@ abstract final class TestIds {
     settingsLanguageOptions,
     settingsLanguageOptionPl,
     settingsLanguageOptionEn,
+    settingsThemeLabel,
+    settingsThemeOptions,
+    settingsThemeOptionSystem,
+    settingsThemeOptionLight,
+    settingsThemeOptionDark,
   ];
 }

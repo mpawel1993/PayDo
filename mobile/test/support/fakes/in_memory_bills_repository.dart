@@ -72,11 +72,15 @@ final class InMemoryBillsRepository implements BillsRepository {
 
   @override
   Future<void> setPaidAt(int templateId, YearMonth month, DateTime? paidAt) async =>
-      _entries[(templateId, month)] = BillEntry(dueDate: entryOf(templateId, month).dueDate, paidAt: paidAt);
+      _put(templateId, month, BillEntry(dueDate: entryOf(templateId, month).dueDate, paidAt: paidAt));
 
   @override
   Future<void> setDueDate(int templateId, YearMonth month, CalendarDate? dueDate) async =>
-      _entries[(templateId, month)] = BillEntry(dueDate: dueDate, paidAt: entryOf(templateId, month).paidAt);
+      _put(templateId, month, BillEntry(dueDate: dueDate, paidAt: entryOf(templateId, month).paidAt));
+
+  /// Like SQLite, an entry with neither a due date nor a payment is removed.
+  void _put(int templateId, YearMonth month, BillEntry entry) =>
+      entry == BillEntry.empty ? _entries.remove((templateId, month)) : _entries[(templateId, month)] = entry;
 
   @override
   Future<void> updateTemplate(int id, {required String name, required int? dueDay}) async {

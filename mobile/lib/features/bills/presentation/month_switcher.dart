@@ -20,12 +20,14 @@ class MonthSwitcher extends ConsumerWidget {
     final notifier = ref.read(selectedMonthState.notifier);
 
     Widget arrow({required String id, required String iconId, required PrimeIcon icon, required String label, VoidCallback? onPressed}) =>
-        Semantics(
-          label: label,
-          button: true,
-          child: TextButton(
-            onPressed: onPressed,
-            child: AppIcon(icon, color: onPressed == null ? AppColors.placeholder : AppColors.primary, size: 20).testId(iconId),
+        MergeSemantics(
+          child: Semantics(
+            label: label,
+            button: true,
+            child: TextButton(
+              onPressed: onPressed,
+              child: AppIcon(icon, color: onPressed == null ? context.colors.placeholder : context.colors.primary, size: 20).testId(iconId),
+            ),
           ),
         ).testId(id);
 
@@ -43,7 +45,7 @@ class MonthSwitcher extends ConsumerWidget {
           child: Text(
             monthLabel(context, month),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+            style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
           ).testId(TestIds.billsMonthLabel),
         ),
         arrow(

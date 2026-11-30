@@ -99,29 +99,35 @@ class CategoryCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 2,
               children: [
-                Semantics(
-                  label: l10n.shoppingAddItem(name),
-                  button: true,
-                  child: TextButton(
-                    onPressed: () => _addItem(context, ref),
-                    child: const AppIcon(PrimeIcon.plus, color: AppColors.primary).testId(TestIds.shoppingCategoryAddIcon(id)),
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.shoppingAddItem(name),
+                    button: true,
+                    child: TextButton(
+                      onPressed: () => _addItem(context, ref),
+                      child: AppIcon(PrimeIcon.plus, color: context.colors.primary).testId(TestIds.shoppingCategoryAddIcon(id)),
+                    ),
                   ),
                 ).testId(TestIds.shoppingCategoryAdd(id)),
-                Semantics(
-                  label: l10n.shoppingEdit(name),
-                  button: true,
-                  child: TextButton(
-                    onPressed: () => _edit(context, ref),
-                    child: const AppIcon(PrimeIcon.pencil, color: AppColors.primary).testId(TestIds.shoppingCategoryEditIcon(id)),
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.shoppingEdit(name),
+                    button: true,
+                    child: TextButton(
+                      onPressed: () => _edit(context, ref),
+                      child: AppIcon(PrimeIcon.pencil, color: context.colors.primary).testId(TestIds.shoppingCategoryEditIcon(id)),
+                    ),
                   ),
                 ).testId(TestIds.shoppingCategoryEdit(id)),
-                Semantics(
-                  label: l10n.shoppingDelete(name),
-                  button: true,
-                  child: TextButton(
-                    style: textButtonSeverity(AppColors.danger),
-                    onPressed: () => _delete(context, ref),
-                    child: const AppIcon(PrimeIcon.trash, color: AppColors.danger).testId(TestIds.shoppingCategoryDeleteIcon(id)),
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.shoppingDelete(name),
+                    button: true,
+                    child: TextButton(
+                      style: textButtonSeverity(context.colors.danger),
+                      onPressed: () => _delete(context, ref),
+                      child: AppIcon(PrimeIcon.trash, color: context.colors.danger).testId(TestIds.shoppingCategoryDeleteIcon(id)),
+                    ),
                   ),
                 ).testId(TestIds.shoppingCategoryDelete(id)),
               ],
@@ -129,14 +135,14 @@ class CategoryCard extends ConsumerWidget {
       child: entry.items.isEmpty
           ? Text(
               l10n.shoppingCategoryEmpty,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+              style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
             ).testId(TestIds.shoppingCategoryEmpty(id))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.sm,
               children: [
                 for (final item in entry.items)
-                  _ItemRow(key: ValueKey(item.id), item: item, category: _category, color: categoryColor(_category.color)),
+                  _ItemRow(key: ValueKey(item.id), item: item, category: _category, color: categoryColor(context, _category.color)),
               ],
             ),
     );
@@ -197,85 +203,95 @@ class _ItemRow extends ConsumerWidget {
     final ticked = item.status != ShoppingStatus.toBuy;
     void toggle() => ref.read(shoppingListState.notifier).toggle(item);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: toggle,
-      child: Container(
-        padding: const EdgeInsets.only(left: AppSpacing.md, right: 2, top: 2, bottom: 2),
-        decoration: BoxDecoration(
-          border: Border.all(color: color),
-          borderRadius: BorderRadius.circular(AppRadius.field),
-        ),
-        child: Row(
-          spacing: 2,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    spacing: 6,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          item.name,
-                          style: ticked
-                              ? const TextStyle(
-                                  color: AppColors.textMuted,
-                                  fontSize: AppFontSize.base,
-                                  decoration: TextDecoration.lineThrough,
-                                  decorationColor: AppColors.textMuted,
-                                )
-                              : const TextStyle(color: AppColors.text, fontSize: AppFontSize.base),
-                        ).testId(TestIds.shoppingItemName(id)),
-                      ),
-                      if (item.reminders.isNotEmpty)
-                        Semantics(
-                          label: l10n.shoppingReminderSet(shoppingRemindersLabel(context, item.reminders)),
-                          child: const AppIcon(PrimeIcon.bell, color: AppColors.textMuted, size: 14),
-                        ).testId(TestIds.shoppingItemReminderIcon(id)),
-                    ],
+    return Semantics(
+      // The row's tap toggles like the checkbox; its texts are separate test-ID nodes.
+      label: item.name,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: toggle,
+        child: Container(
+          padding: const EdgeInsets.only(left: AppSpacing.md, right: 2, top: 2, bottom: 2),
+          decoration: BoxDecoration(
+            border: Border.all(color: color),
+            borderRadius: BorderRadius.circular(AppRadius.field),
+          ),
+          child: Row(
+            spacing: 2,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      spacing: 6,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.name,
+                            style: ticked
+                                ? TextStyle(
+                                    color: context.colors.textMuted,
+                                    fontSize: AppFontSize.base,
+                                    decoration: TextDecoration.lineThrough,
+                                    decorationColor: context.colors.textMuted,
+                                  )
+                                : TextStyle(color: context.colors.text, fontSize: AppFontSize.base),
+                          ).testId(TestIds.shoppingItemName(id)),
+                        ),
+                        if (item.reminders.isNotEmpty)
+                          Semantics(
+                            label: l10n.shoppingReminderSet(shoppingRemindersLabel(context, item.reminders)),
+                            child: AppIcon(PrimeIcon.bell, color: context.colors.textMuted, size: 14),
+                          ).testId(TestIds.shoppingItemReminderIcon(id)),
+                      ],
+                    ),
+                    if (item.dueDate case final dueDate?)
+                      Text(
+                        l10n.shoppingDueDate(shoppingDateLabel(dueDate)),
+                        style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.xs),
+                      ).testId(TestIds.shoppingItemDueDate(id)),
+                  ],
+                ),
+              ),
+              if (item.status != ShoppingStatus.bought)
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.shoppingEdit(item.name),
+                    button: true,
+                    child: TextButton(
+                      onPressed: ticked ? null : () => _edit(context, ref),
+                      child: AppIcon(
+                        PrimeIcon.pencil,
+                        color: ticked ? context.colors.placeholder : context.colors.primary,
+                      ).testId(TestIds.shoppingItemEditIcon(id)),
+                    ),
                   ),
-                  if (item.dueDate case final dueDate?)
-                    Text(
-                      l10n.shoppingDueDate(shoppingDateLabel(dueDate)),
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.xs),
-                    ).testId(TestIds.shoppingItemDueDate(id)),
-                ],
-              ),
-            ),
-            if (item.status != ShoppingStatus.bought)
-              Semantics(
-                label: l10n.shoppingEdit(item.name),
-                button: true,
-                child: TextButton(
-                  onPressed: ticked ? null : () => _edit(context, ref),
-                  child: AppIcon(
-                    PrimeIcon.pencil,
-                    color: ticked ? AppColors.placeholder : AppColors.primary,
-                  ).testId(TestIds.shoppingItemEditIcon(id)),
+                ).swallowTapsWhen(ticked).testId(TestIds.shoppingItemEdit(id)),
+              MergeSemantics(
+                child: Semantics(
+                  label: l10n.shoppingDelete(item.name),
+                  button: true,
+                  child: TextButton(
+                    style: textButtonSeverity(context.colors.danger),
+                    onPressed: () => _delete(context, ref),
+                    child: AppIcon(PrimeIcon.trash, color: context.colors.danger).testId(TestIds.shoppingItemDeleteIcon(id)),
+                  ),
                 ),
-              ).swallowTapsWhen(ticked).testId(TestIds.shoppingItemEdit(id)),
-            Semantics(
-              label: l10n.shoppingDelete(item.name),
-              button: true,
-              child: TextButton(
-                style: textButtonSeverity(AppColors.danger),
-                onPressed: () => _delete(context, ref),
-                child: const AppIcon(PrimeIcon.trash, color: AppColors.danger).testId(TestIds.shoppingItemDeleteIcon(id)),
-              ),
-            ).testId(TestIds.shoppingItemDelete(id)),
-            if (item.status == ShoppingStatus.checked)
-              Semantics(
-                label: l10n.shoppingMoveToBought(item.name),
-                button: true,
-                child: TextButton(
-                  onPressed: () => ref.read(shoppingListState.notifier).moveToBought(item),
-                  child: const AppIcon(PrimeIcon.arrowRight, color: AppColors.primary).testId(TestIds.shoppingItemMoveIcon(id)),
-                ),
-              ).testId(TestIds.shoppingItemMove(id)),
-            AppCheckbox(id: TestIds.shoppingItemCheckbox(id), value: ticked, onChanged: (_) => toggle(), label: item.name),
-          ],
+              ).testId(TestIds.shoppingItemDelete(id)),
+              if (item.status == ShoppingStatus.checked)
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.shoppingMoveToBought(item.name),
+                    button: true,
+                    child: TextButton(
+                      onPressed: () => ref.read(shoppingListState.notifier).moveToBought(item),
+                      child: AppIcon(PrimeIcon.arrowRight, color: context.colors.primary).testId(TestIds.shoppingItemMoveIcon(id)),
+                    ),
+                  ),
+                ).testId(TestIds.shoppingItemMove(id)),
+              AppCheckbox(id: TestIds.shoppingItemCheckbox(id), value: ticked, onChanged: (_) => toggle(), label: item.name),
+            ],
+          ),
         ),
       ),
     ).testId(TestIds.shoppingItem(id));

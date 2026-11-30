@@ -20,26 +20,31 @@ class ShoppingPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final section = ref.watch(shoppingSectionState);
+    // Next to the title from sm up; on a phone the title and both labels do not fit in one row.
+    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.sm;
     return AppPage(
       id: TestIds.shoppingPage,
       titleId: TestIds.shoppingTitle,
       title: l10n.navShopping,
-      trailing: const _SectionSwitch(),
+      trailing: wide ? const _SectionSwitch() : null,
       // shortcut: one scroll column like the other pages; switch to slivers if lists grow to hundreds of items.
-      children: switch (ref.watch(shoppingListState)) {
-        AsyncValue(:final value?) => [
-          for (final entry in value.section(section)) CategoryCard(key: ValueKey(entry.category.id), entry: entry, section: section),
-          if (section == ShoppingSection.bought && value.section(section).isEmpty)
-            Text(
-              l10n.shoppingBoughtEmpty,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
-            ).testId(TestIds.shoppingBoughtEmpty),
-          if (section == ShoppingSection.toBuy && value.freeColors.isNotEmpty)
-            const Align(alignment: AlignmentDirectional.centerStart, child: _AddCategoryButton()),
-        ],
-        AsyncError() => [Text(l10n.loadError, style: const TextStyle(color: AppColors.danger)).testId(TestIds.shoppingError)],
-        _ => [const Center(child: CircularProgressIndicator()).testId(TestIds.shoppingLoading)],
-      },
+      children: [
+        if (!wide) const _SectionSwitch(),
+        ...switch (ref.watch(shoppingListState)) {
+          AsyncValue(:final value?) => [
+            for (final entry in value.section(section)) CategoryCard(key: ValueKey(entry.category.id), entry: entry, section: section),
+            if (section == ShoppingSection.bought && value.section(section).isEmpty)
+              Text(
+                l10n.shoppingBoughtEmpty,
+                style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
+              ).testId(TestIds.shoppingBoughtEmpty),
+            if (section == ShoppingSection.toBuy && value.freeColors.isNotEmpty)
+              const Align(alignment: AlignmentDirectional.centerStart, child: _AddCategoryButton()),
+          ],
+          AsyncError() => [Text(l10n.loadError, style: TextStyle(color: context.colors.danger)).testId(TestIds.shoppingError)],
+          _ => [const Center(child: CircularProgressIndicator()).testId(TestIds.shoppingLoading)],
+        },
+      ],
     );
   }
 }
@@ -56,13 +61,13 @@ class _SectionSwitch extends ConsumerWidget {
       void select() => ref.read(shoppingSectionState.notifier).select(section);
       return (section == selected
               ? FilledButton(onPressed: select, child: Text(label))
-              : TextButton(style: textButtonSeverity(AppColors.textMuted), onPressed: select, child: Text(label)))
+              : TextButton(style: textButtonSeverity(context.colors.textMuted), onPressed: select, child: Text(label)))
           .testId(id);
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
       spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: [
         button(ShoppingSection.toBuy, l10n.shoppingSectionToBuy, TestIds.shoppingSectionToBuy),
         button(ShoppingSection.bought, l10n.shoppingSectionBought, TestIds.shoppingSectionBought),
@@ -90,7 +95,7 @@ class _AddCategoryButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => FilledButton.icon(
     onPressed: () => _add(context, ref),
-    icon: const AppIcon(PrimeIcon.plus, color: AppColors.primaryContrast),
+    icon: AppIcon(PrimeIcon.plus, color: context.colors.primaryContrast),
     label: Text(AppLocalizations.of(context).shoppingAddCategory),
   ).testId(TestIds.shoppingAddCategory);
 }

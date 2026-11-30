@@ -28,7 +28,7 @@ void main() {
 
     final container = tester.widget<Container>(find.descendant(of: byId('test.card'), matching: find.byType(Container)).first);
     final decoration = container.decoration! as BoxDecoration;
-    expect(decoration.color, AppColors.surface);
+    expect(decoration.color, AppColors.dark.surface);
     expect(decoration.borderRadius, BorderRadius.circular(AppRadius.card));
     expect(decoration.border, isNull);
     expect(decoration.boxShadow, isNull);

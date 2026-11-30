@@ -90,17 +90,17 @@ class _ItemDialogState extends State<ItemDialog> {
               children: [
                 Text(
                   widget.title,
-                  style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
                 ).testId(TestIds.shoppingItemDialogTitle),
                 Text(
                   widget.subtitle,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+                  style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
                 ).testId(TestIds.shoppingItemDialogCategory),
               ],
             ),
             TextField(
               controller: _name,
-              style: const TextStyle(fontSize: AppFontSize.base, color: AppColors.text),
+              style: TextStyle(fontSize: AppFontSize.base, color: context.colors.text),
               decoration: InputDecoration(hintText: l10n.shoppingItemNameHint),
               inputFormatters: [LengthLimitingTextInputFormatter(ShoppingItem.maxNameLength)],
               textInputAction: TextInputAction.done,
@@ -138,12 +138,15 @@ class _ItemDialogState extends State<ItemDialog> {
                   clearId: TestIds.shoppingItemDialogReminderClear,
                 ),
               ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.shoppingItemDialogCancel),
@@ -188,7 +191,7 @@ class _RemindersDialogState extends State<_RemindersDialog> {
           children: [
             Text(
               l10n.shoppingReminderPickerTitle,
-              style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+              style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
             ).testId(TestIds.shoppingReminderDialogTitle),
             for (final r in ShoppingReminder.values)
               ListTile(
@@ -202,12 +205,15 @@ class _RemindersDialogState extends State<_RemindersDialog> {
                 ),
                 onTap: () => _toggle(r),
               ).testId(TestIds.shoppingReminderOption(r.name)),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.shoppingReminderDialogCancel),

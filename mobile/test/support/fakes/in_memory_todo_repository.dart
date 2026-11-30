@@ -13,12 +13,15 @@ final class InMemoryTodoRepository implements TodoRepository {
   }) : _tasks = [...tasks],
        _recurring = [...recurring],
        _done = {...done},
-       _nextId = [...tasks.map((t) => t.id), ...recurring.map((r) => r.id)].fold(0, (max, id) => id > max ? id : max) + 1;
+       _nextTaskId = tasks.fold(0, (max, t) => t.id > max ? t.id : max) + 1,
+       _nextRecurringId = recurring.fold(0, (max, r) => r.id > max ? r.id : max) + 1;
 
   final List<TodoTask> _tasks;
   final List<RecurringTask> _recurring;
   final Set<(int, CalendarDate)> _done;
-  int _nextId;
+  // One counter per table, like SQLite AUTOINCREMENT: a task and a recurring task can share an id.
+  int _nextTaskId;
+  int _nextRecurringId;
 
   List<TodoTask> get storedTasks => List.unmodifiable(_tasks);
 
@@ -42,7 +45,7 @@ final class InMemoryTodoRepository implements TodoRepository {
     Set<TaskReminder> reminders = const {},
   }) async {
     final task = TodoTask(
-      id: _nextId++,
+      id: _nextTaskId++,
       title: title,
       date: date,
       time: time,
@@ -124,7 +127,7 @@ final class InMemoryTodoRepository implements TodoRepository {
     required CalendarDate startDate,
   }) async {
     final task = RecurringTask(
-      id: _nextId++,
+      id: _nextRecurringId++,
       title: title,
       weekday: weekday,
       time: time,

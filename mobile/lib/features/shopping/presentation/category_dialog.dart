@@ -54,11 +54,11 @@ class _CategoryDialogState extends State<CategoryDialog> {
           children: [
             Text(
               widget.title,
-              style: const TextStyle(color: AppColors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
+              style: TextStyle(color: context.colors.text, fontSize: AppFontSize.xl, fontWeight: FontWeight.w500),
             ).testId(TestIds.shoppingCategoryDialogTitle),
             TextField(
               controller: _name,
-              style: const TextStyle(fontSize: AppFontSize.base, color: AppColors.text),
+              style: TextStyle(fontSize: AppFontSize.base, color: context.colors.text),
               decoration: InputDecoration(hintText: l10n.shoppingCategoryNameHint),
               inputFormatters: [LengthLimitingTextInputFormatter(ShoppingCategory.maxNameLength)],
               textInputAction: TextInputAction.done,
@@ -66,19 +66,22 @@ class _CategoryDialogState extends State<CategoryDialog> {
             ).testId(TestIds.shoppingCategoryDialogName),
             Text(
               l10n.shoppingCategoryColor,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: AppFontSize.base),
+              style: TextStyle(color: context.colors.textMuted, fontSize: AppFontSize.base),
             ).testId(TestIds.shoppingCategoryDialogColorLabel),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [for (final c in widget.colors) _Swatch(color: c, selected: c == _color, onTap: () => setState(() => _color = c))],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
+              // Stacks the buttons when they do not fit side by side (dialogs are 240 wide on a 360 phone).
+              overflowSpacing: AppSpacing.xs,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  style: textButtonSeverity(AppColors.textMuted),
+                  style: textButtonSeverity(context.colors.textMuted),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ).testId(TestIds.shoppingCategoryDialogCancel),
@@ -115,11 +118,11 @@ class _Swatch extends StatelessWidget {
         height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: categoryColor(color),
+          color: categoryColor(context, color),
           borderRadius: BorderRadius.circular(AppRadius.field),
-          border: Border.all(color: selected ? AppColors.text : AppColors.surface, width: 2),
+          border: Border.all(color: selected ? context.colors.text : context.colors.surface, width: 2),
         ),
-        child: selected ? const AppIcon(PrimeIcon.check, color: AppColors.primaryContrast) : null,
+        child: selected ? AppIcon(PrimeIcon.check, color: context.colors.primaryContrast) : null,
       ),
     ),
   ).testId(TestIds.shoppingCategoryDialogColor(color.name));

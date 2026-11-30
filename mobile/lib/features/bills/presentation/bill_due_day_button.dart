@@ -38,18 +38,18 @@ class BillDueDayButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.fieldBackground,
-            border: Border.all(color: AppColors.fieldBorder),
+            color: context.colors.fieldBackground,
+            border: Border.all(color: context.colors.fieldBorder),
             borderRadius: BorderRadius.circular(AppRadius.field),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
             children: [
-              AppIcon(PrimeIcon.calendar, color: day == null ? AppColors.placeholder : AppColors.primary),
+              AppIcon(PrimeIcon.calendar, color: day == null ? context.colors.placeholder : context.colors.primary),
               Text(
                 day?.toString() ?? l10n.billTemplateDueDayHint,
-                style: TextStyle(color: day == null ? AppColors.placeholder : AppColors.text, fontSize: AppFontSize.base),
+                style: TextStyle(color: day == null ? context.colors.placeholder : context.colors.text, fontSize: AppFontSize.base),
               ),
             ],
           ),
